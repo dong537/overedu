@@ -53,6 +53,7 @@
 - `scripts/build-demo-data.py` 是离线 CSV adapter。若输入文件、必需列或可追溯样本不足，脚本直接报错。
 - `src/lib/catalog.ts` 定义记录类型、过滤、排序、分页、链接参数和序列化行为。
 - `src/app/page.tsx` 组合静态说明、筛选表单、记录结果及详情侧栏。交互可通过 GET 表单工作，不要求客户端 JavaScript。
+- 详情侧栏按记录对象顺序展示 `CatalogRecord` 的全部字段，含 `recordType`、稳定 ID 与 `null` 空值。已知键显示中文标签，新增键保留原字段名。
 - `src/components/copy-json-button.tsx` 使用 Clipboard API 复制 JSON，失败时保持内容区可手动选择。
 - 查询参数为 `type`、`q`、`source`、`region`、`page`、`record`。无效页码回到第 1 页；未知记录返回 404。每页最多 8 条。
 - 完整表行数来自已清洗主表，当前样本行数来自打包 JSON。页面与 JSON 均标明筛选仅命中样本。

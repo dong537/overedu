@@ -392,6 +392,7 @@ function RecordInspector({ record, query }: { record: CatalogRecord; query: Cata
         打开来源页面 <span aria-hidden="true">↗</span>
       </a>
       <CopyJsonButton json={json} fileName={`${record.id}.json`} />
+      <h4 className="detail-heading">全部字段 · {fields.length}</h4>
       <dl className="detail-fields">
         {fields.map(([label, value]) => (
           <div className="detail-field" key={label}>
@@ -408,76 +409,66 @@ function RecordInspector({ record, query }: { record: CatalogRecord; query: Cata
   );
 }
 
+const fieldLabels: Record<string, string> = {
+  recordType: "记录类型",
+  id: "稳定记录 ID",
+  nameEnRaw: "英文名称（来源原文）",
+  entityType: "机构类型",
+  country: "国家或地区",
+  region: "省 / 州 / 地区",
+  city: "城市",
+  source: "来源名称",
+  website: "机构网站",
+  foundingYear: "成立年份",
+  externalId: "来源编号",
+  sourceUrl: "来源页面",
+  board: "榜单标识",
+  year: "年份",
+  rank: "名次",
+  rankRaw: "名次原文",
+  score: "来源分数",
+  scoreRaw: "来源分数原文",
+  subject: "学科",
+  institutionName: "开设院校",
+  countryId: "国家 / 地区 ID（原始编号）",
+  majorId: "专业 ID",
+  programProfileRaw: "方向 / 开学月 / 学制 / 学费（原始文本）",
+  greRequirementRaw: "GRE 要求（原始文本）",
+  languageRequirementRaw: "语言要求（原始文本）",
+  applicationOpenRaw: "申请开放日期（原始文本）",
+  applicationDeadlineRaw: "申请截止日期（原始文本）",
+  officialProgramUrl: "院校项目页",
+  province: "所在省份",
+  kind: "办学类型",
+  attribute: "机构属性",
+  address: "地址",
+  partnersRaw: "合作方（原始文本）",
+  educationLevelRaw: "办学层次（原始文本）",
+  durationRaw: "学制（原始文本）",
+  enrollmentScaleRaw: "办学规模（原始文本）",
+  enrollmentYearsRaw: "招生年份（原始文本）",
+  enrollmentMethodRaw: "招生方式（原始文本）",
+  majorsRaw: "专业（原始文本）",
+  certificatesRaw: "证书（原始文本）",
+  approvalAuthority: "审批机关",
+  licenseNumber: "许可证编号",
+  licenseType: "许可证类型",
+  licenseValidUntilRaw: "许可证有效期（原始文本）",
+};
+
 function detailFields(record: CatalogRecord): Array<[string, string | number | null]> {
-  if (record.recordType === "institution") {
-    return [
-      ["院校或考点", record.name],
-      ["源字段 name_en", record.nameEnRaw],
-      ["机构类型", record.entityType],
-      ["国家或地区", record.country],
-      ["省 / 州 / 地区", record.region],
-      ["城市", record.city],
-      ["来源名称", record.source],
-      ["机构网站", record.website],
-      ["成立年份", record.foundingYear],
-      ["来源编号", record.externalId],
-      ["来源页面", record.sourceUrl],
-    ];
-  }
-  if (record.recordType === "ranking") {
-    return [
-      ["大学名称", record.name],
-      ["来源名称", record.source],
-      ["榜单标识", record.board],
-      ["年份", record.year],
-      ["名次", record.rank],
-      ["名次原文", record.rankRaw],
-      ["国家或地区", record.country],
-      ["省 / 州 / 地区", record.region],
-      ["来源分数", record.score],
-      ["来源分数原文", record.scoreRaw],
-      ["学科", record.subject],
-      ["来源编号", record.externalId],
-      ["来源页面", record.sourceUrl],
-    ];
-  }
-  if (record.recordType === "program") {
-    return [
-      ["专业名称", record.name],
-      ["开设院校", record.institutionName],
-      ["来源名称", record.source],
-      ["国家 / 地区 ID（原始编号）", record.countryId],
-      ["专业 ID", record.majorId],
-      ["方向 / 开学月 / 学制 / 学费（原始文本）", record.programProfileRaw],
-      ["GRE 要求（原始文本）", record.greRequirementRaw],
-      ["语言要求（原始文本）", record.languageRequirementRaw],
-      ["申请开放日期（原始文本）", record.applicationOpenRaw],
-      ["申请截止日期（原始文本）", record.applicationDeadlineRaw],
-      ["院校项目页", record.officialProgramUrl],
-      ["来源页面", record.sourceUrl],
-    ];
-  }
-  return [
-    ["办学单位", record.name],
-    ["来源名称", record.source],
-    ["所在省份", record.province],
-    ["办学类型", record.kind],
-    ["机构属性", record.attribute],
-    ["地址", record.address],
-    ["合作方（原始文本）", record.partnersRaw],
-    ["办学层次（原始文本）", record.educationLevelRaw],
-    ["学制（原始文本）", record.durationRaw],
-    ["办学规模（原始文本）", record.enrollmentScaleRaw],
-    ["招生年份（原始文本）", record.enrollmentYearsRaw],
-    ["招生方式（原始文本）", record.enrollmentMethodRaw],
-    ["专业（原始文本）", record.majorsRaw],
-    ["证书（原始文本）", record.certificatesRaw],
-    ["审批机关", record.approvalAuthority],
-    ["许可证编号", record.licenseNumber],
-    ["许可证类型", record.licenseType],
-    ["许可证有效期（原始文本）", record.licenseValidUntilRaw],
-    ["来源页面", record.sourceUrl],
-  ];
+  const nameLabel = record.recordType === "institution"
+    ? "院校或考点"
+    : record.recordType === "ranking"
+      ? "大学名称"
+      : record.recordType === "program"
+        ? "专业名称"
+        : "办学单位";
+
+  return Object.entries(record).map(([key, value]) => [
+    fieldLabels[key] ?? (key === "name" ? nameLabel : key),
+    value as string | number | null,
+  ]);
 }
 
 function renderFieldValue(value: string | number | null) {

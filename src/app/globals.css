@@ -742,12 +742,15 @@ summary {
 
 .provenance-panel,
 .record-inspector {
-  position: sticky;
-  top: 18px;
   padding: 22px 21px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 6px;
+}
+
+.provenance-panel {
+  position: sticky;
+  top: 18px;
 }
 
 .panel-kicker {
@@ -974,9 +977,16 @@ summary {
 .detail-fields {
   display: grid;
   gap: 12px;
-  margin: 17px 0 0;
+  margin: 0;
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+.detail-heading {
+  margin: 20px 0 12px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .detail-field {
