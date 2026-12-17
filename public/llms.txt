@@ -1,0 +1,13 @@
+# 国际教育数据目录
+
+> 按来源浏览院校与考点、大学排名、专业项目和中外合作办学演示样本。
+> 完整清洗表行数与本地可筛选样本数分开标示。当前筛选范围仅限演示样本。
+
+## 页面
+- [数据目录](/)
+
+## 机器可读文件
+- [数据清单](/data/manifest.json)
+- [演示样本 JSON](/data/catalog-preview.json)
+- [JSON Schema](/data/catalog.schema.json)
+- [清单 Schema](/data/manifest.schema.json)

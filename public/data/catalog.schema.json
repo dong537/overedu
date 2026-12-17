@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育数据目录演示样本",
+  "description": "包含来源可追溯的院校、排名、专业项目和中外合作办学记录。所有 Raw 字段保留清洗表原始文本。",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "datasetId",
+    "language",
+    "preparedOn",
+    "dataStatus",
+    "filterScope",
+    "sourceRecordCounts",
+    "demoSampleCounts",
+    "records"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string", "const": "1.1.0" },
+    "datasetId": { "type": "string" },
+    "language": { "type": "string", "const": "zh-CN" },
+    "preparedOn": { "type": "string", "format": "date" },
+    "dataStatus": { "type": "string", "const": "curated-demo-sample" },
+    "filterScope": { "type": "string", "const": "demo-sample-only" },
+    "sourceRecordCounts": {
+      "type": "object",
+      "required": ["institutions", "rankings", "programs", "jointEducation"],
+      "properties": {
+        "institutions": { "$ref": "#/$defs/tableCount" },
+        "rankings": { "$ref": "#/$defs/tableCount" },
+        "programs": { "$ref": "#/$defs/tableCount" },
+        "jointEducation": { "$ref": "#/$defs/tableCount" }
+      },
+      "additionalProperties": false
+    },
+    "demoSampleCounts": {
+      "type": "object",
+      "required": ["institution", "ranking", "program", "jointEducation"],
+      "properties": {
+        "institution": { "type": "integer", "minimum": 0 },
+        "ranking": { "type": "integer", "minimum": 0 },
+        "program": { "type": "integer", "minimum": 0 },
+        "jointEducation": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/institution" },
+          { "$ref": "#/$defs/ranking" },
+          { "$ref": "#/$defs/program" },
+          { "$ref": "#/$defs/jointEducation" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "nullableString": { "type": ["string", "null"] },
+    "nullableInteger": { "type": ["integer", "null"] },
+    "nullableNumber": { "type": ["number", "null"] },
+    "tableCount": {
+      "type": "object",
+      "required": ["table", "count"],
+      "properties": {
+        "table": { "type": "string" },
+        "count": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "institution": {
+      "type": "object",
+      "required": ["recordType", "id", "name", "nameEnRaw", "entityType", "country", "region", "city", "source", "website", "foundingYear", "externalId", "sourceUrl"],
+      "properties": {
+        "recordType": { "const": "institution" },
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "nameEnRaw": { "$ref": "#/$defs/nullableString" },
+        "entityType": { "$ref": "#/$defs/nullableString" },
+        "country": { "$ref": "#/$defs/nullableString" },
+        "region": { "$ref": "#/$defs/nullableString" },
+        "city": { "$ref": "#/$defs/nullableString" },
+        "source": { "$ref": "#/$defs/nullableString" },
+        "website": { "$ref": "#/$defs/nullableString" },
+        "foundingYear": { "$ref": "#/$defs/nullableInteger" },
+        "externalId": { "$ref": "#/$defs/nullableString" },
+        "sourceUrl": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "ranking": {
+      "type": "object",
+      "required": ["recordType", "id", "name", "nameEnRaw", "source", "board", "year", "rank", "rankRaw", "country", "region", "score", "scoreRaw", "subject", "externalId", "sourceUrl"],
+      "properties": {
+        "recordType": { "const": "ranking" },
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "nameEnRaw": { "$ref": "#/$defs/nullableString" },
+        "source": { "$ref": "#/$defs/nullableString" },
+        "board": { "$ref": "#/$defs/nullableString" },
+        "year": { "$ref": "#/$defs/nullableInteger" },
+        "rank": { "$ref": "#/$defs/nullableInteger" },
+        "rankRaw": { "$ref": "#/$defs/nullableString", "description": "排名原文，保留并列符号或区间。" },
+        "country": { "$ref": "#/$defs/nullableString" },
+        "region": { "$ref": "#/$defs/nullableString" },
+        "score": { "$ref": "#/$defs/nullableNumber" },
+        "scoreRaw": { "$ref": "#/$defs/nullableString", "description": "分数原文，保留区间或其他非单值表达。" },
+        "subject": { "$ref": "#/$defs/nullableString" },
+        "externalId": { "$ref": "#/$defs/nullableString" },
+        "sourceUrl": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "program": {
+      "type": "object",
+      "required": ["recordType", "id", "name", "institutionName", "source", "countryId", "majorId", "programProfileRaw", "greRequirementRaw", "languageRequirementRaw", "applicationOpenRaw", "applicationDeadlineRaw", "officialProgramUrl", "sourceUrl"],
+      "properties": {
+        "recordType": { "const": "program" },
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "institutionName": { "$ref": "#/$defs/nullableString" },
+        "source": { "$ref": "#/$defs/nullableString" },
+        "countryId": { "$ref": "#/$defs/nullableInteger" },
+        "majorId": { "$ref": "#/$defs/nullableInteger" },
+        "programProfileRaw": { "$ref": "#/$defs/nullableString" },
+        "greRequirementRaw": { "$ref": "#/$defs/nullableString" },
+        "languageRequirementRaw": { "$ref": "#/$defs/nullableString" },
+        "applicationOpenRaw": { "$ref": "#/$defs/nullableString" },
+        "applicationDeadlineRaw": { "$ref": "#/$defs/nullableString" },
+        "officialProgramUrl": { "$ref": "#/$defs/nullableString" },
+        "sourceUrl": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "jointEducation": {
+      "type": "object",
+      "required": ["recordType", "id", "name", "source", "province", "kind", "attribute", "address", "partnersRaw", "educationLevelRaw", "durationRaw", "enrollmentScaleRaw", "enrollmentYearsRaw", "enrollmentMethodRaw", "majorsRaw", "certificatesRaw", "approvalAuthority", "licenseNumber", "licenseType", "licenseValidUntilRaw", "sourceUrl"],
+      "properties": {
+        "recordType": { "const": "jointEducation" },
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/nullableString" },
+        "province": { "$ref": "#/$defs/nullableString" },
+        "kind": { "$ref": "#/$defs/nullableString" },
+        "attribute": { "$ref": "#/$defs/nullableString" },
+        "address": { "$ref": "#/$defs/nullableString" },
+        "partnersRaw": { "$ref": "#/$defs/nullableString" },
+        "educationLevelRaw": { "$ref": "#/$defs/nullableString" },
+        "durationRaw": { "$ref": "#/$defs/nullableString" },
+        "enrollmentScaleRaw": { "$ref": "#/$defs/nullableString" },
+        "enrollmentYearsRaw": { "$ref": "#/$defs/nullableString" },
+        "enrollmentMethodRaw": { "$ref": "#/$defs/nullableString" },
+        "majorsRaw": { "$ref": "#/$defs/nullableString" },
+        "certificatesRaw": { "$ref": "#/$defs/nullableString" },
+        "approvalAuthority": { "$ref": "#/$defs/nullableString" },
+        "licenseNumber": { "$ref": "#/$defs/nullableString" },
+        "licenseType": { "$ref": "#/$defs/nullableString" },
+        "licenseValidUntilRaw": { "$ref": "#/$defs/nullableString" },
+        "sourceUrl": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

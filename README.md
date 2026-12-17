@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 国际教育数据目录 Demo
 
-## Getting Started
+基于四张清洗主表制作的本地可交互样例，支持院校与考点、大学排名、专业项目和中外合作办学记录浏览。详情展示来源链接，可复制或下载单条 JSON，也可下载整份演示样本。
 
-First, run the development server:
+## 本地运行
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+在浏览器打开 `http://localhost:3000`。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 重新生成演示数据
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+工作区根目录必须包含 `all_institutions.csv`、`all_rankings.csv`、`compassedu_majors_clean.csv`、`crs_detail_clean.csv` 和 `_clean_summary.json`。在 Windows 运行：
 
-## Learn More
+```powershell
+py scripts/build-demo-data.py
+```
 
-To learn more about Next.js, take a look at the following resources:
+脚本会从各类数据中抽取有来源链接的样本，并同时更新 `src/data/catalog-preview.json`、`public/data/catalog-preview.json` 和 `public/data/manifest.json`。构建网站不要求原始 CSV 在部署环境中存在，已生成的样本 JSON 是页面读取的数据源。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 数据口径
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 页面展示的清洗主表总行数来自 `_clean_summary.json`。
+- 页面搜索、来源与地区筛选、分页、记录详情只覆盖 `catalog-preview.json` 中的演示样本。
+- 空值保持为 JSON `null`。专业项目中的混合概况字段保留为 `*Raw`，避免把未拆分的方向、开学时间、学制或学费解释成独立标准字段。
+- 排名中的 `rank` 与 `score` 只在可安全转成单值时提供数字，`rankRaw` 与 `scoreRaw` 始终保留来源原文，例如并列符号和排名区间。
+- 联系电话和邮箱未放入演示样本。来源数据再发布许可尚未逐一核对，当前样本仅用于本地 Demo。
 
-## Deploy on Vercel
+## 机器可读文件
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `/data/manifest.json` 提供样本总览、来源表行数和样本条数。
+- `/data/catalog-preview.json` 提供记录对象、稳定 ID、原字段来源和明确的空值。
+- `/data/catalog.schema.json` 描述目录 JSON 的字段类型。
+- `/data/manifest.schema.json` 描述数据清单 JSON 的字段类型。
+- `/llms.txt` 列出页面与实际存在的数据文件，不构成索引或 AI 引用保证。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## SEO 配置
+
+Demo 默认输出 `noindex`，没有正式域名时不生成 canonical、带域名的 sitemap 或带绝对地址的 JSON-LD 链接。只有正式站点准备完成后，同时设置 `NEXT_PUBLIC_SITE_URL` 和 `SITE_INDEXABLE=true`，页面才输出正式 canonical、可索引声明与 sitemap。部署前还需逐来源核对数据再发布许可。
+
+当前项目读取清洗文件目录中的 CSV 快照，不会在线抓取或自动更新外部来源。
+
+## 验证命令
+
+```powershell
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+架构、数据流和页面验收记录见 [docs/demo-plan.md](docs/demo-plan.md)。

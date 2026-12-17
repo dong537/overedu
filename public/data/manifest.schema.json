@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育数据目录清单",
+  "description": "说明演示数据版本、来源表行数、样本口径和机器可读文件入口。",
+  "type": "object",
+  "required": [
+    "$schema",
+    "datasetId",
+    "schemaVersion",
+    "language",
+    "preparedOn",
+    "dataStatus",
+    "filterScope",
+    "redistributionReview",
+    "files",
+    "sourceRecordCounts",
+    "demoSampleCounts"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "datasetId": { "type": "string", "minLength": 1 },
+    "schemaVersion": { "type": "string", "const": "1.1.0" },
+    "language": { "type": "string", "const": "zh-CN" },
+    "preparedOn": { "type": "string", "format": "date" },
+    "dataStatus": { "type": "string", "const": "curated-demo-sample" },
+    "filterScope": { "type": "string", "const": "demo-sample-only" },
+    "redistributionReview": { "type": "string", "enum": ["not-reviewed", "reviewed"] },
+    "files": {
+      "type": "object",
+      "required": ["records", "schema", "manifestSchema"],
+      "properties": {
+        "records": { "type": "string", "minLength": 1 },
+        "schema": { "type": "string", "minLength": 1 },
+        "manifestSchema": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "sourceRecordCounts": {
+      "type": "object",
+      "required": ["institutions", "rankings", "programs", "jointEducation"],
+      "properties": {
+        "institutions": { "$ref": "#/$defs/tableCount" },
+        "rankings": { "$ref": "#/$defs/tableCount" },
+        "programs": { "$ref": "#/$defs/tableCount" },
+        "jointEducation": { "$ref": "#/$defs/tableCount" }
+      },
+      "additionalProperties": false
+    },
+    "demoSampleCounts": {
+      "type": "object",
+      "required": ["institution", "ranking", "program", "jointEducation"],
+      "properties": {
+        "institution": { "type": "integer", "minimum": 0 },
+        "ranking": { "type": "integer", "minimum": 0 },
+        "program": { "type": "integer", "minimum": 0 },
+        "jointEducation": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "tableCount": {
+      "type": "object",
+      "required": ["table", "count"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "count": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

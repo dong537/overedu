@@ -1,69 +1,607 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { CopyJsonButton } from "@/components/copy-json-button";
+import {
+  catalog,
+  categoryDefinitions,
+  categoryLabel,
+  filterOptions,
+  filterRecords,
+  formatCount,
+  getTableCountEntries,
+  normalizeQuery,
+  pageSize,
+  parseQueryValue,
+  recordDisplayLocation,
+  recordPrimaryDetail,
+  rankingPositionLabel,
+  recordTypeLabel,
+  records,
+  regionFilterLabel,
+  sampleRecordCount,
+  sourceRecordCount,
+  type CatalogRecord,
+  type CatalogQuery,
+} from "@/lib/catalog";
 
-export default function Home() {
+type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default function Home({ searchParams }: { searchParams: PageSearchParams }) {
+  const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(process.env.NEXT_PUBLIC_SITE_URL);
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "国际教育数据目录演示样本",
+    description: "按来源组织的院校与考点、大学排名、专业项目和中外合作办学记录。筛选范围仅限已公开的演示样本。",
+    inLanguage: "zh-CN",
+    keywords: ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "数据目录"],
+    ...(indexable && baseUrl
+      ? {
+          url: new URL("/", baseUrl).toString(),
+          distribution: [
+            {
+              "@type": "DataDownload",
+              name: "演示样本 JSON",
+              contentUrl: new URL("/data/catalog-preview.json", baseUrl).toString(),
+              encodingFormat: "application/json",
+            },
+          ],
+        }
+      : {}),
+  };
+  const safeSchema = JSON.stringify(datasetSchema).replaceAll("<", "\\u003c");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeSchema }} />
+      <a className="skip-link" href="#main-content">跳到主要内容</a>
+      <SiteHeader />
+      <main id="main-content">
+        <section className="intro content-width" aria-labelledby="page-title">
+          <div className="intro-copy">
+            <p className="eyebrow">按来源整理的国际教育信息</p>
+            <h1 id="page-title">国际教育数据目录</h1>
+            <p className="intro-description">
+              按类别检索院校与考点、大学排名、专业项目和中外合作办学记录。打开记录后，可核对来源页面与原始字段。
+            </p>
+          </div>
+          <div className="intro-note" aria-label="演示样本范围">
+            <dl className="intro-facts">
+              <div><dt>可筛选样本</dt><dd>{formatCount(records.length)} 条</dd></div>
+              <div><dt>数据生成日期</dt><dd>{catalog.preparedOn}</dd></div>
+            </dl>
+            <p>搜索范围仅限当前演示样本。</p>
+          </div>
+        </section>
+
+        <Suspense fallback={<WorkspaceFallback />}>
+          <CatalogWorkspace searchParams={searchParams} />
+        </Suspense>
+
+        <section className="coverage content-width" aria-labelledby="coverage-title">
+          <div className="section-heading">
+            <h2 id="coverage-title">数据覆盖范围</h2>
+            <p>清洗主表记录数，数据生成于 {catalog.preparedOn}</p>
+          </div>
+          <div className="coverage-list">
+            {getTableCountEntries().map((entry) => (
+              <a className="coverage-item" href={categoryHref(entry.type)} key={entry.type}>
+                <span className="coverage-label">{entry.label}</span>
+                <strong>{formatCount(entry.count)}</strong>
+                <span className="coverage-sample">演示样本 {formatCount(entry.sample)} 条</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <MachineReadableSection />
+        <MethodologySection />
       </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+function SiteHeader() {
+  return (
+    <header className="site-header">
+      <div className="header-inner content-width">
+        <Link className="wordmark" href="/" aria-label="国际教育数据目录首页">
+          <span className="wordmark-icon" aria-hidden="true">E</span>
+          <span>Edu Index</span>
+        </Link>
+        <nav className="header-nav" aria-label="主导航">
+          <a href="#data-directory">数据目录</a>
+          <a href="#machine-readable">机器读取</a>
+          <a href="#methodology">数据口径</a>
+        </nav>
+        <a className="header-status" href="#machine-readable">
+          <span aria-hidden="true" /> 演示数据
+        </a>
+      </div>
+    </header>
+  );
+}
+
+async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchParams }) {
+  const rawParams = await searchParams;
+  const query = normalizeQuery(rawParams);
+  const filteredRecords = filterRecords(query);
+  const totalPages = Math.ceil(filteredRecords.length / pageSize);
+  const safePage = Math.min(query.page, Math.max(totalPages, 1));
+  const rawPage = parseQueryValue(rawParams.page);
+
+  if (rawPage && String(safePage) !== rawPage) {
+    redirect(buildHref(query, { page: safePage }));
+  }
+
+  const currentRecord = query.record ? records.find((record) => record.id === query.record) : undefined;
+  if (query.record && !currentRecord) notFound();
+
+  const pageRecords = filteredRecords.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const options = filterOptions(query.type);
+  const activeFilters = getActiveFilters(query);
+  const firstVisibleResult = filteredRecords.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const lastVisibleResult = Math.min(safePage * pageSize, filteredRecords.length);
+
+  return (
+    <section id="data-directory" className="directory content-width" aria-labelledby="directory-title">
+      <div className="directory-heading">
+        <div>
+          <p className="eyebrow">浏览演示样本</p>
+          <h2 id="directory-title">搜索与筛选</h2>
+        </div>
+        <a className="download-link" href="/data/catalog-preview.json" download>
+          下载演示样本 <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <nav className="category-nav" aria-label="数据类型">
+        {categoryDefinitions.map((category) => (
+          <a
+            aria-current={query.type === category.value ? "page" : undefined}
+            className={query.type === category.value ? "category-link is-current" : "category-link"}
+            href={categoryHref(category.value, query)}
+            key={category.value}
+            aria-label={`${category.label}，${formatCount(sampleRecordCount(category.value))} 条样本`}
+          >
+            <span>{category.label}</span>
+            <span className="category-count" aria-hidden="true">{formatCount(sampleRecordCount(category.value))}</span>
+          </a>
+        ))}
+      </nav>
+
+      <form className="filter-form" action="/" method="get" aria-label="筛选演示记录">
+        <input type="hidden" name="type" value={query.type} />
+        <div className="search-field">
+          <label htmlFor="query-search">搜索名称或来源</label>
+          <input
+            id="query-search"
+            name="q"
+            type="search"
+            autoComplete="off"
+            placeholder="例如 Cambridge、Harvard、计算机"
+            defaultValue={query.q}
+          />
+        </div>
+        <div className="select-field">
+          <label htmlFor="source-filter">数据来源</label>
+          <select id="source-filter" name="source" defaultValue={query.source}>
+            <option value="">全部来源</option>
+            {options.sources.map((source) => <option key={source} value={source}>{source}</option>)}
+          </select>
+        </div>
+        <div className="select-field">
+          <label htmlFor="region-filter">{regionFilterLabel(query.type)}</label>
+          <select id="region-filter" name="region" defaultValue={query.region}>
+            <option value="">全部范围</option>
+            {options.regions.map((region) => <option key={region.value} value={region.value}>{region.label}</option>)}
+          </select>
+        </div>
+        <div className="filter-actions">
+          <button className="button button-dark" type="submit">应用筛选</button>
+          {activeFilters.length > 0 && <a className="clear-link" href={categoryHref(query.type)}>重置筛选</a>}
+        </div>
+      </form>
+
+      {activeFilters.length > 0 && (
+        <div className="active-filters" role="group" aria-label="已应用的筛选条件">
+          <span className="active-filters-label">已应用</span>
+          <ul>
+            {activeFilters.map((filter) => (
+              <li key={filter.key}>
+                <a href={buildHref(query, { ...filter.clear, page: 1, record: "" })} aria-label={`移除筛选条件 ${filter.label}`}>
+                  <span>{filter.label}</span>
+                  <span aria-hidden="true">×</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="result-heading">
+        <div>
+          <h3>{categoryLabel(query.type)}结果</h3>
+          <p className="result-summary">显示 {firstVisibleResult}–{lastVisibleResult} 条，共 {formatCount(filteredRecords.length)} 条匹配样本</p>
+          <p className="result-scope">对应清洗主表 {formatCount(sourceRecordCount(query.type))} 条，当前类别演示样本 {formatCount(sampleRecordCount(query.type))} 条</p>
+        </div>
+        <span className="result-page">{totalPages ? `第 ${safePage} / ${totalPages} 页` : "没有匹配结果"}</span>
+      </div>
+
+      <div className="workspace-grid">
+        <section className="records-column" aria-label="演示样本列表">
+          {filteredRecords.length > 0 ? (
+            <RecordsTable records={pageRecords} type={query.type} query={query} />
+          ) : (
+            <EmptyResults query={query} />
+          )}
+          {totalPages > 1 && (
+            <Pagination query={query} page={safePage} totalPages={totalPages} />
+          )}
+        </section>
+        <aside className="inspector" id="record-inspector" aria-labelledby="inspector-title">
+          {currentRecord ? (
+            <RecordInspector record={currentRecord} query={query} />
+          ) : (
+            <ProvenancePanel resultCount={filteredRecords.length} />
+          )}
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function RecordsTable({ records: pageRecords, type, query }: { records: CatalogRecord[]; type: CatalogQuery["type"]; query: CatalogQuery }) {
+  const columns = tableColumns(type);
+
+  return (
+    <div className="table-wrap" role="region" aria-label={`${categoryLabel(type)}结果表格，可横向滚动查看`} tabIndex={0}>
+      <table className="records-table">
+        <caption className="sr-only">{categoryLabel(type)}演示样本，共 {pageRecords.length} 条</caption>
+        <thead>
+          <tr>{columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
+        </thead>
+        <tbody>
+          {pageRecords.map((record) => (
+            <tr key={record.id}>
+              {renderCells(record, type, query)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
+}
+
+function tableColumns(type: CatalogQuery["type"]): string[] {
+  if (type === "ranking") return ["名次", "大学", "榜单与年份", "国家或地区", "来源"];
+  if (type === "program") return ["专业项目", "开设院校", "申请信息", "来源"];
+  if (type === "jointEducation") return ["办学单位", "类型", "办学层次", "省份", "来源"];
+  if (type === "institution") return ["院校 / 考点", "类型", "国家或地区", "来源"];
+  return ["名称", "数据类别", "国家 / 地区", "来源"];
+}
+
+function renderCells(record: CatalogRecord, type: CatalogQuery["type"], query: CatalogQuery) {
+  const recordUrl = buildHref(query, { record: record.id }) + "#record-inspector";
+  const title = <a className="record-title" href={recordUrl}>{record.name}</a>;
+  const source = <span className="source-name">{record.source ?? "来源未收录"}</span>;
+
+  if (type === "ranking" && record.recordType === "ranking") {
+    return <>
+      <td data-label="名次"><strong className="rank-value">{rankingPositionLabel(record)}</strong></td>
+      <td data-label="大学"><div className="primary-cell">{title}<span>{record.nameEnRaw && record.nameEnRaw !== record.name ? record.nameEnRaw : ""}</span></div></td>
+      <td data-label="榜单与年份">{[record.source, record.board, record.year].filter(Boolean).join(" / ") || "当前记录未收录"}</td>
+      <td data-label="国家或地区">{recordDisplayLocation(record)}</td>
+      <td data-label="来源">{source}</td>
+    </>;
+  }
+
+  if (type === "program" && record.recordType === "program") {
+    return <>
+      <td data-label="专业项目"><div className="primary-cell">{title}<span>{record.programProfileRaw ?? "申请概况当前记录未收录"}</span></div></td>
+      <td data-label="开设院校">{record.institutionName ?? "当前记录未收录"}</td>
+      <td data-label="申请信息">{record.applicationDeadlineRaw ?? "截止日期当前记录未收录"}</td>
+      <td data-label="来源">{source}</td>
+    </>;
+  }
+
+  if (type === "jointEducation" && record.recordType === "jointEducation") {
+    return <>
+      <td data-label="办学单位"><div className="primary-cell">{title}<span>{record.partnersRaw ?? "合作方当前记录未收录"}</span></div></td>
+      <td data-label="类型">{record.kind ?? "当前记录未收录"}</td>
+      <td data-label="办学层次">{record.educationLevelRaw ?? "当前记录未收录"}</td>
+      <td data-label="省份">{record.province ?? "当前记录未收录"}</td>
+      <td data-label="来源">{source}</td>
+    </>;
+  }
+
+  if (type === "institution" && record.recordType === "institution") {
+    return <>
+      <td data-label="院校 / 考点"><div className="primary-cell">{title}<span>{record.nameEnRaw ?? ""}</span></div></td>
+      <td data-label="类型">{record.entityType ?? "当前记录未收录"}</td>
+      <td data-label="国家或地区">{recordDisplayLocation(record)}</td>
+      <td data-label="来源">{source}</td>
+    </>;
+  }
+
+  return <>
+    <td data-label="名称"><div className="primary-cell">{title}<span>{recordPrimaryDetail(record)}</span></div></td>
+    <td data-label="数据类别">{recordTypeLabel(record)}</td>
+    <td data-label="国家 / 地区">{recordDisplayLocation(record)}</td>
+    <td data-label="来源">{source}</td>
+  </>;
+}
+
+function Pagination({ query, page, totalPages }: { query: CatalogQuery; page: number; totalPages: number }) {
+  const previousUrl = buildHref(query, { page: page - 1, record: "" });
+  const nextUrl = buildHref(query, { page: page + 1, record: "" });
+
+  return (
+    <nav className="pagination" aria-label="结果分页">
+      {page > 1 ? <a className="page-link" href={previousUrl}>上一页</a> : <span className="page-link is-disabled">上一页</span>}
+      <span aria-current="page" className="page-current">第 {page} 页，共 {totalPages} 页</span>
+      {page < totalPages ? <a className="page-link" href={nextUrl}>下一页</a> : <span className="page-link is-disabled">下一页</span>}
+    </nav>
+  );
+}
+
+function EmptyResults({ query }: { query: CatalogQuery }) {
+  return (
+    <div className="empty-results">
+      <div className="empty-mark" aria-hidden="true">⌕</div>
+      <h3>本地样本中没有匹配记录</h3>
+      <p>完整清洗表可能包含更多记录。移除来源、范围或搜索条件后再试。</p>
+      <a className="button button-secondary" href={categoryHref(query.type)}>清除筛选条件</a>
+    </div>
+  );
+}
+
+function ProvenancePanel({ resultCount }: { resultCount: number }) {
+  return (
+    <div className="provenance-panel">
+      <div className="panel-kicker"><span className="source-dot" aria-hidden="true" /> 可追溯样本</div>
+      <h3 id="inspector-title">打开一条记录查看来源</h3>
+      <p>每条演示记录保留数据来源页链接。排名、申请日期和办学信息按各自来源展示，不跨来源合并口径。</p>
+      <div className="panel-rule" />
+      <dl className="panel-stats">
+        <div><dt>样本生成日期</dt><dd>{catalog.preparedOn}</dd></div>
+        <div><dt>当前筛选结果</dt><dd>{formatCount(resultCount)} 条记录</dd></div>
+        <div><dt>字段空值</dt><dd>保留为 null</dd></div>
+      </dl>
+      <a className="panel-link" href="#methodology">查看字段与口径说明</a>
+    </div>
+  );
+}
+
+function RecordInspector({ record, query }: { record: CatalogRecord; query: CatalogQuery }) {
+  const json = JSON.stringify(record, null, 2);
+  const fields = detailFields(record);
+
+  return (
+    <div className="record-inspector">
+      <div className="inspector-topline">
+        <div className="panel-kicker"><span className="source-dot" aria-hidden="true" /> {recordTypeLabel(record)}</div>
+        <a className="close-detail" href={buildHref(query, { record: "" })} aria-label="关闭记录详情">关闭</a>
+      </div>
+      <h3 id="inspector-title">{record.name}</h3>
+      <p className="record-location">{recordDisplayLocation(record)}</p>
+      <a className="source-button" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">
+        打开来源页面 <span aria-hidden="true">↗</span>
+      </a>
+      <CopyJsonButton json={json} fileName={`${record.id}.json`} />
+      <dl className="detail-fields">
+        {fields.map(([label, value]) => (
+          <div className="detail-field" key={label}>
+            <dt>{label}</dt>
+            <dd>{renderFieldValue(value)}</dd>
+          </div>
+        ))}
+      </dl>
+      <details className="json-disclosure">
+        <summary>查看原始 JSON 对象</summary>
+        <pre tabIndex={0} aria-label="当前记录 JSON 数据">{json}</pre>
+      </details>
+    </div>
+  );
+}
+
+function detailFields(record: CatalogRecord): Array<[string, string | number | null]> {
+  if (record.recordType === "institution") {
+    return [
+      ["院校或考点", record.name],
+      ["源字段 name_en", record.nameEnRaw],
+      ["机构类型", record.entityType],
+      ["国家或地区", record.country],
+      ["省 / 州 / 地区", record.region],
+      ["城市", record.city],
+      ["来源名称", record.source],
+      ["机构网站", record.website],
+      ["成立年份", record.foundingYear],
+      ["来源编号", record.externalId],
+      ["来源页面", record.sourceUrl],
+    ];
+  }
+  if (record.recordType === "ranking") {
+    return [
+      ["大学名称", record.name],
+      ["来源名称", record.source],
+      ["榜单标识", record.board],
+      ["年份", record.year],
+      ["名次", record.rank],
+      ["名次原文", record.rankRaw],
+      ["国家或地区", record.country],
+      ["省 / 州 / 地区", record.region],
+      ["来源分数", record.score],
+      ["来源分数原文", record.scoreRaw],
+      ["学科", record.subject],
+      ["来源编号", record.externalId],
+      ["来源页面", record.sourceUrl],
+    ];
+  }
+  if (record.recordType === "program") {
+    return [
+      ["专业名称", record.name],
+      ["开设院校", record.institutionName],
+      ["来源名称", record.source],
+      ["国家 / 地区 ID（原始编号）", record.countryId],
+      ["专业 ID", record.majorId],
+      ["方向 / 开学月 / 学制 / 学费（原始文本）", record.programProfileRaw],
+      ["GRE 要求（原始文本）", record.greRequirementRaw],
+      ["语言要求（原始文本）", record.languageRequirementRaw],
+      ["申请开放日期（原始文本）", record.applicationOpenRaw],
+      ["申请截止日期（原始文本）", record.applicationDeadlineRaw],
+      ["院校项目页", record.officialProgramUrl],
+      ["来源页面", record.sourceUrl],
+    ];
+  }
+  return [
+    ["办学单位", record.name],
+    ["来源名称", record.source],
+    ["所在省份", record.province],
+    ["办学类型", record.kind],
+    ["机构属性", record.attribute],
+    ["地址", record.address],
+    ["合作方（原始文本）", record.partnersRaw],
+    ["办学层次（原始文本）", record.educationLevelRaw],
+    ["学制（原始文本）", record.durationRaw],
+    ["办学规模（原始文本）", record.enrollmentScaleRaw],
+    ["招生年份（原始文本）", record.enrollmentYearsRaw],
+    ["招生方式（原始文本）", record.enrollmentMethodRaw],
+    ["专业（原始文本）", record.majorsRaw],
+    ["证书（原始文本）", record.certificatesRaw],
+    ["审批机关", record.approvalAuthority],
+    ["许可证编号", record.licenseNumber],
+    ["许可证类型", record.licenseType],
+    ["许可证有效期（原始文本）", record.licenseValidUntilRaw],
+    ["来源页面", record.sourceUrl],
+  ];
+}
+
+function renderFieldValue(value: string | number | null) {
+  if (value === null || value === "") return <span className="missing-value">当前记录未收录</span>;
+  if (typeof value === "string" && value.startsWith("https://")) {
+    return <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>;
+  }
+  if (typeof value === "string" && value.startsWith("http://")) {
+    return <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>;
+  }
+  return String(value);
+}
+
+function MachineReadableSection() {
+  return (
+    <section id="machine-readable" className="machine-readable content-width" aria-labelledby="machine-title">
+      <div className="machine-copy">
+        <p className="eyebrow">机器读取</p>
+        <h2 id="machine-title">记录也可以直接作为 JSON 使用</h2>
+        <p>演示文件含版本号、稳定记录 ID、来源链接、明确的数据类型和 JSON Schema。未收录的值写成 null，未标准化的来源字段保留原文。</p>
+      </div>
+      <div className="machine-files">
+        <a href="/data/catalog-preview.json" download>
+          <span className="file-type">JSON</span>
+          <span><strong>演示样本</strong><small>/data/catalog-preview.json</small></span>
+          <span className="file-arrow" aria-hidden="true">↓</span>
+        </a>
+        <a href="/data/catalog.schema.json" target="_blank" rel="noopener noreferrer">
+          <span className="file-type">Schema</span>
+          <span><strong>字段结构</strong><small>/data/catalog.schema.json</small></span>
+          <span className="file-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="/data/manifest.json" target="_blank" rel="noopener noreferrer">
+          <span className="file-type">JSON</span>
+          <span><strong>数据清单</strong><small>/data/manifest.json</small></span>
+          <span className="file-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="/data/manifest.schema.json" target="_blank" rel="noopener noreferrer">
+          <span className="file-type">Schema</span>
+          <span><strong>清单结构</strong><small>/data/manifest.schema.json</small></span>
+          <span className="file-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function MethodologySection() {
+  return (
+    <section id="methodology" className="methodology content-width" aria-labelledby="methodology-title">
+      <div className="methodology-heading">
+        <p className="eyebrow">来源与口径</p>
+        <h2 id="methodology-title">读数据前，先确认它表达什么</h2>
+      </div>
+      <div className="methodology-grid">
+        <article>
+          <h3>来源分别保留</h3>
+          <p>院校、考点、大学排名、专业项目和中外合作办学记录来自不同清洗表。榜单的名次与分数沿用各自来源口径，不跨榜比较。</p>
+        </article>
+        <article>
+          <h3>演示样本不是全量</h3>
+          <p>完整清洗表记录数用于说明源表规模。本页只打包 88 条样本，搜索、来源筛选和范围筛选仅覆盖这批样本。</p>
+        </article>
+        <article>
+          <h3>原始字段明确标注</h3>
+          <p>专业项目中的方向、开学月、学制、学费等内容仍保留在原始文本字段。日期、分数和许可信息缺失时会显示“当前记录未收录”。</p>
+        </article>
+        <article>
+          <h3>发布权利待逐源核对</h3>
+          <p>每条记录均保留来源页面。来源条款和再发布许可尚未逐项核查，当前文件用于本地 Demo。</p>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="footer-inner content-width">
+        <span>国际教育数据目录</span>
+        <span>清洗产物生成于 {catalog.preparedOn}</span>
+        <a href="#main-content">返回页面顶部 ↑</a>
+      </div>
+    </footer>
+  );
+}
+
+function WorkspaceFallback() {
+  return (
+    <section id="data-directory" className="directory content-width" aria-label="正在加载演示记录">
+      <div className="loading-line" />
+      <p>正在整理当前筛选结果…</p>
+    </section>
+  );
+}
+
+function categoryHref(type: CatalogQuery["type"], query?: CatalogQuery): string {
+  return buildHref(query ?? { type, q: "", source: "", region: "", page: 1, record: "" }, {
+    type,
+    source: "",
+    region: "",
+    page: 1,
+    record: "",
+  });
+}
+
+function getActiveFilters(query: CatalogQuery): Array<{ key: string; label: string; clear: Partial<CatalogQuery> }> {
+  const filters: Array<{ key: string; label: string; clear: Partial<CatalogQuery> }> = [];
+  if (query.q) filters.push({ key: "q", label: `关键词：${query.q}`, clear: { q: "" } });
+  if (query.source) filters.push({ key: "source", label: `来源：${query.source}`, clear: { source: "" } });
+  if (query.region) filters.push({ key: "region", label: `${regionFilterLabel(query.type)}：${query.region}`, clear: { region: "" } });
+  return filters;
+}
+
+function buildHref(query: CatalogQuery, changes: Partial<CatalogQuery>): string {
+  const nextQuery = { ...query, ...changes };
+  const params = new URLSearchParams();
+  if (nextQuery.type !== "all") params.set("type", nextQuery.type);
+  if (nextQuery.q) params.set("q", nextQuery.q);
+  if (nextQuery.source) params.set("source", nextQuery.source);
+  if (nextQuery.region) params.set("region", nextQuery.region);
+  if (nextQuery.page > 1) params.set("page", String(nextQuery.page));
+  if (nextQuery.record) params.set("record", nextQuery.record);
+  const search = params.toString();
+  return search ? `/?${search}` : "/";
 }
