@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+  async redirects() {
+    return [
+      {
+        source: "/",
+        missing: ["type", "q", "source", "region", "page", "record", "catalog"].map(
+          (key) => ({ type: "query" as const, key }),
+        ),
+        destination: "/zhidu/index.html",
+        permanent: false,
+      },
+      { source: "/zhidu", destination: "/zhidu/index.html", permanent: false },
+    ];
+  },
   async headers() {
     const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(process.env.NEXT_PUBLIC_SITE_URL);
     if (indexable) return [];
@@ -13,14 +27,6 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

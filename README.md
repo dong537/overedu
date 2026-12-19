@@ -1,4 +1,14 @@
-# 国际教育数据目录 Demo
+# 知渡留学 · 国际教育信源平台
+
+运行 `npm ci` 和 `npm run dev` 后打开网站根路径进入知渡留学。生产环境使用 `npm run build` 和 `npm start`。
+
+- 首页位于 `/zhidu/index.html`，学校查询位于 `/zhidu/index.html#view=schools`。
+- 学校模块从 Next.js 只读接口 `/api/schools` 获取 overedu 数据，原始数据目录保留在 `/?type=all`。原有查询链接仍可访问。
+- 前端位于 `public/zhidu/`。学员账号、消息、预约、评价、机构入驻和店铺编辑仅在本机模拟，请使用虚构信息。
+- 使用 `python3 scripts/build-pages.py` 生成可部署的 `out/` 静态站点。GitHub Pages 发布该目录时，由站内相对路径 `data/catalog-preview.json` 提供学校数据。更新样本后要重新生成静态站。
+- 机构、服务和顾问信息整理自教育宝公开页面，来源记录在数据条目中。图片来源见 photos.txt、school-photos.txt 和 portraits.json。部分资料为演示示例，需核实后再作商业使用。
+
+## 国际教育数据目录 Demo
 
 基于四张清洗主表制作的本地可交互样例，支持院校与考点、大学排名、专业项目和中外合作办学记录浏览。详情展示来源链接，可复制或下载单条 JSON，也可下载整份演示样本。
 
