@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta name="overedu-source" content="data/catalog-preview.json">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>知渡留学 · 全国出国留学服务与机构查询</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="utility"></div>
+    <header>
+      <div class="wrap bar">
+        <button class="logo" data-tab="0"><span></span>知渡留学</button>
+        <nav></nav>
+        <div class="tools"></div>
+      </div>
+    </header>
+    <main id="sch" hidden></main>
+    <main id="desk" class="wrap" hidden></main>
+    <main id="profile" class="wrap" hidden></main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>全球留学服务，<em>一站查找</em></h1>
+        <form id="search">
+          <input
+            aria-label="搜索"
+            placeholder="搜索留学服务、机构、顾问或问题"
+            type="search"
+            maxlength="80"
+          /><button class="primary">搜索</button>
+        </form>
+        <div class="hot"></div>
+      </div>
+    </section>
+    <main class="wrap" id="directory">
+      <section class="panel filters"></section>
+      <div class="columns">
+        <section id="results" class="panel results"></section>
+        <aside></aside>
+      </div>
+      <footer>
+        知渡留学 · 交互原型　服务、机构与顾问资料来自<a
+          href="https://www.jiaoyubao.cn/class/liuxue/"
+          target="_blank"
+          rel="noreferrer"
+          >教育宝留学频道</a
+        >的部分公开条目，图片为示意。以原页面最新信息为准。
+      </footer>
+    </main>
+    <div id="tray"></div>
+    <dialog></dialog>
+    <div role="status" id="notice"></div>
+    <script src="icons.js"></script>
+    <script src="data.js"></script>
+    <script src="editorial.js"></script>
+    <script src="details.js"></script>
+    <script src="portal.js"></script>
+    <script src="schools.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

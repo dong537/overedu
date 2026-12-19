@@ -1,0 +1,39 @@
+{
+  "$schema": "/data/manifest.schema.json",
+  "datasetId": "international-education-demo-preview",
+  "schemaVersion": "1.1.0",
+  "language": "zh-CN",
+  "preparedOn": "2026-12-17",
+  "dataStatus": "curated-demo-sample",
+  "filterScope": "demo-sample-only",
+  "redistributionReview": "not-reviewed",
+  "files": {
+    "records": "/data/catalog-preview.json",
+    "schema": "/data/catalog.schema.json",
+    "manifestSchema": "/data/manifest.schema.json"
+  },
+  "sourceRecordCounts": {
+    "institutions": {
+      "table": "all_institutions.csv",
+      "count": 47121
+    },
+    "rankings": {
+      "table": "all_rankings.csv",
+      "count": 39076
+    },
+    "programs": {
+      "table": "compassedu_majors_clean.csv",
+      "count": 12459
+    },
+    "jointEducation": {
+      "table": "crs_detail_clean.csv",
+      "count": 719
+    }
+  },
+  "demoSampleCounts": {
+    "institution": 18,
+    "ranking": 22,
+    "program": 24,
+    "jointEducation": 24
+  }
+}
