@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { CopyJsonButton } from "@/components/copy-json-button";
+import { recordReferences } from "@/lib/reference-data";
+import { evidenceLabels } from "@/lib/source-index.mjs";
 import {
   catalog,
   categoryDefinitions,
@@ -72,7 +74,7 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
               <div><dt>可筛选样本</dt><dd>{formatCount(records.length)} 条</dd></div>
               <div><dt>数据生成日期</dt><dd>{catalog.preparedOn}</dd></div>
             </dl>
-            <p>搜索范围仅限当前演示样本。</p>
+            <p>搜索范围仅限当前演示样本，具体公开范围见记录的来源链接。</p>
           </div>
         </section>
 
@@ -114,6 +116,7 @@ function SiteHeader() {
         </Link>
         <nav className="header-nav" aria-label="主导航">
           <a href="#data-directory">数据目录</a>
+          <a href="/sources">政策与来源</a>
           <a href="#machine-readable">机器读取</a>
           <a href="#methodology">数据口径</a>
         </nav>
@@ -379,6 +382,7 @@ function ProvenancePanel({ resultCount }: { resultCount: number }) {
 function RecordInspector({ record, query }: { record: CatalogRecord; query: CatalogQuery }) {
   const json = JSON.stringify(record, null, 2);
   const fields = detailFields(record);
+  const { evidence, rankingMethod } = recordReferences(record);
 
   return (
     <div className="record-inspector">
@@ -401,6 +405,40 @@ function RecordInspector({ record, query }: { record: CatalogRecord; query: Cata
           </div>
         ))}
       </dl>
+      {evidence.length > 0 && (
+        <section aria-labelledby="inspector-evidence-heading">
+          <h4 className="detail-heading" id="inspector-evidence-heading">官方字段证据 · {evidence.length}</h4>
+          <dl className="detail-fields">
+            {evidence.map((item) => (
+              <div className="detail-field" key={item.id}>
+                <dt>{evidenceLabels[item.field as keyof typeof evidenceLabels] ?? item.field}</dt>
+                <dd>{item.valueRaw}</dd>
+                <dd>{item.applicability}</dd>
+                <dd><a href={item.sourceUrl}>{item.sourceTitle}</a></dd>
+                {item.sourceLocator && <dd>原文位置　{item.sourceLocator}</dd>}
+                <dd>已对照原文 · <time dateTime={item.verifiedOn}>{item.verifiedOn}</time></dd>
+              </div>
+            ))}
+          </dl>
+          <a className="panel-link" href={`/sources#record-${record.id}`}>查看来源页中的字段记录</a>
+        </section>
+      )}
+      {rankingMethod && (
+        <section aria-labelledby="inspector-rank-heading">
+          <h4 className="detail-heading" id="inspector-rank-heading">榜单版本与官方方法</h4>
+          <dl className="detail-fields">
+            <div className="detail-field"><dt>榜单版本</dt><dd>{rankingMethod.edition}</dd></div>
+            <div className="detail-field"><dt>学科范围</dt><dd>{rankingMethod.subjectScope}</dd></div>
+            <div className="detail-field"><dt>评分口径</dt><dd>{rankingMethod.scoreNote}</dd></div>
+            <div className="detail-field">
+              <dt>方法来源</dt>
+              <dd>{rankingMethod.methodologyUrl ? <a href={rankingMethod.methodologyUrl}>查看官方方法</a> : "官方方法链接待核验"}</dd>
+              {rankingMethod.verifiedOn && <dd>核验日期　<time dateTime={rankingMethod.verifiedOn}>{rankingMethod.verifiedOn}</time></dd>}
+            </div>
+          </dl>
+          <a className="panel-link" href={`/sources#method-${rankingMethod.id}`}>查看榜单说明及样本分数</a>
+        </section>
+      )}
       <details className="json-disclosure">
         <summary>查看原始 JSON 对象</summary>
         <pre tabIndex={0} aria-label="当前记录 JSON 数据">{json}</pre>

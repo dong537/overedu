@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育信源站榜单方法说明",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "records"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/method" }
+    }
+  },
+  "$defs": {
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "board", "year", "edition", "subjectScope", "scoreNote", "methodologyUrl", "methodologyScope", "verifiedOn"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "source": { "type": "string", "minLength": 1 },
+        "board": { "type": "string", "minLength": 1 },
+        "year": { "type": ["integer", "null"], "minimum": 1900 },
+        "edition": { "type": "string", "minLength": 1 },
+        "subjectScope": { "type": "string", "minLength": 1 },
+        "scoreNote": { "type": "string", "minLength": 1 },
+        "methodologyUrl": { "type": ["string", "null"], "format": "uri", "pattern": "^https://" },
+        "methodologyScope": {
+          "enum": ["edition", "series", "unverified"],
+          "description": "edition 表示已核对该版本的官方方法，series 表示仅有榜单通用官方说明，unverified 表示尚无适用的已核对官方方法。"
+        },
+        "verifiedOn": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "查阅官方方法说明的日期。"
+        }
+      },
+      "if": { "properties": { "methodologyScope": { "const": "unverified" } } },
+      "then": {
+        "properties": {
+          "methodologyUrl": { "type": "null" },
+          "verifiedOn": { "type": "null" }
+        }
+      },
+      "else": {
+        "properties": {
+          "methodologyUrl": { "type": "string" },
+          "verifiedOn": { "type": "string" }
+        }
+      }
+    }
+  }
+}

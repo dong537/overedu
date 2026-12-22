@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+__pycache__/
+*.py[cod]
 
 # next.js
 /.next/
@@ -19,6 +21,11 @@
 
 # production
 /build
+/.overedu/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 
 # misc
 .DS_Store

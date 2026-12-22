@@ -1,13 +1,21 @@
-# 国际教育数据目录
+# 国际教育公开信源目录
 
-> 按来源浏览院校与考点、大学排名、专业项目和中外合作办学演示样本。
-> 完整清洗表行数与本地可筛选样本数分开标示。当前筛选范围仅限演示样本。
+> 浏览国际院校、大学排名、专业项目和中外合作办学公开记录，以及政策原文、字段证据、来源核验记录和排名方法。
 
 ## 页面
 - [数据目录](/)
+- [政策原文与变更](/sources#policies)
+- [院校与项目字段核验](/sources#evidence)
+- [来源索引与核验记录](/sources#sources)
+- [榜单版本与官方方法](/sources#ranking-methods)
 
-## 机器可读文件
+## 机器可读入口
+- [公开目录查询 API](/api/catalog)
+- [随站公开样本 JSON](/data/catalog-preview.json)
 - [数据清单](/data/manifest.json)
-- [演示样本 JSON](/data/catalog-preview.json)
-- [JSON Schema](/data/catalog.schema.json)
-- [清单 Schema](/data/manifest.schema.json)
+- [目录 JSON Schema](/data/catalog.schema.json)
+- [清单 JSON Schema](/data/manifest.schema.json)
+- [政策原文与变更 JSON](/data/policies.json) · [Schema](/data/policies.schema.json)
+- [逐字段证据 JSON](/data/catalog-evidence.json) · [Schema](/data/catalog-evidence.schema.json)
+- [来源索引 JSON](/data/source-index.json) · [Schema](/data/source-index.schema.json)
+- [排名方法 JSON](/data/ranking-methods.json) · [Schema](/data/ranking-methods.schema.json)

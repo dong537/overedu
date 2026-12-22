@@ -64,12 +64,19 @@ const schoolModule = (() => {
     source: "数据来源",
     website: "官方网站",
     foundingYear: "创办年份",
+    externalId: "来源记录编号",
+    sourceCatalogUrl: "来源目录",
+    sourceUrlScope: "来源链接范围",
+    sourceCountryCode: "来源国家代码",
+    reviewStatus: "数据复核状态",
     board: "榜单",
     year: "年份",
     rankRaw: "排名",
     scoreRaw: "得分",
     subject: "学科",
     institutionName: "开设院校",
+    countryId: "目的地编号（来源值）",
+    majorId: "专业编号（来源值）",
     programProfileRaw: "项目概况",
     greRequirementRaw: "GRE 要求",
     languageRequirementRaw: "语言要求",
@@ -81,9 +88,13 @@ const schoolModule = (() => {
     attribute: "机构属性",
     address: "地址",
     partnersRaw: "合作方",
+    externalInstitutionName: "外方院校",
     educationLevelRaw: "办学层次",
     durationRaw: "学制",
     enrollmentScaleRaw: "招生规模",
+    projectIntakePerCohortRaw: "每期招生人数",
+    projectEnrollmentCountRaw: "项目招生人数（来源值）",
+    projectEnrollmentCapacityRaw: "项目招生规模（来源值）",
     enrollmentYearsRaw: "招生年份",
     enrollmentMethodRaw: "招生方式",
     majorsRaw: "开设专业",
@@ -92,6 +103,23 @@ const schoolModule = (() => {
     licenseNumber: "许可证编号",
     licenseType: "证照类型",
     licenseValidUntilRaw: "有效期",
+    approvalDocumentNumber: "批准书编号",
+    approvalDocumentValidUntilRaw: "批准书有效期",
+    officialIndexName: "官方名录名称",
+    officialIndexListCode: "官方名录编号",
+    officialIndexStatusRaw: "官方名录状态",
+    retrievedAtUtc: "采集时间（UTC）",
+  };
+  const evidenceFields = {
+    campus: "校区",
+    qualification: "办学资质",
+    admissionRequirement: "申请要求",
+    applicationDeadline: "申请截止",
+  };
+  const methodologyScopes = {
+    edition: "已核验当版方法",
+    series: "已核验榜单通用说明",
+    unverified: "适用方法待核验",
   };
 
   Object.assign(colleges, {
@@ -106,18 +134,86 @@ const schoolModule = (() => {
     data,
     origin = "",
     loading = false;
-  function adapt(r) {
+  const catalogApi = "/api/catalog";
+  const catalogRequests = new Map();
+  const catalogResults = new Map();
+  const configuredSource = () => document.querySelector('meta[name="overedu-source"]')?.content;
+  const isOnlineCatalog = () => configuredSource() === catalogApi;
+  const formatCount = (number) => Number(number).toLocaleString("zh-CN");
+  function dataFile(name) {
+    const snapshot = isOnlineCatalog() ? "/data/catalog-preview.json" : configuredSource() || "data/catalog-preview.json";
+    return new URL(name, new URL(snapshot, location.href)).href;
+  }
+
+  function invalidateCatalog() {
+    for (const request of catalogRequests.values()) request.controller.abort();
+    catalogRequests.clear();
+    catalogResults.clear();
+  }
+
+  function catalogResult(slot, path, onSettled) {
+    const cached = catalogResults.get(slot);
+    const previous = catalogRequests.get(slot);
+    if (previous?.path === path) return null;
+    previous?.controller.abort();
+    catalogRequests.delete(slot);
+    if (cached?.path === path) return cached;
+    const controller = new AbortController();
+    const active = { path, controller };
+    catalogRequests.set(slot, active);
+    fetch(path, {
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+    }).then(async (response) => {
+      if (!response.ok) return { status: response.status };
+      return { data: await response.json() };
+    }).catch(() => ({ status: 503 })).then((result) => {
+      if (catalogRequests.get(slot) !== active) return;
+      catalogRequests.delete(slot);
+      catalogResults.set(slot, { path, ...result });
+      if (onSettled) {
+        onSettled();
+        return;
+      }
+      if (state.view !== "schools") return;
+      const previousInput = $("#schoolfind input");
+      const activeSearch = previousInput && document.activeElement === previousInput;
+      render();
+      const input = $("#schoolfind input");
+      if (activeSearch && input) {
+        input.value = previousInput.value;
+        input.focus({ preventScroll: true });
+      }
+    });
+    return null;
+  }
+
+  function catalogList(slot, params) {
+    return catalogResult(slot, `${catalogApi}?${new URLSearchParams(params)}`);
+  }
+
+  function catalogStatus(result, label) {
+    const message = result?.status === 404 ? "未找到这条目录记录。"
+      : result?.status === 400 ? "查询条件无效，请重置筛选后重试。"
+      : result?.status === 401 || result?.status === 403 ? `公开目录暂时拒绝请求（HTTP ${result.status}），请稍后重试。`
+      : result?.status ? "公开目录暂时不可用，请检查网络后重试。" : label;
+    const retry = result?.status && result.status !== 404 && result.status !== 400 ? button("screload", 1, "重试", "blue") : "";
+    return `<div class="blank" role="status"><p>${message}</p>${retry}</div>`;
+  }
+
+  function adapt(r, isPublished = false) {
     const [alias, country, photo, city] = Object.hasOwn(colleges, r.name)
       ? colleges[r.name]
       : [];
     const kind = r.recordType,
       region =
         kind === "program"
-          ? places[r.countryId]
+          ? isPublished && r.countryId != null ? `来源 ID ${r.countryId}` : places[r.countryId]
           : kind === "jointEducation"
             ? r.province
-            : country || places[r.country] || r.country;
-    const name = kind === "ranking" && alias ? alias : r.name;
+            : country || places[r.country] || r.country || r.region;
+    const name = (kind === "ranking" && alias ? alias : r.name) || r.nameEnRaw || "名称未收录";
     const extra =
       kind === "institution"
         ? alias || r.nameEnRaw || r.entityType
@@ -136,7 +232,7 @@ const schoolModule = (() => {
             : r.kind;
     const badge =
       kind === "ranking"
-        ? "排名 " + r.rankRaw
+        ? r.rankRaw && "排名 " + r.rankRaw
         : kind === "program"
           ? r.programProfileRaw?.split("|")[0]?.trim()
           : facet;
@@ -198,14 +294,13 @@ const schoolModule = (() => {
         next = offlineSchools;
         origin = "离线快照";
       } else {
-        const configured = document.querySelector(
-          'meta[name="overedu-source"]',
-        )?.content;
+        const configured = configuredSource();
         try {
-          next = await request(configured || sourceRepo);
-          origin = configured ? "overedu 数据目录" : "overedu · GitHub";
+          const snapshot = configured === catalogApi ? "/data/catalog-preview.json" : configured || sourceRepo;
+          next = await request(snapshot);
+          origin = configured === catalogApi ? "公开样本快照 · 在线目录读取中" : configured ? "overedu 数据目录" : "overedu · GitHub";
         } catch {
-          next = await request(configured === "/api/schools" ? "/data/catalog-preview.json" : "data/catalog-preview.json");
+          next = await request(configured === catalogApi ? "/data/catalog-preview.json" : "data/catalog-preview.json");
           origin = "随站快照（在线源暂不可用）";
         }
       }
@@ -265,9 +360,82 @@ const schoolModule = (() => {
     const pic = x.photo ? asset(x.photo) : null;
     return `<span class="pic ${x.kind}" ${pic ? `style="background-image:url(${pic})"` : ""}>${pic ? "" : I[{ ranking: "LineChart", institution: "Building2", program: "GraduationCap", jointEducation: "BookOpen" }[x.kind]]}</span>`;
   }
-  function showDetails(x) {
+
+  function referenceFile(record) {
+    if (record.recordType === "ranking") return "ranking-methods.json";
+    if (["institution", "program", "jointEducation"].includes(record.recordType)) {
+      return "catalog-evidence.json";
+    }
+    return null;
+  }
+
+  function referencePanel(record, references) {
+    if (record.recordType === "ranking") {
+      const method = references.rankingMethod;
+      const original = (value) => esc(value == null || value === "" ? "未收录" : value);
+      const methodRows = method
+        ? `<div><dt>榜单版本</dt><dd>${esc(method.edition)}</dd></div>
+          <div><dt>学科范围</dt><dd>${esc(method.subjectScope)}</dd></div>
+          <div><dt>计分方式</dt><dd>${esc(method.scoreNote)}</dd></div>
+          <div><dt>方法核验</dt><dd>${esc(methodologyScopes[method.methodologyScope] || "未收录")}${method.verifiedOn ? ` · <time datetime="${esc(method.verifiedOn)}">${esc(method.verifiedOn)}</time>` : ""}</dd></div>`
+        : `<div><dt>榜单版本</dt><dd>${original(record.year)}</dd></div>`;
+      return panel("排名来源与方法", `<dl>${methodRows}
+        ${record.subject ? `<div><dt>记录学科</dt><dd>${esc(record.subject)}</dd></div>` : ""}
+        <div><dt>名次原文</dt><dd>${original(record.rankRaw)}</dd></div>
+        <div><dt>评分原文</dt><dd>${original(record.scoreRaw)}</dd></div></dl>
+        ${method?.methodologyUrl ? urlLink(method.methodologyUrl, "查看官方方法说明") : method ? "" : '<p>暂无此榜单版本的官方方法记录。</p>'}
+        ${urlLink(dataFile("ranking-methods.json"), "榜单方法 JSON")}`);
+    }
+    const evidence = references.evidence ?? [];
+    if (!evidence.length) {
+      return panel("官方字段与出处", "<p>该记录暂无已核验的补充字段。</p>");
+    }
+    const items = evidence.map((item) => `<article class="field-evidence">
+      <h3>${esc(evidenceFields[item.field] || item.field)}</h3>
+      <dl>
+        <div><dt>原始值</dt><dd class="field-quote">${esc(item.valueRaw)}</dd></div>
+        <div><dt>适用范围</dt><dd>${esc(item.applicability)}</dd></div>
+        <div><dt>官方出处</dt><dd>${urlLink(item.sourceUrl, item.sourceTitle)}</dd></div>
+        ${item.sourceLocator ? `<div><dt>原文位置</dt><dd>${esc(item.sourceLocator)}</dd></div>` : ""}
+        <div><dt>字段复核</dt><dd>${item.reviewStatus === "sourceChecked" ? "已对照官方原文" : "复核状态未收录"} · <time datetime="${esc(item.verifiedOn)}">${esc(item.verifiedOn)}</time></dd></div>
+      </dl></article>`).join("");
+    return panel("官方字段与出处", items + urlLink(dataFile("catalog-evidence.json"), "字段证据 JSON"));
+  }
+
+  function refreshLocalReferences() {
+    const panel = $("#record-references[data-static]");
+    const record = records.find(({ r }) => r.id === panel?.dataset.recordId)?.r;
+    if (record) panel.innerHTML = localReferences(record);
+  }
+
+  function localReferences(record) {
+    const file = referenceFile(record);
+    if (!file) return "";
+    const title = record.recordType === "ranking" ? "排名来源与方法" : "官方字段与出处";
+    if (location.protocol === "file:") {
+      return panel(title, "<p>通过网站访问可读取关联来源。</p>");
+    }
+    const result = catalogResult(file, dataFile(file), refreshLocalReferences);
+    if (!result) return panel(title, '<p role="status">正在加载关联来源…</p>');
+    if (result.data?.schemaVersion !== 1 || !Array.isArray(result.data.records)) {
+      return panel(title, `<p role="status">关联来源暂时无法读取。</p>${button("screload", 1, "重试", "blue")}`);
+    }
+    const entries = result.data.records;
+    if (record.recordType === "ranking") {
+      const method = Object.hasOwn(record, "year") && entries.find((entry) =>
+        entry.source === record.source && entry.board === record.board && entry.year === record.year,
+      );
+      return referencePanel(record, { rankingMethod: method });
+    }
+    return referencePanel(record, { evidence: entries.filter((entry) =>
+      entry.recordId === record.id && entry.recordType === record.recordType && entry.recordName === record.name,
+    ) });
+  }
+
+  function showDetails(x, preparedOn = data?.preparedOn, scope = data?.scope || "sample", references) {
     const r = x.r;
-    const same = records.filter(
+    const related = scope === "published" ? [] : records;
+    const same = related.filter(
       (i) =>
         i !== x &&
         (i.name === x.name ||
@@ -277,21 +445,21 @@ const schoolModule = (() => {
     );
     const group = same.length
       ? same
-      : records.filter(
+      : related.filter(
           (i) => i !== x && x.kind === i.kind && x.region === i.region,
         );
-    const rows = Object.entries(fields)
+    const rows = Object.entries(r)
       .filter(([key]) => r[key] != null && r[key] !== "")
       .map(
-        ([key, title]) =>
-          `<div><dt>${title}</dt><dd>${["website", "officialProgramUrl"].includes(key) ? urlLink(r[key], "打开官网") : esc(r[key])}</dd></div>`,
+        ([key]) =>
+          `<div><dt>${esc(fields[key] || key)}</dt><dd>${["website", "officialProgramUrl", "sourceCatalogUrl", "sourceUrl"].includes(key) ? urlLink(r[key], "打开链接") : esc(typeof r[key] === "object" ? JSON.stringify(r[key]) : r[key])}</dd></div>`,
       )
       .join("");
-    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${esc(x.name)}</h1><p>${esc(x.extra)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${urlLink(r.sourceUrl, "查看原始出处")}${button("schooljson", r.id, "下载记录", "outline")}</div><dl>${rows}</dl><details><summary>全部原始字段</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
+    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${esc(x.name)}</h1><p>${esc(x.extra)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
     const sidebar =
       panel(
         "数据来源",
-        `<b>${esc(x.source)}</b><p>样本整理于 ${esc(data.preparedOn)}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
+        `<b>${esc(x.source || "来源未标注")}</b><p>${scope === "published" ? "公开目录快照" : "公开样本快照"} ${esc(preparedOn || "日期未标注")}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
       ) +
       (group.length
         ? panel(
@@ -309,23 +477,49 @@ const schoolModule = (() => {
               .join(""),
           )
         : "");
-    return `<div class="wrap"><div class="crumb">${button("schoolback", 1, I.ChevronLeft + "返回列表")}${button("schools", 1, "学校查询")}${I.ChevronRight}${labels[x.kind]}</div>${layout(main, sidebar)}</div>`;
+    const supplemental = referenceFile(r) ? `<div id="record-references" data-record-id="${esc(r.id)}"${references ? "" : ' data-static aria-live="polite" tabindex="-1"'}>${references ? referencePanel(r, references) : localReferences(r)}</div>` : "";
+    return `<div class="wrap"><div class="crumb">${button("schoolback", 1, I.ChevronLeft + "返回列表")}${button("schools", 1, "学校查询")}${I.ChevronRight}${labels[x.kind]}</div>${layout(main + supplemental, sidebar)}</div>`;
   }
   function render(loaded = false) {
     const box = $("#sch");
-    document.title = "学校查询 · 知渡留学";
+    document.title = "国际教育信源目录 · 知渡留学";
+    const isRemote = isOnlineCatalog();
     if (!data) {
-      box.innerHTML = `<div class="wrap panel blank">${I.GraduationCap}<p>${esc(origin || "正在加载学校数据…")}</p>${loaded ? button("screload", 1, "重新加载", "blue") : ""}</div>`;
+      box.innerHTML = `<div class="wrap panel blank">${I.GraduationCap}<p>${esc(origin || "正在加载公开信源目录…")}</p>${loaded ? button("screload", 1, "重新加载", "blue") : ""}</div>`;
       if (!loading && !loaded) load();
+      return;
+    }
+    if (isRemote && state.record) {
+      const detail = catalogResult("detail", `${catalogApi}/${encodeURIComponent(state.record)}`);
+      if (detail?.data) {
+        const row = adapt(detail.data.record, detail.data.scope === "published");
+        document.title = row.name + " · 国际教育信源目录";
+        box.innerHTML = showDetails(row, detail.data.preparedOn, detail.data.scope, detail.data);
+      } else if (detail?.status === 404 && records.some((i) => i.r.id === state.record)) {
+        const sample = records.find((i) => i.r.id === state.record);
+        box.innerHTML = sample ? showDetails(sample) : `<div class="wrap panel">${catalogStatus(detail, "正在读取公开记录…")}</div>`;
+      } else {
+        box.innerHTML = `<div class="wrap panel">${catalogStatus(detail, "正在读取公开记录…")}${button("schoolback", 1, "返回目录", "blue")}</div>`;
+      }
       return;
     }
     const x = records.find((i) => i.r.id === state.record);
     if (x) {
-      document.title = x.name + " · 学校查询";
+      document.title = x.name + " · 国际教育信源目录";
       box.innerHTML = showDetails(x);
       return;
     }
     const ids = saved();
+    const full = isRemote ? catalogList("list", {
+      type: state.kind || "all",
+      q: state.q,
+      region: state.region,
+      source: state.source,
+      facet: state.facet,
+      page: state.page,
+      ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
+    }) : null;
+    const remote = full?.data;
     const base = state.saved
       ? records.filter((i) => ids.includes(i.r.id))
       : records;
@@ -337,24 +531,30 @@ const schoolModule = (() => {
           (k) => !state[k] || state[k] === i[k],
         ) && words.every((w) => i.terms.includes(w)),
     );
-    const pages = Math.ceil(matches.length / 8),
-      page = Math.min(state.page, pages || 1);
+    const pages = isRemote && remote ? remote.pageCount : Math.ceil(matches.length / 8),
+      page = isRemote && remote ? remote.page : Math.min(state.page, pages || 1);
     const categories = ["", ...Object.keys(labels)]
       .map((k) =>
         button(
           "sckind",
           k,
           (labels[k] || "全部数据") +
-            ` <span>${base.filter((i) => !k || i.kind === k).length}</span>`,
+            (isRemote && remote ? ` <span>${formatCount(remote.counts?.[k || "all"] ?? 0)}</span>` : ` <span>${base.filter((i) => !k || i.kind === k).length}</span>`),
           k === state.kind ? "active" : "",
         ),
       )
       .join("");
-    const hero = `<section class="hero"><div class="wrap"><h1>学校查询，<em>一站检索</em></h1><form id="schoolfind">${I.Search}<input aria-label="搜索学校" type="search" maxlength="100" placeholder="搜索中英文校名、专业、排名或合作项目" value="${esc(state.q)}"><button class="primary">搜索</button></form><div class="hot">热门查询${["剑桥大学", "牛津大学", "金融", "同济大学"].map((t) => button("schot", t, t)).join("")}</div></div></section>`;
-    const facets = (k, t, n) => filter(k, t, unique(scope.map((i) => i[k])), n);
+    const hero = `<section class="hero"><div class="wrap"><h1>国际教育信源，<em>一站检索</em></h1><form id="schoolfind">${I.Search}<input aria-label="搜索公开信源" type="search" maxlength="100" placeholder="搜索院校、排名、专业、合作项目或来源" value="${esc(state.q)}"><button class="primary">搜索</button></form><div class="hot">热门查询${["剑桥大学", "牛津大学", "金融", "同济大学"].map((t) => button("schot", t, t)).join("")}</div></div></section>`;
+    const facets = (k, t, n) => {
+      if (!isRemote || !remote) return filter(k, t, unique(scope.map((i) => i[k])), n);
+      const options = remote?.filters[k] || [];
+      const values = ["", ...unique([...options, state[k]])];
+      const label = (value) => k === "region" && value ? /^\d+$/.test(value) ? `来源 ID ${value}` : places[value] || value : value || "全部";
+      return `<div class="filter"><strong>${t}</strong><div>${values.map((value, index) => (more[k] || index <= n || value === state[k] ? button(k, value, esc(label(value)), state[k] === value ? "active" : "") : "")).join("")}</div>${options.length > n ? button("more", k, (more[k] ? "收起" : "更多") + I.ChevronDown, "more") : ""}</div>`;
+    };
     const filters = `<section class="panel filters"><div class="filter kinds"><strong>数据分类</strong><div>${categories}</div></div>${facets("region", state.kind === "jointEducation" ? "所在省市" : state.kind ? "国家/地区" : "国家/省市", 8)}${facets("source", "数据来源", 7)}${state.kind ? facets("facet", { institution: "院校类型", ranking: "榜单年份", program: "开设院校", jointEducation: "办学类别" }[state.kind], 5) : ""}${button("screset", 1, I.RotateCcw + "重置筛选", "reset")}</section>`;
-    const list = matches
-      .slice((page - 1) * 8, page * 8)
+    const pageRecords = isRemote && remote ? remote.records.map((row) => adapt(row, remote.scope === "published")) : matches.slice((page - 1) * 8, page * 8);
+    const list = pageRecords
       .map(
         (i) =>
           `<article>${button("schoolitem", i.r.id, thumb(i) + `<span class="body"><strong>${esc(i.name)}</strong><small>${esc(i.extra)}</small>${badgeRow(i)}<span class="meta">${I.MapPin}${esc([i.region, i.city].filter(Boolean).join(" · ") || "未标注")}<u></u>${esc(i.source)}</span></span>`, "entry")}${fave(i)}${button("schoolitem", i.r.id, "查看详情" + I.ChevronRight, "view")}</article>`,
@@ -375,12 +575,25 @@ const schoolModule = (() => {
               "",
             )}${page < pages ? button("scpage", page + 1, I.ChevronRight) : ""}</div>`
         : "";
-    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "学校收藏" : "查询结果"}</h2><small>共 <b>${matches.length}</b> 条</small>${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "学校收藏 " + ids.length, "blue")}</div>${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${list || `<div class="blank"><p>${state.saved && !ids.length ? "还没有收藏学校记录" : "没有匹配的记录"}</p>${button("schools", 1, "浏览全部数据", "blue")}</div>`}${paging}</section>`;
+    const total = isRemote && remote ? remote.total : matches.length;
+    const emptyList = `<div class="blank"><p>${state.saved && !ids.length ? "还没有收藏记录" : "没有匹配的信源记录"}</p>${button("schools", 1, "浏览全部数据", "blue")}</div>`;
+    const remoteNotice = isRemote && !remote ? catalogStatus(full, "正在查询公开信源目录…") : "";
+    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> 条</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + ids.length, "blue")}</div>${remoteNotice}${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${list || emptyList}${paging}</section>`;
+    const recentIds = read("schoolRecent", []).slice(0, 5);
+    const recentResult = isRemote && recentIds.length ? catalogList("recent", { ids: recentIds.join(",") })?.data : null;
+    const recent = recentResult ? recentResult.records.map((row) => adapt(row, recentResult.scope === "published")) : records;
+    const publicScope = remote?.scope || data.scope || "sample";
+    const scopeLabel = publicScope === "published" ? "公开目录" : "公开样本";
+    const currentQuery = isRemote ? `${catalogApi}?${new URLSearchParams({
+      type: state.kind || "all", q: state.q, region: state.region, source: state.source,
+      facet: state.facet, page: String(page), ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
+    })}` : dataFile("catalog-preview.json");
+    const dataInfo = `<p>${remote ? `${scopeLabel}共 ${formatCount(remote.counts?.all ?? remote.total)} 条。` : `正在读取${scopeLabel}记录。`}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${remote ? `<p>整理日期　${esc(remote.preparedOn)}</p>` : `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>`}${isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : ""}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${isRemote ? "当前目录页 JSON" : "公开样本 JSON"}</a><a href="${esc(dataFile("manifest.json"))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile("catalog.schema.json"))}" target="_blank" rel="noopener">JSON Schema</a></nav>`;
     box.innerHTML =
       hero +
-      `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2><p>当前收录 ${records.length} 条演示样本。同一学校的不同年份和榜单分别列出。</p><p>整理日期　${esc(data.preparedOn)}<br>${esc(origin)}</p>${typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : ""}${button("schooljson", "all", "下载样本 JSON", "blue")}</section><section class="panel info"><h2>最近浏览</h2>${
-        read("schoolRecent", [])
-          .map((id) => records.find((i) => i.r.id === id))
+      `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2>${dataInfo}<p>更新时间、排名与项目条件请以原始信源页面为准。</p></section><section class="panel info"><h2>最近浏览</h2>${
+        recentIds
+          .map((id) => recent.find((i) => i.r.id === id))
           .filter(Boolean)
           .slice(0, 5)
           .map((i) =>
@@ -414,7 +627,8 @@ const schoolModule = (() => {
       return true;
     }
     if (state.view !== "schools") return false;
-    const row = records.find((i) => i.r.id === v);
+    const publicDetail = catalogResults.get("detail")?.data?.record;
+    const row = publicDetail?.id === v ? publicDetail : records.find((i) => i.r.id === v)?.r;
     switch (k) {
       case "sckind":
         more = {};
@@ -433,7 +647,7 @@ const schoolModule = (() => {
         break;
       case "scpage":
         update({ page: +v });
-        $("#schoolresults").scrollIntoView();
+        $("#schoolresults")?.scrollIntoView();
         break;
       case "more":
         more[v] = !more[v];
@@ -441,7 +655,7 @@ const schoolModule = (() => {
         break;
       case "schot":
         update({ view: "schools", q: v }, true);
-        $("#schoolresults").scrollIntoView();
+        $("#schoolresults")?.scrollIntoView();
         break;
       case "schoolitem":
         save(
@@ -456,6 +670,10 @@ const schoolModule = (() => {
         break;
       case "schoolstar": {
         const ids = saved();
+        if (!ids.includes(v) && ids.length >= 100) {
+          notice("最多收藏 100 条信源记录，请移除一条后再添加。");
+          break;
+        }
         save(
           "schoolStars",
           ids.includes(v) ? ids.filter((id) => id !== v) : [v, ...ids],
@@ -465,15 +683,17 @@ const schoolModule = (() => {
         break;
       }
       case "schoolcopy":
+        if (!row) break;
         navigator.clipboard
-          ?.writeText(JSON.stringify(row.r, null, 2))
+          ?.writeText(JSON.stringify(row, null, 2))
           .then(() => notice("已复制 JSON"))
           .catch(() => notice("请选中原始字段手动复制"));
         break;
       case "schooljson": {
+        if (v === "all" ? !data || isOnlineCatalog() : !row) break;
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([JSON.stringify(v === "all" ? data : row.r, null, 2)], {
+          new Blob([JSON.stringify(v === "all" ? data : row, null, 2)], {
             type: "application/json",
           }),
         );
@@ -482,12 +702,21 @@ const schoolModule = (() => {
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         break;
       }
-      case "screload":
-        if (!loading) {
+      case "screload": {
+        const references = $("#record-references[data-static]");
+        if (references) {
+          invalidateCatalog();
+          refreshLocalReferences();
+          references.focus({ preventScroll: true });
+        } else if (isOnlineCatalog()) {
+          invalidateCatalog();
+          render();
+        } else if (!loading) {
           load();
           render();
         }
         break;
+      }
       default:
         return false;
     }
@@ -495,5 +724,4 @@ const schoolModule = (() => {
   }
   return { act, render };
 })();
-const renderSchools = schoolModule.render,
-  schoolClick = schoolModule.act;
+window.overeduSchools = schoolModule;

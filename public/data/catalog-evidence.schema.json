@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "院校与项目字段证据",
+  "description": "补充核对过的官方字段原值。每条证据只适用于标明的记录和范围。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "records"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "recordId", "recordType", "recordName", "field", "valueRaw", "sourceUrl", "sourceTitle", "verifiedOn", "applicability", "reviewStatus"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "recordId": { "type": "string", "pattern": "^(?:institution|program|joint-education)-(?:[0-9a-f]{12}|[0-9a-f]{24})$" },
+          "recordType": { "enum": ["institution", "program", "jointEducation"] },
+          "recordName": { "type": "string", "minLength": 1 },
+          "field": { "enum": ["campus", "qualification", "admissionRequirement", "applicationDeadline"] },
+          "valueRaw": { "type": "string", "minLength": 1, "description": "官方源中的字段、名称或短原文摘录，保留原语言。多行按原有顺序记录。" },
+          "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+          "sourceTitle": { "type": "string", "minLength": 1 },
+          "sourceLocator": { "type": "string", "minLength": 1 },
+          "verifiedOn": { "type": "string", "format": "date" },
+          "applicability": { "type": "string", "minLength": 1, "description": "说明该材料适用的机构、项目、招生学期、申请群体或其他限制。" },
+          "reviewStatus": { "const": "sourceChecked", "description": "在核验日已与官方页面的字段内容比对。" }
+        }
+      }
+    }
+  }
+}

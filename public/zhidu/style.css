@@ -97,7 +97,8 @@ nav {
   height: 100%;
   gap: clamp(20px, 3vw, 48px);
 }
-nav button {
+nav button,
+nav > a {
   height: 100%;
   font-size: 16px;
   font-weight: 550;
@@ -623,7 +624,8 @@ pre {
     justify-content: space-between;
     gap: 6px;
   }
-  nav button {
+  nav button,
+  nav > a {
     font-size: 14px;
   }
   .logo {
@@ -1179,7 +1181,8 @@ dialog:has(.comparebox) {
   .grid .body {
     min-height: 0;
   }
-  nav button {
+  nav button,
+  nav > a {
     font-size: 13px;
   }
   .hero h1 {
@@ -2139,8 +2142,7 @@ dialog .outline,
   outline: 2px solid #bed6ff;
 }
 .workform .primary,
-#desk .workform .primary,
-.auth > .outline {
+#desk .workform .primary {
   min-width: 150px;
   letter-spacing: 0;
   height: 44px;
@@ -2168,36 +2170,6 @@ dialog .outline,
   border-radius: 8px;
   font-size: 14px;
   margin-top: 13px;
-}
-.auth {
-  max-width: 380px;
-  margin: auto;
-}
-.auth h2 {
-  font-size: 24px;
-  margin: 18px 0;
-}
-.switch {
-  display: flex;
-  gap: 6px;
-  font-size: 14px;
-}
-.switch button {
-  border-radius: 8px;
-  padding: 9px 12px;
-  justify-content: center;
-  flex: 1;
-}
-.auth .primary,
-.auth > .outline {
-  width: 100%;
-}
-.auth > .blue {
-  margin: 15px auto 0;
-  font-size: 14px;
-}
-dialog:has(.auth) {
-  width: min(500px, 95%);
 }
 .dates {
   display: grid;
@@ -2479,10 +2451,6 @@ dialog:has(.auth) {
   .sheetTitle h2 {
     font-size: 17px;
   }
-  .auth .switch button {
-    padding: 8px 4px;
-    font-size: 13px;
-  }
   .workform .fld input {
     font-size: 14px;
   }
@@ -2519,9 +2487,6 @@ dialog:has(.auth) {
   }
   #desk .ops button {
     padding: 6px 8px;
-  }
-  .auth {
-    padding-bottom: 5px;
   }
   .workform label {
     font-size: 13px;
@@ -2629,6 +2594,34 @@ nav {
 #sch .block h1 {
   font-size: 28px;
 }
+#record-references h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+#record-references dl {
+  margin: 12px 0 4px;
+}
+#record-references dt {
+  padding-right: 10px;
+}
+#record-references a {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#record-references .field-evidence {
+  margin-bottom: 12px;
+  padding: 14px 16px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#record-references .field-evidence h3 {
+  margin: 0;
+  font-size: 16px;
+}
+#record-references .field-quote {
+  color: var(--ink);
+}
 #sch .block .pic {
   display: block;
   width: 100%;
@@ -2658,7 +2651,8 @@ nav {
   nav {
     gap: 12px;
   }
-  nav button {
+  nav button,
+  nav > a {
     font-size: 14px;
   }
 }
@@ -2677,7 +2671,8 @@ nav {
   nav {
     gap: 0;
   }
-  nav button {
+  nav button,
+  nav > a {
     font-size: clamp(11px, 3.15vw, 13px);
     white-space: nowrap;
   }
@@ -2690,6 +2685,13 @@ nav {
   }
   #sch .block h1 {
     font-size: 21px;
+  }
+  #record-references dl > div {
+    display: block;
+    padding: 9px 0;
+  }
+  #record-references dd {
+    margin-top: 3px;
   }
   #sch .block .pic {
     height: 180px;

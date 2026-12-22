@@ -5,5 +5,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!indexable || !siteUrl) return [];
 
-  return [{ url: new URL("/", siteUrl).toString() }];
+  return ["/", "/sources"].map((path) => ({ url: new URL(path, siteUrl).toString() }));
 }

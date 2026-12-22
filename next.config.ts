@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
     if (indexable) return [];
     return [
       {
+        source: "/zhidu/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+      {
         source: "/data/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
