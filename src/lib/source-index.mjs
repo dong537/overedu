@@ -17,7 +17,8 @@ const sourceTypes = {
   CRS中外合作办学监管平台: "监管名录",
 };
 
-export function getSourceIndex(catalog, policies, evidence, methods) {
+/** @param {{datasets: Array<{ publisher: string, sourceUrl: string, title: string }>}} [openEducation] */
+export function getSourceIndex(catalog, policies, evidence, methods, openEducation) {
   const entries = new Map();
   function add(name, type, url, use, verifiedOn, updateStatus, fieldReviewStatus) {
     const parsedUrl = url && URL.parse(url);
@@ -55,6 +56,9 @@ export function getSourceIndex(catalog, policies, evidence, methods) {
   }
   for (const method of methods.records) {
     add(method.source, "榜单发布方", method.methodologyUrl, "榜单方法", method.verifiedOn, "checkedSnapshot", "methodology");
+  }
+  for (const dataset of openEducation?.datasets ?? []) {
+    add(dataset.publisher, "官方开放数据", dataset.sourceUrl, dataset.title, null, "notAssessed", "notReviewed");
   }
 
   const records = Array.from(entries.values(), ({ references, ...entry }) => {

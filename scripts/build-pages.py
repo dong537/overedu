@@ -34,6 +34,7 @@ for name in (
     "catalog-preview.json", "catalog.schema.json", "manifest.json", "manifest.schema.json",
     "policies.json", "policies.schema.json", "catalog-evidence.json", "catalog-evidence.schema.json",
     "ranking-methods.json", "ranking-methods.schema.json", "source-index.schema.json",
+    "open-education.json", "open-education.schema.json",
 ):
     copyfile(data / name, out / "data" / name)
 index = (frontend / "index.html").read_text(encoding="utf-8")

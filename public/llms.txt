@@ -8,6 +8,7 @@
 - [院校与项目字段核验](/sources#evidence)
 - [来源索引与核验记录](/sources#sources)
 - [榜单版本与官方方法](/sources#ranking-methods)
+- [Erasmus Mundus 项目与欧洲留学国家资料](/sources#open-education)
 
 ## 机器可读入口
 - [公开目录查询 API](/api/catalog)
@@ -19,3 +20,4 @@
 - [逐字段证据 JSON](/data/catalog-evidence.json) · [Schema](/data/catalog-evidence.schema.json)
 - [来源索引 JSON](/data/source-index.json) · [Schema](/data/source-index.schema.json)
 - [排名方法 JSON](/data/ranking-methods.json) · [Schema](/data/ranking-methods.schema.json)
+- [开放教育数据 JSON](/data/open-education.json) · [Schema](/data/open-education.schema.json)

@@ -19,7 +19,7 @@ Next.js 提供匿名只读接口：
 
 - `GET /api/catalog` 支持 `type`、`q`、`source`、`region`、`facet`、`page` 和 `ids` 查询参数。响应包含 `scope`、`preparedOn`、`counts`、`filters`、`total`、分页信息和记录摘要。
 - `GET /api/catalog/{id}` 返回同一范围内的一条完整记录、原始出处、关联的 `evidence` 和 `rankingMethod`。没有关联时分别返回 `[]` 和 `null`。
-- `GET /api/sources?section=index|policies|evidence|methods` 返回对应信源数据。省略 `section` 时返回来源索引，未知值返回 400。
+- `GET /api/sources?section=index|policies|evidence|methods|open-education` 返回对应信源数据。省略 `section` 时返回来源索引，未知值返回 400。
 - `GET /api/schools` 保留用于静态演示的样本快照。
 
 未配置公开数据库时，接口只查询网站内 88 条演示样本，范围在响应的 `scope: "sample"` 和页面说明中标出。接口参数错误返回 400，未知记录返回 404，公开快照无法读取时返回 503。
@@ -70,10 +70,13 @@ GitHub Pages 发布通过 `py scripts/build-pages.py` 生成到 `out/`，包含�
 - `/data/catalog.schema.json` 与 `/data/manifest.schema.json` 描述机器读取字段。
 - `/llms.txt` 列出信源站和机器可读文件的发现入口。
 - `/data/policies.json`、`/data/catalog-evidence.json`、`/data/source-index.json` 和 `/data/ranking-methods.json` 分别提供政策与变更、原始字段证据、来源与核验状态及榜单方法。每份数据都有对应 `.schema.json`。
+- `/data/open-education.json` 收录 Erasmus Mundus 公开项目目录和 Study in Europe 国家资料。按数据集保留许可、署名、改动说明与收录范围，按记录保留来源链接和日期。当前招生情况和申请要求以官网为准。
 - 排名保留来源名次与分数原文，专案和中外合作办学的混合字段不推断标准化含义。
 - 页面原始出处以记录所提供的来源 URL 为准。主表记录数只描述对应采集表规模，不代表经审核可公开查询的记录数。
 
 本地示例数据源工作区内的清洗 CSV，可用 `py scripts/build-demo-data.py` 更新已打包样本。完整后端快照可使用 `py scripts/import-catalog.py --source-root <工作区快照> --database <项目外私有 SQLite 绝对路径>` 重建。
+
+可用 `py -B scripts/build-open-education.py --source-root '<补采其他信源目录>'` 从两份已核验档案重建开放教育数据。导出器检查来源清单内的哈希和记录范围，再写入公开 JSON。
 
 ## SEO 发布设置
 

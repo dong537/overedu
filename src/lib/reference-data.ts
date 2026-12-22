@@ -1,11 +1,12 @@
 import catalog from "../../public/data/catalog-preview.json";
 import catalogEvidence from "../../public/data/catalog-evidence.json";
+import openEducation from "../../public/data/open-education.json";
 import policies from "../../public/data/policies.json";
 import rankingMethods from "../../public/data/ranking-methods.json";
 import { getSourceIndex, rankingMethodFor } from "./source-index.mjs";
 
-export { catalogEvidence, policies, rankingMethods };
-export const sourceIndex = getSourceIndex(catalog, policies, catalogEvidence, rankingMethods);
+export { catalogEvidence, openEducation, policies, rankingMethods };
+export const sourceIndex = getSourceIndex(catalog, policies, catalogEvidence, rankingMethods, openEducation);
 
 export function recordReferences(record: unknown, sampleId?: string) {
   if (!record || typeof record !== "object" || !("id" in record) || !("recordType" in record) || !("name" in record)) {

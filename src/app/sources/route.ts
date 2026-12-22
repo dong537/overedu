@@ -1,5 +1,5 @@
 import { catalog } from "@/lib/catalog";
-import { catalogEvidence, policies, rankingMethods, sourceIndex } from "@/lib/reference-data";
+import { catalogEvidence, openEducation, policies, rankingMethods, sourceIndex } from "@/lib/reference-data";
 import { renderSourcesPage } from "@/lib/render-sources.mjs";
 
 export function GET() {
@@ -9,7 +9,7 @@ export function GET() {
     : null;
 
   const html = renderSourcesPage(
-    { catalog, policies, evidence: catalogEvidence, methods: rankingMethods, sources: sourceIndex },
+    { catalog, policies, evidence: catalogEvidence, methods: rankingMethods, sources: sourceIndex, openEducation },
     { catalogHref: "/zhidu/index.html", dataBase: "/data/", assetBase: "/zhidu/", canonical },
   );
   return new Response(html, {

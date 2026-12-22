@@ -21,9 +21,10 @@ const catalog = read('catalog-preview');
 const policies = read('policies');
 const evidence = read('catalog-evidence');
 const methods = read('ranking-methods');
-const sources = getSourceIndex(catalog, policies, evidence, methods);
+const openEducation = read('open-education');
+const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation);
 const options = { catalogHref: '/zhidu/index.html', dataBase: '/data/', assetBase: '/zhidu/' };
-const html = renderSourcesPage({ catalog, policies, evidence, methods, sources }, options);
+const html = renderSourcesPage({ catalog, policies, evidence, methods, sources, openEducation }, options);
 const affiliations = catalog.records.map((record) => [record.id, rankingMethodFor(record, methods)?.id ?? null]);
 const unknownEdition = rankingMethodFor({ recordType: 'ranking', source: 'QS', board: 'QS World University Rankings', year: 2099 }, methods);
 const missingEdition = rankingMethodFor({ recordType: 'ranking', source: 'QS', board: 'QS World University Rankings' }, methods);
@@ -61,6 +62,7 @@ class SourceReferencesTests(unittest.TestCase):
         cls.policies = load_data("policies")["records"]
         cls.evidence = load_data("catalog-evidence")["records"]
         cls.methods = load_data("ranking-methods")["records"]
+        cls.open_datasets = load_data("open-education")["datasets"]
         result = subprocess.run(
             ["node", "--input-type=module", "-"], cwd=ROOT, input=RENDER_SCRIPT,
             encoding="utf-8", capture_output=True,
@@ -147,6 +149,8 @@ class SourceReferencesTests(unittest.TestCase):
         for method in self.methods:
             if method["methodologyUrl"]:
                 expected.add((method["methodologyUrl"], "榜单方法", method["verifiedOn"], "checkedSnapshot", "methodology"))
+        for dataset in self.open_datasets:
+            expected.add((dataset["sourceUrl"], dataset["title"], None, "notAssessed", "notReviewed"))
         self.assertEqual(references, expected)
 
         entries = self.rendered["testSources"]["records"]
@@ -192,13 +196,14 @@ class SourceReferencesTests(unittest.TestCase):
                     date.fromisoformat(method["verifiedOn"])
         self.assertGreaterEqual(undated_count, 2)
 
-    def test_sources_page_links_to_all_four_machine_readable_datasets(self):
+    def test_sources_page_links_to_machine_readable_datasets(self):
         html = self.rendered["html"]
         for anchor, data, heading in (
             ("policies", "policies", "政策原文与变更"),
             ("evidence", "catalog-evidence", "院校与项目字段核验"),
             ("sources", "source-index", "来源索引与核验记录"),
             ("ranking-methods", "ranking-methods", "排名来源与方法"),
+            ("open-education", "open-education", "开放教育数据"),
         ):
             with self.subTest(section=anchor):
                 self.assertIn(f'href="#{anchor}"', html)
@@ -212,6 +217,14 @@ class SourceReferencesTests(unittest.TestCase):
         for item in self.evidence:
             self.assertIn(item["valueRaw"], visible_html)
             self.assertIn(f'#view=schools&record={item["recordId"]}', visible_html)
+        open_section = visible_html.split('id="open-education"', 1)[1].split("</section>", 1)[0]
+        for dataset in self.open_datasets:
+            self.assertIn(dataset["attribution"], open_section)
+            self.assertIn(dataset["license"]["noticeUrl"], open_section)
+            self.assertIn(dataset["coverageNote"], open_section)
+            for record in dataset["records"]:
+                self.assertIn(record["name"], open_section)
+                self.assertIn(record["sourceUrl"], open_section)
 
     def test_sources_page_escapes_text_and_filters_non_http_urls(self):
         html = self.rendered["testHtml"]

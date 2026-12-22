@@ -1,0 +1,2258 @@
+{
+  "schemaVersion": 1,
+  "datasets": [
+    {
+      "id": "erasmus-mundus",
+      "title": "Erasmus Mundus 联合硕士目录",
+      "publisher": "European Education and Culture Executive Agency (EACEA)",
+      "sourceUrl": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noticeUrl": "https://commission.europa.eu/legal-notice_en"
+      },
+      "attribution": "European Education and Culture Executive Agency (EACEA), Erasmus Mundus Catalogue.",
+      "modificationNote": "从目录卡片提取项目名称和链接并转换为结构化字段。许可适用于欧盟拥有的内容。",
+      "coverageNote": "2026-12-20 档案中的 200 个公开目录卡片，用于查找联合硕士项目及其出处。记录时间为原始请求时间或原件保存时间。申请资格、截止日期以及最新项目变动需查项目官网。",
+      "records": [
+        {
+          "id": "101325621",
+          "name": "European Master's in Sexology",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325621",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emsex.eu/"
+        },
+        {
+          "id": "101325330",
+          "name": "Erasmus Mundus Master of Science in HVDC and Converter-based Power Systems Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325330",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.dcmaps.eu/"
+        },
+        {
+          "id": "101324227",
+          "name": "Economic policies for new global cooperation and alliances",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101324227",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.global-coop.eu/"
+        },
+        {
+          "id": "101325714",
+          "name": "RE:ANIMA - European Master in Animation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325714",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.reanima.eu/"
+        },
+        {
+          "id": "101325641",
+          "name": "Techniques, Patrimoine, Territoires de l'Industrie : Histoire, Valorisation, Didactique",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325641",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.tpti.eu/en/"
+        },
+        {
+          "id": "101325565",
+          "name": "Euroculture: European Politics, Culture and Society in a Global Context",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325565",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.euroculturemaster.eu/"
+        },
+        {
+          "id": "101325441",
+          "name": "EMJMD in Medical Image Analysis",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325441",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://maiamaster.org/"
+        },
+        {
+          "id": "101325260",
+          "name": "Waves, Acoustics, Vibrations, Engineering and Sound+",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325260",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-waves.eu/"
+        },
+        {
+          "id": "101324944",
+          "name": "Cyberspace, Behaviour, and e-Therapy",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101324944",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.cyber-t.eu/"
+        },
+        {
+          "id": "101324024",
+          "name": "Joint European Master Programme in Advanced Materials Science and Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101324024",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.eusmat.net/international-studies/master/amase/"
+        },
+        {
+          "id": "101323165",
+          "name": "Master of Urban Climate and Sustainability Plus",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101323165",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.murcs.eu/"
+        },
+        {
+          "id": "101323159",
+          "name": "Erasmus Mundus Joint Master in Management and Engineering of Environment and Energy for a Sustainable Future",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101323159",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s"
+        },
+        {
+          "id": "101325739",
+          "name": "Quantum Technologies and Engineering Erasmus Mundus Master Plus",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325739",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.quanteem.eu/"
+        },
+        {
+          "id": "101325655",
+          "name": "EU-CONEXUS Joint Master Programme in Marine Biotechnology: Learning Community",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325655",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.eu-conexus.eu/en/marine-biotechnology/"
+        },
+        {
+          "id": "101325643",
+          "name": "Erasmus Mundus Joint Master Degree in Advanced Microscopy with Artificial Intelligence",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325643",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://microscom.eu/"
+        },
+        {
+          "id": "101325640",
+          "name": "Innovative Bioinspired Materials for Sustainable Applications",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325640",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://put.poznan.pl/en"
+        },
+        {
+          "id": "101325634",
+          "name": "Joint MSc Water Vulnerability Engineering in Spatial Sciences",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325634",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.msc-waves.eu/"
+        },
+        {
+          "id": "101325623",
+          "name": "European Master in Law, Data and Artificial Intelligence",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325623",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://emildai.eu"
+        },
+        {
+          "id": "101325610",
+          "name": "Joint International Master in Semiconductor ChipS Integration and Innovation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325610",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://ssi-master.eu/"
+        },
+        {
+          "id": "101325571",
+          "name": "Master in Nuclear Decommissioning and Environmental Remediation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325571",
+          "observedAt": "2026-12-20T16:10:34+08:00",
+          "observedAtBasis": "savedResponseFileTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.up.pt/minder/web/"
+        },
+        {
+          "id": "101325467",
+          "name": "European Master in Migration and Intercultural Relations",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325467",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emmir.org/"
+        },
+        {
+          "id": "101325458",
+          "name": "Responsible Leadership in Cultural and Religious Heritage",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325458",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.relic-ma.eu"
+        },
+        {
+          "id": "101325360",
+          "name": "Master of Science in Geospatial Technologies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325360",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mastergeotech.info/"
+        },
+        {
+          "id": "101325306",
+          "name": "Applied Biodiversity Management and Resilient Ecosystem Transitions",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325306",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.bioverte.us.edu.pl"
+        },
+        {
+          "id": "101325276",
+          "name": "Erasmus Mundus Joint Master in Economics of Globalisation and European Integration",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325276",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-egei.eu/"
+        },
+        {
+          "id": "101325204",
+          "name": "Master in Infectious Diseases and One Health-IDOHNext",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325204",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.infectious-diseases-one-health.eu/"
+        },
+        {
+          "id": "101325186",
+          "name": "Erasmus Mundus Joint Master in Food Innovation and Product Design",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101325186",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.fipdes.eu/"
+        },
+        {
+          "id": "101324508",
+          "name": "European master in Advanced Solid Mechanics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101324508",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-strains.eu/"
+        },
+        {
+          "id": "101324404",
+          "name": "Chemical Nano-Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101324404",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-cne.eu/"
+        },
+        {
+          "id": "101323042",
+          "name": "Navigating AI Business Transformation in the EU",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101323042",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+        },
+        {
+          "id": "101314713",
+          "name": "sustainable ocean services and Marine EnviRonment",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101314713",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://merconsortium.eu/"
+        },
+        {
+          "id": "101241136",
+          "name": "Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241136",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.multidiverse.eu/"
+        },
+        {
+          "id": "101240350",
+          "name": "Law and Gender, Intersectionality and Diversity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240350",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://lawgid.ius.bg.ac.rs/"
+        },
+        {
+          "id": "101241106",
+          "name": "International Master in Contemporary Challenges in the World of Work",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241106",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-wocc.eu/"
+        },
+        {
+          "id": "101241178",
+          "name": "InterCultural Leadership in Digital Era International Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241178",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://clide.umk.pl/"
+        },
+        {
+          "id": "101241082",
+          "name": "Erasmus Mundus Joint Master in Sustainable Transportation and Electric Power Systems",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241082",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emjmdstepsrock.eu/"
+        },
+        {
+          "id": "101241064",
+          "name": "European Politics and Society: Václav Havel Joint Master Degree",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241064",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://epsmaster.eu/"
+        },
+        {
+          "id": "101239077",
+          "name": "Erasmus Mundus Joint Master in Insects as Solutions for a Sustainable Future",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239077",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://issf-master.eu/"
+        },
+        {
+          "id": "101238875",
+          "name": "Renewable Energy and Sustainable COnstruction, RESCO",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238875",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://resco-master.eu/"
+        },
+        {
+          "id": "101238589",
+          "name": "Erasmus Mundus Joint Master Degree in Sports Ethics and Integrity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238589",
+          "observedAt": "2026-12-20T16:11:56+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.maisi-project.eu/"
+        },
+        {
+          "id": "101234513",
+          "name": "Erasmus Mundus Masters in Journalism, Media and Globalisation (Mundus Journalism)",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101234513",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mundusjournalism.com"
+        },
+        {
+          "id": "101241190",
+          "name": "European Masters in Earthen Architecture and Construction",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241190",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://msc-terra.org/"
+        },
+        {
+          "id": "101240181",
+          "name": "Transfers-Fluids-Materials Aeronautical Sustainable Applications",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240181",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://tfmasa.com/"
+        },
+        {
+          "id": "101238940",
+          "name": "Erasmus Mundus Joint Master Programme on the Engineering of Data-intensive Intelligent Software Systems",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238940",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-ediss.eu"
+        },
+        {
+          "id": "101238766",
+          "name": "Radiation and its Effects on MicroElectronics and Photonics Technologies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238766",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-radmep.org/"
+        },
+        {
+          "id": "101241095",
+          "name": "Bio and Pharmaceutical Materials Science",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241095",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-biopham.eu/"
+        },
+        {
+          "id": "101241135",
+          "name": "Master's Programme in Cybersecurity and Assurance",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241135",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.cybersure-master.eu"
+        },
+        {
+          "id": "101241133",
+          "name": "Data Engineering and Artificial Intelligence",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241133",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://deai.ulb.be/"
+        },
+        {
+          "id": "101239651",
+          "name": "Renewable Energy in the Marine environment",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239651",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-remplus2.eu/"
+        },
+        {
+          "id": "101238854",
+          "name": "Sustainable Catalysis",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238854",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-sucat.eu/"
+        },
+        {
+          "id": "101238242",
+          "name": "International Law of Security, Peace and Sustainable Development",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238242",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-international-law-erasmusmundus.eu/"
+        },
+        {
+          "id": "101241222",
+          "name": "International Master in Transnational Migrations",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241222",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-mitra.eu/en/"
+        },
+        {
+          "id": "101240871",
+          "name": "Engineering for Environmental Sustainability and International Cooperation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240871",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://eesic.eu/"
+        },
+        {
+          "id": "101241310",
+          "name": "Joint master in Applied security and defense - Networks for Unified Strategies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241310",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-janus-security-defense.eu/"
+        },
+        {
+          "id": "101241086",
+          "name": "Large Scale Accelerators and Lasers",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241086",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-lascala.eu/"
+        },
+        {
+          "id": "101240600",
+          "name": "NOHA Erasmus Mundus Joint Master in International Humanitarian Action (NOHA)",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240600",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.nohanet.org/masters"
+        },
+        {
+          "id": "101239299",
+          "name": "Teaching, designing, managing, foreign Language learning for a Multicultural and inclusive Environment",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239299",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://telme.hypotheses.org/"
+        },
+        {
+          "id": "101238231",
+          "name": "Data Science of Human Multimodal Communication: European and International Joint Masters Degree",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101238231",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://multicom-em.eu/"
+        },
+        {
+          "id": "101241068",
+          "name": "Theatre in Social, Participatory Art, Community and Educational contexts",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241068",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.theatre-spaces.eu/"
+        },
+        {
+          "id": "101239847",
+          "name": "Joint European Master Degree in Nuclear Physics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239847",
+          "observedAt": "2026-12-20T16:12:00+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emm-nucphys.eu/"
+        },
+        {
+          "id": "101239726",
+          "name": "European Master in Biological and Chemical Engineering for a Sustainable Bioeconomy",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239726",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.bioceb.eu/"
+        },
+        {
+          "id": "101239524",
+          "name": "DocNomadsPlus, Joint Master in Documentary Filmmaking",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239524",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://docnomadsplus.eu"
+        },
+        {
+          "id": "101239924",
+          "name": "Erasmus Mundus Joint Master Programme in Neuroscience",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239924",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.neurasmus.u-bordeaux.fr/"
+        },
+        {
+          "id": "101240661",
+          "name": "Geo-Information Science and Earth Observation for Environmental Modelling and Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240661",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.gem-msc.eu/"
+        },
+        {
+          "id": "101240735",
+          "name": "Interdisciplinary Mathematics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101240735",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.intermaths.eu/erasmus-mundus"
+        },
+        {
+          "id": "101241097",
+          "name": "International Master in Security, Intelligence and Strategic Studies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241097",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.securityintelligence-erasmusmundus.eu/"
+        },
+        {
+          "id": "101241246",
+          "name": "Choreomundus – Erasmus Mundus Master in Dance and Movement as Practical Knowledge and Heritage",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101241246",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://choreomundus.org/"
+        },
+        {
+          "id": "101239448",
+          "name": "European Master's in Clinical Linguistics 25",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239448",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emcl.eu/"
+        },
+        {
+          "id": "101239159",
+          "name": "Master of Science in European Forestry",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101239159",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.europeanforestry.eu"
+        },
+        {
+          "id": "101235187",
+          "name": "Excellence in Analytical Chemistry",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101235187",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.analyticalchemistry.eu/"
+        },
+        {
+          "id": "101179080",
+          "name": "European Master in Animal Biodiversity and Genomics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101179080",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emabg.eu/"
+        },
+        {
+          "id": "101180273",
+          "name": "RESOUND - Joint Master of Arts in Sound Design for Media Arts",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180273",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://resound-ma.eu/"
+        },
+        {
+          "id": "101180052",
+          "name": "EMJM ENVIRONMENTAL CONTAMINATION AND TOXICOLOGY + ONE HEALTH",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180052",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.ectplus.eu/"
+        },
+        {
+          "id": "101177274",
+          "name": "International Master in Quaternary and Prehistory",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101177274",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://quaternaryprehistory.eu/"
+        },
+        {
+          "id": "101180119",
+          "name": "Europubhealth+│European Master in Public Health",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180119",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.europubhealth.org/"
+        },
+        {
+          "id": "101180353",
+          "name": "European Master in Linguistic Data Science",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180353",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://emlds.fcsh.unl.pt/"
+        },
+        {
+          "id": "101180007",
+          "name": "Education, Migration, and Diversity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180007",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.edumig.org/"
+        },
+        {
+          "id": "101180418",
+          "name": "Master International en Sciences de l'Education Inclusive",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180418",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-misei.com"
+        },
+        {
+          "id": "101180050",
+          "name": "Erasmus Mundus Master Course in Mechatronics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180050",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.eu4m.eu"
+        },
+        {
+          "id": "101180274",
+          "name": "Digital Creativity Art&Science European Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180274",
+          "observedAt": "2026-12-20T16:12:03+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-digicrea.univ-st-etienne.fr/"
+        },
+        {
+          "id": "101180080",
+          "name": "Mathematical Modelling, Simulation and Data Science for Industrial and Societal Challenges",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180080",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mathsdisc.eu/"
+        },
+        {
+          "id": "101180342",
+          "name": "International Master degree on the biology of Ageing",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180342",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://life.univ-cotedazur.fr/international/imagein"
+        },
+        {
+          "id": "101172104",
+          "name": "Leading International Vaccinology Education for Innovation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101172104",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://masterlive-vaccinology.eu/"
+        },
+        {
+          "id": "101179940",
+          "name": "Greening Energy Market and Finance",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101179940",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://site.unibo.it/grenfin-emjm"
+        },
+        {
+          "id": "101177425",
+          "name": "Global Markets, Local Creativities",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101177425",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://globallocal-erasmusmundus.eu/"
+        },
+        {
+          "id": "101180000",
+          "name": "Erasmus Mundus Master in European Environmental Economics and Policy",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180000",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://4euplus.eu/4EU-981.html"
+        },
+        {
+          "id": "101180030",
+          "name": "Health and Wellbeing across the Lifespan",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180030",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.hygieiamaster.eu/"
+        },
+        {
+          "id": "101179938",
+          "name": "Erasmus Mundus - Master of Science in Imaging and Light in Extended Reality",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101179938",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://imlex.org/"
+        },
+        {
+          "id": "101179922",
+          "name": "Economic POlicies for the Global bifurcation - Joint Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101179922",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.epog.eu/"
+        },
+        {
+          "id": "101180354",
+          "name": "Intelligent Photonics for Security Reliability Sustainability and Safety",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180354",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-photonics4security.eu/"
+        },
+        {
+          "id": "101180512",
+          "name": "Coordinated Humanitarian Response, Health and Displacement",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180512",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://humanresponse.eu/"
+        },
+        {
+          "id": "101180094",
+          "name": "MASTER IN INTELLECTUAL PROPERTY AND DATA LAW",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180094",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mipdal.eu/"
+        },
+        {
+          "id": "101180493",
+          "name": "Response_Able Futures; A European Joint Masters in Design and Care",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180493",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.response-able-futures.eu/"
+        },
+        {
+          "id": "101180476",
+          "name": "EUropean master on COntrol of Renewable Energy systems",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180476",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-eu-core.ec-nantes.fr"
+        },
+        {
+          "id": "101180446",
+          "name": "Erasmus Mundus Joint Master in Cutting-Edge Technologies for Sustainable Agriculture",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180446",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://sustagri-em.eu/"
+        },
+        {
+          "id": "101180445",
+          "name": "Erasmus Mundus Joint Master's programme in Surface, Electro, Radiation, and Photo-chemistry",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180445",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-serp.com/"
+        },
+        {
+          "id": "101180348",
+          "name": "Theoretical Chemistry and Computational Modeling",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180348",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emtccm.org"
+        },
+        {
+          "id": "101180302",
+          "name": "Social Psychology of Transformation:  Understanding and Mastering Social Change",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180302",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://spot-psychology.eu/"
+        },
+        {
+          "id": "101180266",
+          "name": "Research and Innovation in Higher Education",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180266",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.marihe.eu/"
+        },
+        {
+          "id": "101180228",
+          "name": "From Membrane Biology to Neuroscience and Experimental Medicine",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180228",
+          "observedAt": "2026-12-20T16:12:05+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://life.univ-cotedazur.fr/international/erasmus-mundus-joint-master-membiomed"
+        },
+        {
+          "id": "101180198",
+          "name": "Electric vehicle PropulsIon & COntrol Plus",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180198",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-epico.ec-nantes.fr/"
+        },
+        {
+          "id": "101180177",
+          "name": "International Master's in Advanced Research in Criminology",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180177",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.internationalmastercriminology.eu/"
+        },
+        {
+          "id": "101180112",
+          "name": "Decentralised Smart Energy Systems 2.0",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180112",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://densys.univ-lorraine.fr/"
+        },
+        {
+          "id": "101180032",
+          "name": "International Master in Innovative Medicine",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180032",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.innovativemedicine.eu/home"
+        },
+        {
+          "id": "101178091",
+          "name": "Mechanics of Sustainable Materials and Structures",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101178091",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.ms2master.com"
+        },
+        {
+          "id": "101180104",
+          "name": "Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101180104",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://globe-master.eu/"
+        },
+        {
+          "id": "101127887",
+          "name": "EMerald Master in Georesources Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127887",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.em-georesources.eu/"
+        },
+        {
+          "id": "101127690",
+          "name": "FilmMemory - Joint Master of Arts in European Film Heritage, History and Cultures",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127690",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.filmmemory.eu/"
+        },
+        {
+          "id": "101128215",
+          "name": "MSc in Smart Cities and Communities",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128215",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.smaccs.eu/"
+        },
+        {
+          "id": "101128187",
+          "name": "European Master For Industry in Microwave Electronics and Photonics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128187",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.erasmus-mundus.emimep.eu/"
+        },
+        {
+          "id": "101128275",
+          "name": "Multiphase Systems for Sustainable Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128275",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.multiphase-master.eu/"
+        },
+        {
+          "id": "101128167",
+          "name": "Safe and Reliable Nuclear Applications",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128167",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.imt-atlantique.fr/en/study/masters/emjmd/sarena"
+        },
+        {
+          "id": "101128259",
+          "name": "Education Policies for Global Development",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128259",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.globed.eu/"
+        },
+        {
+          "id": "101128281",
+          "name": "Communications Engineering and Data Science",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128281",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.unite-codas-master.eu/"
+        },
+        {
+          "id": "101128240",
+          "name": "Erasmus Mundus Masters Program in Public Policy",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128240",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.mundusmapp.org/"
+        },
+        {
+          "id": "101128273",
+          "name": "PlantHealth - European Master Degree in PLANT HEALTH IN SUSTAINABLE CROPPING SYSTEMS",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128273",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.planthealth.upv.es/web/"
+        },
+        {
+          "id": "101127568",
+          "name": "Erasmus Mundus Joint Master in Physiology and Medicine of Humans in Space and Extreme Environment",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127568",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://space-med.eu"
+        },
+        {
+          "id": "101128227",
+          "name": "Erasmus Mundus Joint Master Programme in Imaging",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128227",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emjm-imaging.eu/"
+        },
+        {
+          "id": "101128171",
+          "name": "International Masters in Risk Assessment and Management of Civil Infrastructures",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128171",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://msc-norisk.org/"
+        },
+        {
+          "id": "101128159",
+          "name": "Interdisciplinarity in Materials for Energy Storage and Conversion",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128159",
+          "observedAt": "2026-12-20T16:12:08+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://i-mesc.eu/"
+        },
+        {
+          "id": "101127959",
+          "name": "Erasmus Mundus Master in 'Global Studies'",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127959",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://globalstudies-masters.eu/"
+        },
+        {
+          "id": "101128127",
+          "name": "European Master of Science in Skin Health and Care",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128127",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.emotion-master.eu/"
+        },
+        {
+          "id": "101127924",
+          "name": "Image Processing and Computer Vision ai",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127924",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://ipcv.eu/"
+        },
+        {
+          "id": "101126545",
+          "name": "Master Erasmus Mundus in Lexicography",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101126545",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emlex.eu.usc.gal/"
+        },
+        {
+          "id": "101127390",
+          "name": "Groundwater and Global Change - Impacts and Adaptation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127390",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.groundwatermaster.eu/"
+        },
+        {
+          "id": "101126726",
+          "name": "Children’s Literature, Media and Cultural Entrepreneurship",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101126726",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.clmce-erasmusmundus.eu/"
+        },
+        {
+          "id": "101128126",
+          "name": "Erasmus Mundus Joint Master Redesigning the Post-Industrial City",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128126",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.unic.eu/en/repic#all"
+        },
+        {
+          "id": "101128161",
+          "name": "RE_PLAY: EUROPEAN JOINT MASTERS IN GAMES",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128161",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.replaymasters.eu/"
+        },
+        {
+          "id": "101127545",
+          "name": "Joint Master's in Nanomaterials for Green and Digital Transitions",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127545",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.greenanomaster.eu/"
+        },
+        {
+          "id": "101128198",
+          "name": "Erasmus Mundus Joint Master Degree on Public Health in Disaster",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128198",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://masterpublichealthdisasters.eu/"
+        },
+        {
+          "id": "101128183",
+          "name": "International Master in Advanced Design of Sustainable Ships and Offshore Structures",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128183",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.EMship.eu"
+        },
+        {
+          "id": "101128124",
+          "name": "EUROPHOTONICS",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128124",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.europhotonics.org/wordpress/"
+        },
+        {
+          "id": "101127953",
+          "name": "Sustainable Information Technologies for Societies Joint Masters",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127953",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://aissprogram.eu/"
+        },
+        {
+          "id": "101127220",
+          "name": "Sustainable Forest and Nature Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127220",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://em-sufonama.eu"
+        },
+        {
+          "id": "101126802",
+          "name": "International Master in Soils and Global Change",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101126802",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://imsoglo.eu/"
+        },
+        {
+          "id": "101127982",
+          "name": "Flood Risk Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101127982",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.floodriskmaster.org/"
+        },
+        {
+          "id": "101128119",
+          "name": "European Master in Sustainable Systems Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128119",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emsse.eu"
+        },
+        {
+          "id": "101128051",
+          "name": "European Master on Embedded Intelligence Nanosystems Engineering – from Nanoscale Technologies to Ubiquitous Smart Sensors",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128051",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://eminent-master.eu/"
+        },
+        {
+          "id": "101128006",
+          "name": "Copernicus Master in Digital Earth",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128006",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-cde.eu/"
+        },
+        {
+          "id": "101128149",
+          "name": "International Master on Wine Tourism Transitions and Innovations",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101128149",
+          "observedAt": "2026-12-20T16:12:11+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.wintour-master.eu/en/"
+        },
+        {
+          "id": "101082643",
+          "name": "Manufacturing 4.0 by intElligent and susTAinable technologies - META 4.0",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082643",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-meta4-0.eu"
+        },
+        {
+          "id": "101082155",
+          "name": "Human Diseases Models Morphological Phenotyping",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082155",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://morphophen.eu/"
+        },
+        {
+          "id": "101082688",
+          "name": "Erasmus Mundus Master in Biomedical Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082688",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.emmbiome.eu/"
+        },
+        {
+          "id": "101081786",
+          "name": "Euro-Asian Joint Master Programme in Medical Technology and Healthcare Business",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081786",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-emmah.eu"
+        },
+        {
+          "id": "101082651",
+          "name": "Hydrogen Systems and Enabling Technologies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082651",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.hysetmaster.polito.it/"
+        },
+        {
+          "id": "101082117",
+          "name": "Master of Science (MSc) in Global Environment and Development",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082117",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://merged.info/"
+        },
+        {
+          "id": "101082433",
+          "name": "Erasmus Mundus Joint Master In Artificial Intelligence",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082433",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://emai-master.eu"
+        },
+        {
+          "id": "101080968",
+          "name": "EMJM AQUACULTURE, ENVIRONMENT AND SOCIETY – STAR",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101080968",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emm-aces.org/"
+        },
+        {
+          "id": "101081341",
+          "name": "International Master of Advanced Methods in Particle Physics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081341",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://imapp.eu/"
+        },
+        {
+          "id": "101082454",
+          "name": "Master in Materials Science powEred by Large-Scale Facilities",
+          "sourceUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/projects-details/43353764/101082454/ERASMUS2027",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.mamaself.eu/"
+        },
+        {
+          "id": "101081182",
+          "name": "Architectural and Urban Contemporary Heritage",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081182",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.arurcohe.com/"
+        },
+        {
+          "id": "101082211",
+          "name": "Masters degree in Environmental Sciences, Policy and Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082211",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mespom.eu/"
+        },
+        {
+          "id": "101081874",
+          "name": "Master in Membrane Engineering for Sustainable Development",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081874",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://mesd.edu.umontpellier.fr/"
+        },
+        {
+          "id": "101082420",
+          "name": "EMJM in Global Forestry",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082420",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://globalforestry.eu/"
+        },
+        {
+          "id": "101082428",
+          "name": "Joint Master Programme in Resilience in Educational Contexts",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082428",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://flourishproject.mt/"
+        },
+        {
+          "id": "101082398",
+          "name": "Erasmus Mundus Joint Master on “Climate Change and Diversity: Sustainable Territorial Development”",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082398",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://ccd-stede.eu/"
+        },
+        {
+          "id": "101082567",
+          "name": "ERASMUS MUNDUS JOINT MASTER in ARCHAEOLOGICAl MATERIALS SCIENCE",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082567",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.erasmusmundus-archmat.eu/"
+        },
+        {
+          "id": "101082683",
+          "name": "Master of Applied Cybersecurity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082683",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://cybermacs.eu/"
+        },
+        {
+          "id": "101082393",
+          "name": "European Master in Law and Economics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082393",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.emle.org/"
+        },
+        {
+          "id": "101082749",
+          "name": "Functional Advanced Materials Engineering with Artificial Intelligence for Sustainability",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082749",
+          "observedAt": "2026-12-20T16:12:14+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.fame-master.eu/"
+        },
+        {
+          "id": "101082707",
+          "name": "Global MINDS European Master in the Psychology of Global Mobility, Inclusion and Diversity in Society",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082707",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://global-minds.eu"
+        },
+        {
+          "id": "101082574",
+          "name": "Public Sector Innovation and eGovernance",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082574",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://pioneer-master.eu/"
+        },
+        {
+          "id": "101082436",
+          "name": "International Master in Technology and Management for Circular Economy",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082436",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://imatec-mundus.eu/"
+        },
+        {
+          "id": "101082388",
+          "name": "Joint Master's Degree Programme in Service Design Strategies and Innovations",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082388",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.sdsi.ma/"
+        },
+        {
+          "id": "101082003",
+          "name": "Education in Museums and Heritage",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082003",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.gla.ac.uk/postgraduate/erasmusmundus/edumah/"
+        },
+        {
+          "id": "101081356",
+          "name": "International Master in Brain and Data Science",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081356",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.neurodata-master.org/"
+        },
+        {
+          "id": "101082417",
+          "name": "Religious Diversity in a Globalised World",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101082417",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.red-global.eu/"
+        },
+        {
+          "id": "101081748",
+          "name": "International Master of Science in Fire Safety Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081748",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://imfse.be/"
+        },
+        {
+          "id": "101081552",
+          "name": "Erasmus Mundus Joint Master in Planetary Geosciences",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081552",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://geoplanet-impg.eu"
+        },
+        {
+          "id": "101081731",
+          "name": "Managing Art and Cultural Heritage in Global Markets",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101081731",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.gla.ac.uk/postgraduate/erasmusmundus/magma/"
+        },
+        {
+          "id": "101050239",
+          "name": "Governance & Administration of Leisure and Sports International Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050239",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.master-goals.eu/"
+        },
+        {
+          "id": "101050331",
+          "name": "Coastal Hazards – Risks, Climate Change Impacts and Adaptation",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050331",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.coasthazar.eu"
+        },
+        {
+          "id": "101050462",
+          "name": "Master of Science in Coastal and Marine Engineering and Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050462",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.ntnu.edu/studies/mscomem"
+        },
+        {
+          "id": "101050459",
+          "name": "Cartography - Mapping for a sustainable world",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050459",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://cartographymaster.eu/"
+        },
+        {
+          "id": "101050446",
+          "name": "Erasmus Mundus Joint Master in Sustainable Mineral and Metal Processing Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050446",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-promise.eu/"
+        },
+        {
+          "id": "101050349",
+          "name": "Islands and Sustainability",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050349",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://islandsmaster.eu/"
+        },
+        {
+          "id": "101050789",
+          "name": "Sustainable Biomass and Bioproducts Engineering",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050789",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://emjm-sbbe.eu"
+        },
+        {
+          "id": "101050466",
+          "name": "Sustainability in Agriculture, Food Production and Food Technology in the Danube Region - Danube AgriFood Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050466",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.agrifoodmaster.eu/"
+        },
+        {
+          "id": "101050809",
+          "name": "ChEMoinformaticsplus - Artificial Intelligence in Chemistry",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050809",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://masterchemoinfo.u-strasbg.fr/"
+        },
+        {
+          "id": "101050810",
+          "name": "Transnational German Studies Erasmus Mundus Joint Master",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050810",
+          "observedAt": "2026-12-20T16:12:17+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://transnationalgermanstudies.eu/en/programme/"
+        },
+        {
+          "id": "101050997",
+          "name": "QUAntum Research Master-level Education Network",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050997",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.master-quarmen.eu/"
+        },
+        {
+          "id": "101051004",
+          "name": "Master Degree in Sustainable Design, Construction and Management of the Built Environment",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101051004",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.mbuild.eu/"
+        },
+        {
+          "id": "101050044",
+          "name": "Master in Astrophysics and Space Science",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101050044",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.master-mass.eu/"
+        },
+        {
+          "id": "101049867",
+          "name": "Master Program in Advanced Materials Innovative Recycling AMIR EM",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049867",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.amir-em-master.com/"
+        },
+        {
+          "id": "101049847",
+          "name": "International Master in Sustainable Drug Discovery",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049847",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://sustainabledrugdiscovery.eu"
+        },
+        {
+          "id": "101049712",
+          "name": "Erasmus Mundus Joint Master in Cybersecurity",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049712",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://cyberus.univ-ubs.fr/en/index.html"
+        },
+        {
+          "id": "101049647",
+          "name": "European Master in Dynamics of Renewables-based Power Systems",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049647",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://master-dream.ec-nantes.fr/"
+        },
+        {
+          "id": "101049277",
+          "name": "Erasmus Mundus Master Impact Entrepreneurship",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049277",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.emmie.uliege.be/cms/c_7950389/en/emmie"
+        },
+        {
+          "id": "101049150",
+          "name": "International Masters in Environmental Technology and Engineering – Consolidation phase",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101049150",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.imete.eu/"
+        },
+        {
+          "id": "101048961",
+          "name": "European Master in Advanced Structural Analysis and Design using Composite Materials",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/101048961",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://msc-frp.org/"
+        },
+        {
+          "id": "610590",
+          "name": "International Master of Science in Rural Development",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/610590-EPP-1-2019-1-BE-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.imrd.ugent.be/"
+        },
+        {
+          "id": "612972",
+          "name": "JAPAN-EUROPE MASTER ON ADVANCED ROBOTICS",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/612972-EPP-1-2019-1-FR-EPPKA1-JMD-MOB-JP",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://jemaro.ec-nantes.fr/"
+        },
+        {
+          "id": "619801",
+          "name": "Mediterranean Forestry and Natural Resources Management",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/619801-EPP-1-2020-1-PT-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.medfor.eu/"
+        },
+        {
+          "id": "610564",
+          "name": "Erasmus Mundus Master’s Degree in Women’s and Gender Studies",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/610564-EPP-1-2019-1-ES-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://gemmaerasmusmundus.eu/"
+        },
+        {
+          "id": "619764",
+          "name": "Nanomedicine for Drug Delivery",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/619764-EPP-1-2020-1-FR-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://master-nanomed.eu/"
+        },
+        {
+          "id": "599253",
+          "name": "Models and Methods of Quantitative Economics",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/599253-EPP-1-2018-1-FR-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://master-economics-qem.univ-paris1.fr/"
+        },
+        {
+          "id": "619804",
+          "name": "Erasmus Mundus Master Nanoscience and Nanotechnology",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/619804-EPP-1-2020-1-BE-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "http://www.emm-nano.org/"
+        },
+        {
+          "id": "610581",
+          "name": "Erasmus Mundus Joint Master Degree in Tropical Biodiversity and Ecosystems",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/610581-EPP-1-2019-1-BE-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.tropimundo.eu/"
+        },
+        {
+          "id": "599186",
+          "name": "Cultures Littéraires Européennes - CLE",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/599186-EPP-1-2018-1-IT-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://www.cle.unibo.it/"
+        },
+        {
+          "id": "599172",
+          "name": "European Master in Building Information Modelling",
+          "sourceUrl": "https://erasmus-plus.ec.europa.eu/projects/search/details/599172-EPP-1-2018-1-PT-EPPKA1-JMD-MOB",
+          "observedAt": "2026-12-20T16:12:21+08:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": null,
+          "websiteUrl": "https://bimaplus.org/"
+        }
+      ]
+    },
+    {
+      "id": "study-in-europe",
+      "title": "Study in Europe 国家概况",
+      "publisher": "European Commission, European Education Area",
+      "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noticeUrl": "https://commission.europa.eu/legal-notice_en"
+      },
+      "attribution": "European Commission, European Education Area, Study in Europe country profiles.",
+      "modificationNote": "从国家概况页提取国家名称、来源更新日期和引用链接并转换为结构化字段。许可适用于欧盟拥有的内容。",
+      "coverageNote": "2026-12-20 档案中的 33 个国家概况，其中 31 个引用教育信息或登记系统入口。外部链接来自欧委会原页，目标内容未逐一核验。最新入学要求及变动请查相关官方页面。",
+      "records": [
+        {
+          "id": "ec-study-in-europe:austria",
+          "name": "Austria",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/austria",
+          "observedAt": "2026-12-20T08:50:12.610407+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-06-19",
+          "portalLink": {
+            "url": "https://studyinaustria.at/en/plan-your-studies/tuition-fee",
+            "type": "national_study_portal",
+            "anchorText": "Details on tuition fees in Austria"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:belgium",
+          "name": "Belgium",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/belgium",
+          "observedAt": "2026-12-20T08:50:22.701057+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-12-17",
+          "portalLink": null
+        },
+        {
+          "id": "ec-study-in-europe:bulgaria",
+          "name": "Bulgaria",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/bulgaria",
+          "observedAt": "2026-12-20T08:50:25.133903+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-04-28",
+          "portalLink": {
+            "url": "https://rvu.nacid.bg/home",
+            "type": "higher_education_register",
+            "anchorText": "Register of higher education institutions in Bulgaria"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:croatia",
+          "name": "Croatia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/croatia",
+          "observedAt": "2026-12-20T08:50:27.216227+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-01-22",
+          "portalLink": {
+            "url": "https://www.studyincroatia.hr/study-in-croatia/tuition-fees-and-scholarships/",
+            "type": "national_study_portal",
+            "anchorText": "More details on costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:cyprus",
+          "name": "Cyprus",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/cyprus",
+          "observedAt": "2026-12-20T08:50:30.031862+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-07-28",
+          "portalLink": {
+            "url": "https://highereducation.ac.cy/en/",
+            "type": "higher_education_authority",
+            "anchorText": "list of institutions"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:czechia",
+          "name": "Czechia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/czechia",
+          "observedAt": "2026-12-20T08:50:32.945654+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-09-08",
+          "portalLink": {
+            "url": "https://www.studyin.cz/plan-your-studies/how-to-apply/",
+            "type": "national_study_portal",
+            "anchorText": "Get more details on the application steps"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:denmark",
+          "name": "Denmark",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/denmark",
+          "observedAt": "2026-12-20T08:50:35.552101+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-05-22",
+          "portalLink": {
+            "url": "https://studyindenmark.dk/live-in-denmark/bank-budget#article",
+            "type": "national_study_portal",
+            "anchorText": "More details on living costs in Denmark"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:estonia",
+          "name": "Estonia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/estonia",
+          "observedAt": "2026-12-20T08:50:38.088304+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-10-15",
+          "portalLink": {
+            "url": "https://www.studyinestonia.ee/tuition-fees",
+            "type": "national_study_portal",
+            "anchorText": "Details on the current tutition fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:finland",
+          "name": "Finland",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/finland",
+          "observedAt": "2026-12-20T08:50:40.387061+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-09-08",
+          "portalLink": {
+            "url": "https://www.studyinfinland.fi/funding-your-studies/fees-and-cost-living",
+            "type": "national_study_portal",
+            "anchorText": "More detailed fees and living costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:france",
+          "name": "France",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/france",
+          "observedAt": "2026-12-20T08:50:43.057515+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-10-24",
+          "portalLink": {
+            "url": "https://www.campusfrance.org/en/tuition-fees-France",
+            "type": "national_study_portal",
+            "anchorText": "More details on fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:germany",
+          "name": "Germany",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/all-country-profiles/germany",
+          "observedAt": "2026-12-20T08:50:45.620010+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-06-19",
+          "portalLink": {
+            "url": "https://www.study-in-germany.com/en/plan-your-studies/preparation/funding/",
+            "type": "national_study_portal",
+            "anchorText": "get a breakdown of cost when studying."
+          }
+        },
+        {
+          "id": "ec-study-in-europe:greece",
+          "name": "Greece",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/greece",
+          "observedAt": "2026-12-20T08:50:49.208966+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-04-24",
+          "portalLink": {
+            "url": "https://studyingreece.edu.gr/survival-guide/",
+            "type": "national_study_portal",
+            "anchorText": "Study in Greece survival guide"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:hungary",
+          "name": "Hungary",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/hungary",
+          "observedAt": "2026-12-20T08:50:51.459387+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-05-27",
+          "portalLink": {
+            "url": "https://studyinhungary.hu/living-in-hungary/menu/your-costs-of-living.html",
+            "type": "national_study_portal",
+            "anchorText": "Cost of living calculator"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:iceland",
+          "name": "Iceland",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/iceland",
+          "observedAt": "2026-12-20T08:50:54.169298+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-06-18",
+          "portalLink": {
+            "url": "https://study.iceland.is/living-in-iceland/residence-permit",
+            "type": "national_study_portal",
+            "anchorText": "Permit deadlines and link to the Directorate of Immigration"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:ireland",
+          "name": "Ireland",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/ireland",
+          "observedAt": "2026-12-20T08:50:56.839033+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-11-25",
+          "portalLink": {
+            "url": "https://www.educationinireland.com/en/How-Do-I-Apply-/Tuition-Costs-Scholarships/Fees-for-EU-Students/Tuition-Costs-EU-postgraduate-.html",
+            "type": "national_study_portal",
+            "anchorText": "More detailed information on tuition fees and living costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:italy",
+          "name": "Italy",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/italy",
+          "observedAt": "2026-12-20T08:50:58.949124+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "https://studyinitaly.esteri.it/Static/Visto",
+            "type": "national_study_portal",
+            "anchorText": "More detailed visa requirements"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:latvia",
+          "name": "Latvia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/latvia",
+          "observedAt": "2026-12-20T08:51:01.426204+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-04-28",
+          "portalLink": {
+            "url": "https://www.studyinlatvia.lv/admission/fees-costs",
+            "type": "national_study_portal",
+            "anchorText": "More details on tuition and application fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:liechtenstein",
+          "name": "Liechtenstein",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/liechtenstein",
+          "observedAt": "2026-12-20T08:51:04.621293+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-08-07",
+          "portalLink": null
+        },
+        {
+          "id": "ec-study-in-europe:lithuania",
+          "name": "Lithuania",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/lithuania",
+          "observedAt": "2026-12-20T08:51:06.897819+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "https://studyin.lt/how-to-apply/visas-and-permits/",
+            "type": "national_study_portal",
+            "anchorText": "More about visa requirements in Lithuania"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:luxembourg",
+          "name": "Luxembourg",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/luxembourg",
+          "observedAt": "2026-12-20T08:51:08.993964+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-06-19",
+          "portalLink": {
+            "url": "https://luxembourg.public.lu/en/work-and-study/studying-in-luxembourg/student-life-luxembourg.html",
+            "type": "government_information",
+            "anchorText": "Get a breakdown of costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:malta",
+          "name": "Malta",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/malta",
+          "observedAt": "2026-12-20T08:51:11.180151+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-07-08",
+          "portalLink": {
+            "url": "https://qualifications.mfhea.gov.mt/#/institutions",
+            "type": "qualifications_register",
+            "anchorText": "Get a list of higher education institutions"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:the-netherlands",
+          "name": "The Netherlands",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/the-netherlands",
+          "observedAt": "2026-12-20T08:51:13.737716+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "https://www.studyinnl.org/finances/tuition-fees",
+            "type": "national_study_portal",
+            "anchorText": "Read more details about tuition fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:north-macedonia",
+          "name": "North Macedonia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/north-macedonia",
+          "observedAt": "2026-12-20T08:51:16.007442+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "https://www.na.org.mk/",
+            "type": "education_agency",
+            "anchorText": "Study in The Republic of North Macedonia"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:norway",
+          "name": "Norway",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/norway",
+          "observedAt": "2026-12-20T08:51:18.329263+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-10-01",
+          "portalLink": {
+            "url": "https://studyinnorway.no/cost_and_requirements",
+            "type": "national_study_portal",
+            "anchorText": "Get more details on tuition and living costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:poland",
+          "name": "Poland",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/poland",
+          "observedAt": "2026-12-20T08:51:20.441050+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2025-10-21",
+          "portalLink": {
+            "url": "https://study.gov.pl/tuition-fees",
+            "type": "national_study_portal",
+            "anchorText": "More details on tuition fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:portugal",
+          "name": "Portugal",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/portugal",
+          "observedAt": "2026-12-20T08:51:22.530302+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-30",
+          "portalLink": {
+            "url": "https://www.study-research.pt/en/study/quality-and-standards/",
+            "type": "national_study_portal",
+            "anchorText": "The Portuguese Higher Education System"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:romania",
+          "name": "Romania",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/romania",
+          "observedAt": "2026-12-20T08:51:30.177804+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "https://studyinromania.gov.ro/living-cost",
+            "type": "national_study_portal",
+            "anchorText": "More detailed cost of living breakdown"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:serbia",
+          "name": "Serbia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/serbia",
+          "observedAt": "2026-12-20T08:51:39.197974+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-06-19",
+          "portalLink": {
+            "url": "https://studyinserbia.rs/living-in-serbia/finance-and-living-costs/",
+            "type": "national_study_portal",
+            "anchorText": "Cost breakdown in more detail"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:slovakia",
+          "name": "Slovakia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/slovakia",
+          "observedAt": "2026-12-20T08:51:44.208635+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-06-19",
+          "portalLink": {
+            "url": "https://www.studyinslovakia.saia.sk/en/main/study-in-slovakia/higher-education-in-slovakia/admission-and-tuition-fees",
+            "type": "national_study_portal",
+            "anchorText": "More details on tuition fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:slovenia",
+          "name": "Slovenia",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/slovenia",
+          "observedAt": "2026-12-20T08:51:47.273806+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-06-19",
+          "portalLink": {
+            "url": "https://studyinslovenia.si/study/tuition-and-funding/",
+            "type": "national_study_portal",
+            "anchorText": "tuition fees"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:spain",
+          "name": "Spain",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/spain",
+          "observedAt": "2026-12-20T08:51:56.437580+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-03-24",
+          "portalLink": {
+            "url": "http://sepie.es/internacionalizacion/what-to-study-in-spain.html",
+            "type": "education_agency",
+            "anchorText": "SEPIE (Spanish Service for the Internationalisation of Education)"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:sweden",
+          "name": "Sweden",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/sweden",
+          "observedAt": "2026-12-20T08:52:01.894277+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-05-22",
+          "portalLink": {
+            "url": "https://studyinsweden.se/plan-your-studies/fees-costs/",
+            "type": "national_study_portal",
+            "anchorText": "More details on fees and living costs"
+          }
+        },
+        {
+          "id": "ec-study-in-europe:turkiye",
+          "name": "Türkiye",
+          "sourceUrl": "https://education.ec.europa.eu/study-in-europe/country-profiles/turkiye",
+          "observedAt": "2026-12-20T08:52:07.818993+00:00",
+          "observedAtBasis": "requestTime",
+          "sourceUpdatedOn": "2026-07-08",
+          "portalLink": {
+            "url": "https://www.studyinturkiye.gov.tr/StudySearch/List",
+            "type": "national_study_portal",
+            "anchorText": "search for programmes via the official platform"
+          }
+        }
+      ]
+    }
+  ]
+}
