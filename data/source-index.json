@@ -1,0 +1,910 @@
+{
+  "schemaVersion": 1,
+  "scope": "bundled-catalog-and-source-guide",
+  "records": [
+    {
+      "id": "source-a8b5a025ca7a581aa620",
+      "name": "Cambridge",
+      "type": "考试机构",
+      "host": "www.cambridgeinternational.org",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.cambridgeinternational.org/ciefacsearch/updatesearchcriteria/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-2bc89c980943e7ec127f",
+      "name": "Common App",
+      "type": "申请平台",
+      "host": "www.commonapp.org",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.commonapp.org/explore/miami-dade-college",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.commonapp.org/explore/mary-immaculate-college",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-f1772840c10aa7a49cc4",
+      "name": "Edarabia",
+      "type": "教育信息平台",
+      "host": "www.edarabia.com",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.edarabia.com/221/abu-dhabi-indian-school/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.edarabia.com/239/abc-private-school-abu-dhabi-uae/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-24a2e19b9c3c75fb1b13",
+      "name": "TABS",
+      "type": "学校协会",
+      "host": "www.boardingschools.com",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.boardingschools.com/school/admiral-farragut-academy",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.boardingschools.com/school/alzar-school-coyhaique",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-238eb43d59c9ef981af5",
+      "name": "启德教育",
+      "type": "教育信息平台",
+      "host": "www.eic.org.cn",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.eic.org.cn/school/detail/4876",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.eic.org.cn/school/detail/4875",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-7b0dbd1a8efc57f020ff",
+      "name": "国际教育在线",
+      "type": "教育信息平台",
+      "host": "www.ieduonline.cn",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.ieduonline.cn/school/aissu-zhanhua",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.ieduonline.cn/school/asj-dongguan",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-148b1f4b9b73902f0fe0",
+      "name": "国际教育网",
+      "type": "教育信息平台",
+      "host": "schoollist.ieduchina.com",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://schoollist.ieduchina.com/school/mit/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://schoollist.ieduchina.com/school/University_of_Cambridge/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-b7b9cecaf7df174ae64a",
+      "name": "指南者留学",
+      "type": "教育信息平台",
+      "host": "www.compassedu.hk",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.compassedu.hk/univ_1_7",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/univ_2_7",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-ab686a9912828e8d6503",
+      "name": "远播国际教育",
+      "type": "教育信息平台",
+      "host": "guoji.114study.com",
+      "use": "院校与考点",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://guoji.114study.com/school/684/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://guoji.114study.com/school/685/",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-28a7a820d98f58046a16",
+      "name": "QS",
+      "type": "榜单发布方",
+      "host": "www.topuniversities.com",
+      "use": "大学排名",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.topuniversities.com/universities/education-university-hong-kong",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.topuniversities.com/universities/pontificia-universidad-catolica-argentina",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-eb86a65a9825da218596",
+      "name": "THE",
+      "type": "榜单发布方",
+      "host": "www.timeshighereducation.com",
+      "use": "大学排名",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/2023/world-ranking",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/2024/world-ranking",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/2025/world-ranking",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-d758a43348db3f04ca65",
+      "name": "软科",
+      "type": "榜单发布方",
+      "host": "www.shanghairanking.com",
+      "use": "大学排名",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.shanghairanking.com/rankings/arwu/2023",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.shanghairanking.com/rankings/arwu/2024",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.shanghairanking.com/rankings/arwu/2025",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.shanghairanking.com/rankings/bcur/2024",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.shanghairanking.com/rankings/bcur/2025",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.shanghairanking.com/rankings/grsssd/2024",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-d73b77162aa99fd84c56",
+      "name": "软科GRAS",
+      "type": "榜单发布方",
+      "host": "www.shanghairanking.com",
+      "use": "大学排名",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.shanghairanking.com/rankings/gras/2024/AS0101",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-1c1baea3860a63f53edc",
+      "name": "指南者留学",
+      "type": "教育信息平台",
+      "host": "www.compassedu.hk",
+      "use": "专业项目",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.compassedu.hk/majr_1595",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_1600",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_1601",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_1526",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_1527",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_1528",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_59464",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_65502",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_65503",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_61295",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_61296",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_61297",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_75528",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_75529",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_75530",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_62451",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63014",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63015",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63047",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63091",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63092",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63296",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63310",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.compassedu.hk/majr_63313",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-8c7c89ded88fefa54c36",
+      "name": "CRS中外合作办学监管平台",
+      "type": "监管名录",
+      "host": "www.crs.jsj.edu.cn",
+      "use": "中外合作办学",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/108",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/109",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/41",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/42",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/3727",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/3959",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/384",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/386",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/116",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/2675",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/256",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/260",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/362",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/370",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/443",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/445",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/114",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/565",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/164",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/166",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/112",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/390",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/391",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        },
+        {
+          "url": "https://www.crs.jsj.edu.cn/aproval/detail/537",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-8d0d9f814c99f21b6666",
+      "name": "中华人民共和国国务院",
+      "type": "政策发布机关",
+      "host": "xzfg.moj.gov.cn",
+      "use": "政策原文",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=608",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-b0cea279195843319f5e",
+      "name": "中华人民共和国国务院",
+      "type": "政府政策来源",
+      "host": "xzfg.moj.gov.cn",
+      "use": "政策变更依据",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=608",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        },
+        {
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=948",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        },
+        {
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=947",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-47a7c8aa07eddc86d34e",
+      "name": "澳大利亚内政部",
+      "type": "政策发布机关",
+      "host": "immi.homeaffairs.gov.au",
+      "use": "政策原文",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-10d56f3926cbb8e9620f",
+      "name": "澳大利亚内政部",
+      "type": "政府政策来源",
+      "host": "immi.homeaffairs.gov.au",
+      "use": "政策变更依据",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-48b946c223a8b379e7e7",
+      "name": "加拿大移民、难民及公民部（IRCC）",
+      "type": "政策发布机关",
+      "host": "www.canada.ca",
+      "use": "政策原文",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-e12015476bc7dd4a87da",
+      "name": "加拿大移民、难民及公民部（IRCC）",
+      "type": "政府政策来源",
+      "host": "www.canada.ca",
+      "use": "政策变更依据",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        },
+        {
+          "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2024/01/canada-to-stabilize-growth-and-decrease-number-of-new-international-student-permits-issued-to-approximately-360000-for-2024.html",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "policyMetadata"
+        }
+      ]
+    },
+    {
+      "id": "source-3d0df60e046950fb2b6c",
+      "name": null,
+      "type": "字段原始来源",
+      "host": "www.mdc.edu",
+      "use": "字段核验",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.mdc.edu/about/campuses.aspx",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        },
+        {
+          "url": "https://www.mdc.edu/accreditation/",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        }
+      ]
+    },
+    {
+      "id": "source-c50985cdfab4584fd0f6",
+      "name": null,
+      "type": "字段原始来源",
+      "host": "www.mic.ul.ie",
+      "use": "字段核验",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.mic.ul.ie/life-at-mic/mic-limerick-campus",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        },
+        {
+          "url": "https://www.mic.ul.ie/life-at-mic/mic-thurles-campus",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        },
+        {
+          "url": "https://www.mic.ul.ie/about-mic/governance-at-mic",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        }
+      ]
+    },
+    {
+      "id": "source-b0b45305905f4763ff4f",
+      "name": null,
+      "type": "字段原始来源",
+      "host": "prog-crs.hkust.edu.hk",
+      "use": "字段核验",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://prog-crs.hkust.edu.hk/pgprog/2027-28/msc-cee",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        },
+        {
+          "url": "https://prog-crs.hkust.edu.hk/pgprog/2027-28/msc-eleg",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        },
+        {
+          "url": "https://prog-crs.hkust.edu.hk/pgprog/2027-28/pgd-msc-ciem",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "fieldEvidence"
+        }
+      ]
+    },
+    {
+      "id": "source-8f6647a2a149a03d3dbf",
+      "name": "THE",
+      "type": "榜单发布方",
+      "host": "www.timeshighereducation.com",
+      "use": "榜单方法",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2023-methodology",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2024-methodology",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2025-methodology",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        }
+      ]
+    },
+    {
+      "id": "source-5ca4cadd18e1dd29056d",
+      "name": "软科",
+      "type": "榜单发布方",
+      "host": "www.shanghairanking.com",
+      "use": "榜单方法",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.shanghairanking.com/methodology/arwu/2023",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.shanghairanking.com/methodology/arwu/2024",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.shanghairanking.com/methodology/arwu/2025",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.shanghairanking.com/methodology/grsssd/2024",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        }
+      ]
+    },
+    {
+      "id": "source-d71b290079adb0c79cec",
+      "name": "软科",
+      "type": "榜单发布方",
+      "host": "www.shanghairanking.cn",
+      "use": "榜单方法",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.shanghairanking.cn/methodology/bcur/2024",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        },
+        {
+          "url": "https://www.shanghairanking.cn/methodology/bcur/2025",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        }
+      ]
+    },
+    {
+      "id": "source-cc91cff42cbd4f8d8960",
+      "name": "软科GRAS",
+      "type": "榜单发布方",
+      "host": "www.shanghairanking.com",
+      "use": "榜单方法",
+      "lastVerifiedOn": "2026-12-22",
+      "references": [
+        {
+          "url": "https://www.shanghairanking.com/methodology/gras/2024",
+          "verifiedOn": "2026-12-22",
+          "updateStatus": "checkedSnapshot",
+          "fieldReviewStatus": "methodology"
+        }
+      ]
+    }
+  ]
+}

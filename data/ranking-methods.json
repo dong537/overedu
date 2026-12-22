@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "qs-world-undated",
+      "source": "QS",
+      "board": "QS World University Rankings",
+      "year": null,
+      "edition": "QS 世界大学排名 · 版本未收录",
+      "subjectScope": "全球院校综合榜，样本未收录独立学科。",
+      "scoreNote": "现有样本保留名次原文（含并列符号）。分数和榜单版本未收录，暂无法核对适用的官方评分方法。",
+      "methodologyUrl": null,
+      "methodologyScope": "unverified",
+      "verifiedOn": null
+    },
+    {
+      "id": "the-world-2023",
+      "source": "THE",
+      "board": "world-university-rankings",
+      "year": 2023,
+      "edition": "THE 世界大学排名 2023",
+      "subjectScope": "全球研究型大学综合榜，覆盖教学、研究、知识转移和国际展望等方面。",
+      "scoreNote": "总分由 13 项指标分别标准化后按当版权重合成。",
+      "methodologyUrl": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2023-methodology",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "the-world-2024",
+      "source": "THE",
+      "board": "world-university-rankings",
+      "year": 2024,
+      "edition": "THE 世界大学排名 2024",
+      "subjectScope": "全球研究型大学综合榜，覆盖教学、研究环境、研究质量、产业和国际展望。",
+      "scoreNote": "当版方法列出 18 项指标。指标先标准化再加权，出国学习指标当版权重为零。",
+      "methodologyUrl": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2024-methodology",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "the-world-2025",
+      "source": "THE",
+      "board": "world-university-rankings",
+      "year": 2025,
+      "edition": "THE 世界大学排名 2025",
+      "subjectScope": "全球研究型大学综合榜，覆盖教学、研究环境、研究质量、产业和国际展望。",
+      "scoreNote": "当版方法列出 18 项指标。指标先标准化再加权，出国学习指标当版权重为零。",
+      "methodologyUrl": "https://www.timeshighereducation.com/world-university-rankings/world-university-rankings-2025-methodology",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-arwu-2023",
+      "source": "软科",
+      "board": "arwu",
+      "year": 2023,
+      "edition": "软科世界大学学术排名（ARWU）2023",
+      "subjectScope": "全球院校综合榜，以学术和科研表现为评价重点。",
+      "scoreNote": "分项得分按当版权重汇总，最高总分归一到 100，其他院校按最高总分的比例计分。",
+      "methodologyUrl": "https://www.shanghairanking.com/methodology/arwu/2023",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-arwu-2024",
+      "source": "软科",
+      "board": "arwu",
+      "year": 2024,
+      "edition": "软科世界大学学术排名（ARWU）2024",
+      "subjectScope": "全球院校综合榜，以学术和科研表现为评价重点。",
+      "scoreNote": "分项得分按当版权重汇总，最高总分归一到 100，其他院校按最高总分的比例计分。",
+      "methodologyUrl": "https://www.shanghairanking.com/methodology/arwu/2024",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-arwu-2025",
+      "source": "软科",
+      "board": "arwu",
+      "year": 2025,
+      "edition": "软科世界大学学术排名（ARWU）2025",
+      "subjectScope": "全球院校综合榜，以学术和科研表现为评价重点。",
+      "scoreNote": "分项得分按当版权重汇总，最高总分归一到 100，其他院校按最高总分的比例计分。",
+      "methodologyUrl": "https://www.shanghairanking.com/methodology/arwu/2025",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-bcur-2024",
+      "source": "软科",
+      "board": "bcur",
+      "year": 2024,
+      "edition": "软科中国大学排名 2024",
+      "subjectScope": "中国高校分类评价，当前榜单样本来自综合性大学主榜。",
+      "scoreNote": "指标按当版上限按比例计分，按权重汇总为各评价模块得分，再将模块得分相加。",
+      "methodologyUrl": "https://www.shanghairanking.cn/methodology/bcur/2024",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-bcur-2025",
+      "source": "软科",
+      "board": "bcur",
+      "year": 2025,
+      "edition": "软科中国大学排名 2025",
+      "subjectScope": "中国高校分类评价，当前榜单样本来自综合性大学主榜。",
+      "scoreNote": "指标按当版上限按比例计分，按权重汇总为各评价模块得分，再将模块得分相加。",
+      "methodologyUrl": "https://www.shanghairanking.cn/methodology/bcur/2025",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-grsssd-2024",
+      "source": "软科",
+      "board": "grsssd",
+      "year": 2024,
+      "edition": "软科全球体育科学学院和学系排名 2024",
+      "subjectScope": "体育科学，评价对象为大学的体育科学相关学院和学系。",
+      "scoreNote": "总分按论文数、总被引次数、篇均被引次数、高水平期刊论文及国际合作论文比例等指标加权汇总。",
+      "methodologyUrl": "https://www.shanghairanking.com/methodology/grsssd/2024",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "id": "shanghairanking-gras-2024",
+      "source": "软科GRAS",
+      "board": "GRAS",
+      "year": 2024,
+      "edition": "软科世界一流学科排名（GRAS）2024",
+      "subjectScope": "当版覆盖理学、工学、生命科学、医学和社会科学五个领域的 55 个学科。当前样本收录数学。",
+      "scoreNote": "先计算各项指标相对领先者的比例，再取平方根并乘以该学科对应的权重，最后汇总各项得分。",
+      "methodologyUrl": "https://www.shanghairanking.com/methodology/gras/2024",
+      "methodologyScope": "edition",
+      "verifiedOn": "2026-12-22"
+    }
+  ]
+}

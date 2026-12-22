@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "cn-joint-education-regulations",
+      "title": "中华人民共和国中外合作办学条例",
+      "authority": "中华人民共和国国务院",
+      "documentNumber": "国务院令第372号",
+      "publishedOn": "2003-03-01",
+      "effectiveOn": "2003-09-01",
+      "verifiedOn": "2026-12-22",
+      "status": "现行有效",
+      "statusBasis": "国家行政法规库收录的现行版本为2019年修订文本。文号、公布和施行日期为原条例口径。",
+      "region": "中国内地",
+      "topic": "中外合作办学",
+      "officialUrl": "https://xzfg.moj.gov.cn/front/law/detail?LawID=608",
+      "changes": [
+        {
+          "date": "2019-03-02",
+          "kind": "第二次修订",
+          "description": "根据《国务院关于修改部分行政法规的决定》修订。国家行政法规库提供该次修订文本。",
+          "officialUrl": "https://xzfg.moj.gov.cn/front/law/detail?LawID=608",
+          "verifiedOn": "2026-12-22"
+        },
+        {
+          "date": "2013-07-18",
+          "kind": "第一次修订",
+          "description": "根据《国务院关于废止和修改部分行政法规的决定》修订。该版本可在国家行政法规库的历史沿革中查看。",
+          "officialUrl": "https://xzfg.moj.gov.cn/front/law/detail?LawID=948",
+          "verifiedOn": "2026-12-22"
+        },
+        {
+          "date": "2003-03-01",
+          "kind": "公布",
+          "description": "国务院令第372号公布，自2003年9月1日起施行。",
+          "officialUrl": "https://xzfg.moj.gov.cn/front/law/detail?LawID=947",
+          "verifiedOn": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "au-visa-genuine-student-requirement",
+      "title": "澳大利亚学生签证真实学生要求（Genuine Student requirement）",
+      "authority": "澳大利亚内政部",
+      "documentNumber": null,
+      "publishedOn": null,
+      "effectiveOn": "2024-03-23",
+      "verifiedOn": "2026-12-22",
+      "status": "官方指南现行适用",
+      "statusBasis": "澳大利亚内政部指南明确列出适用的递交日期，首次发布日期待核验。",
+      "region": "澳大利亚",
+      "topic": "学生签证",
+      "officialUrl": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement",
+      "changes": [
+        {
+          "date": "2024-03-23",
+          "kind": "开始适用",
+          "description": "从这一天起递交的学生签证申请适用真实学生（GS）要求。此前递交的申请按真实临时入境者（GTE）要求审理。",
+          "officialUrl": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement",
+          "verifiedOn": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "ca-study-permit-provincial-attestation",
+      "title": "加拿大学习许可省级或地区证明信（PAL/TAL）要求",
+      "authority": "加拿大移民、难民及公民部（IRCC）",
+      "documentNumber": null,
+      "publishedOn": "2024-01-22",
+      "effectiveOn": "2024-01-22",
+      "verifiedOn": "2026-12-22",
+      "status": "官方指南现行适用",
+      "statusBasis": "公布及适用日期来自IRCC引入证明信要求的公告。当前适用范围、例外情形和证明信有效期见IRCC申请材料指南。",
+      "region": "加拿大",
+      "topic": "学习许可",
+      "officialUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html",
+      "changes": [
+        {
+          "date": "2026-01-01",
+          "kind": "豁免范围调整",
+          "description": "在公立指定学习机构（DLI）攻读可授予学位的硕士或博士项目的申请人，可按官方指南适用证明信豁免。",
+          "officialUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html",
+          "verifiedOn": "2026-12-22"
+        },
+        {
+          "date": "2024-01-22",
+          "kind": "引入材料要求",
+          "description": "IRCC公布当年国际学生学习许可配额安排，并引入省级或地区证明信要求。",
+          "officialUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2024/01/canada-to-stabilize-growth-and-decrease-number-of-new-international-student-permits-issued-to-approximately-360000-for-2024.html",
+          "verifiedOn": "2026-12-22"
+        }
+      ]
+    }
+  ]
+}

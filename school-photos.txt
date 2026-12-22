@@ -1,4 +1,0 @@
-mit 7 https://commons.wikimedia.org/wiki/File:Massachusetts_Institute_of_Technology_%28MIT%29_%2854960815718%29.jpg
-oxford 12 https://commons.wikimedia.org/wiki/File:Tom_Quad%2C_Christ_Church%2C_Oxford.jpg
-cam 2 https://commons.wikimedia.org/wiki/File:Selwyn_College_Old_Court%2C_Cambridge%2C_UK_-_Diliff.jpg
-harvard 4 https://commons.wikimedia.org/wiki/File:Massachusetts_Hall%2C_Harvard_University.JPG

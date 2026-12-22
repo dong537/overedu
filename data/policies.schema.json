@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育政策原文及变更记录",
+  "type": "object",
+  "required": ["schemaVersion", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/policyRecord" }
+    }
+  },
+  "$defs": {
+    "nonemptyString": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "format": "date" },
+    "nullableDate": { "type": ["string", "null"], "format": "date" },
+    "officialUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "policyRecord": {
+      "type": "object",
+      "required": ["id", "title", "authority", "documentNumber", "publishedOn", "effectiveOn", "verifiedOn", "status", "statusBasis", "region", "topic", "officialUrl", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "title": { "$ref": "#/$defs/nonemptyString" },
+        "authority": { "$ref": "#/$defs/nonemptyString" },
+        "documentNumber": { "type": ["string", "null"], "minLength": 1 },
+        "publishedOn": { "$ref": "#/$defs/nullableDate" },
+        "effectiveOn": { "$ref": "#/$defs/nullableDate" },
+        "verifiedOn": { "$ref": "#/$defs/nullableDate" },
+        "status": { "enum": ["现行有效", "官方指南现行适用", "尚未生效", "已废止", "状态待核验"] },
+        "statusBasis": { "$ref": "#/$defs/nonemptyString" },
+        "region": { "$ref": "#/$defs/nonemptyString" },
+        "topic": { "$ref": "#/$defs/nonemptyString" },
+        "officialUrl": { "$ref": "#/$defs/officialUrl" },
+        "changes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/change" }
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": ["date", "kind", "description", "officialUrl"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "kind": { "$ref": "#/$defs/nonemptyString" },
+        "description": { "$ref": "#/$defs/nonemptyString" },
+        "officialUrl": { "$ref": "#/$defs/officialUrl" },
+        "verifiedOn": { "$ref": "#/$defs/nullableDate" }
+      }
+    }
+  }
+}

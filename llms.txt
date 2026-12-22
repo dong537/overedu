@@ -1,0 +1,20 @@
+# 国际教育公开信源目录
+
+> 浏览国际院校、大学排名、专业项目和中外合作办学公开记录，以及政策原文、字段证据、来源核验记录和排名方法。
+
+## 页面
+- [数据目录](index.html)
+- [政策原文与变更](sources.html#policies)
+- [院校与项目字段核验](sources.html#evidence)
+- [来源索引与核验记录](sources.html#sources)
+- [榜单版本与官方方法](sources.html#ranking-methods)
+
+## 机器可读入口
+- [随站公开样本 JSON](data/catalog-preview.json)
+- [数据清单](data/manifest.json)
+- [目录 JSON Schema](data/catalog.schema.json)
+- [清单 JSON Schema](data/manifest.schema.json)
+- [政策原文与变更 JSON](data/policies.json) · [Schema](data/policies.schema.json)
+- [逐字段证据 JSON](data/catalog-evidence.json) · [Schema](data/catalog-evidence.schema.json)
+- [来源索引 JSON](data/source-index.json) · [Schema](data/source-index.schema.json)
+- [排名方法 JSON](data/ranking-methods.json) · [Schema](data/ranking-methods.schema.json)
