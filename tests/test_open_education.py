@@ -55,7 +55,7 @@ class OpenEducationTests(unittest.TestCase):
         self.assertEqual(sum(record["portalLink"] is not None for record in self.europe["records"]), 31)
         self.assertIsNone(next(record for record in self.europe["records"] if record["id"].endswith(":belgium"))["portalLink"])
 
-    def test_export_blocks_a_changed_archive_and_mismatched_project_id(self):
+    def test_export_rejects_inconsistent_archived_data(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             erasmus_dir = root / "Erasmus-Mundus"
@@ -91,8 +91,8 @@ class OpenEducationTests(unittest.TestCase):
                 "reuse_terms_url": self.europe["license"]["noticeUrl"], "reuse_terms": "CC BY 4.0",
             }
 
-            def write_fixture(folder, records_file, row):
-                serialized = (json.dumps(row) + "\n").encode("utf-8")
+            def write_fixture(folder, records_file, *rows):
+                serialized = "".join(json.dumps(row) + "\n" for row in rows).encode("utf-8")
                 (folder / records_file).write_bytes(serialized)
                 return hashlib.sha256(serialized).hexdigest()
 
@@ -100,10 +100,13 @@ class OpenEducationTests(unittest.TestCase):
                 erasmus_manifest["files"] = [{"path": ERASMUS_RECORDS, "sha256": checksum}]
                 (erasmus_dir / "manifest.json").write_text(json.dumps(erasmus_manifest), encoding="utf-8")
 
-            write_erasmus_manifest(write_fixture(erasmus_dir, ERASMUS_RECORDS, erasmus_row))
-            country_checksum = write_fixture(europe_dir, EUROPE_RECORDS, country_row)
-            country_manifest["output_sha256"] = {EUROPE_RECORDS: country_checksum}
-            (europe_dir / "country-pages.json").write_text(json.dumps(country_manifest), encoding="utf-8")
+            def write_country_manifest(checksum):
+                country_manifest["output_sha256"] = {EUROPE_RECORDS: checksum}
+                (europe_dir / "country-pages.json").write_text(json.dumps(country_manifest), encoding="utf-8")
+
+            erasmus_checksum = write_fixture(erasmus_dir, ERASMUS_RECORDS, erasmus_row)
+            write_erasmus_manifest(erasmus_checksum)
+            write_country_manifest(write_fixture(europe_dir, EUROPE_RECORDS, country_row))
             command = [sys.executable, SCRIPT, "--source-root", root, "--output", output]
             subprocess.run(command, check=True, capture_output=True)
             published = output.read_bytes()
@@ -111,18 +114,39 @@ class OpenEducationTests(unittest.TestCase):
             self.assertEqual(datasets[0]["records"], [program])
             self.assertEqual(datasets[1]["records"], [country])
 
+            def assert_rejected(reason):
+                result = subprocess.run(command, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(reason, result.stderr)
+                self.assertEqual(output.read_bytes(), published)
+
+            with self.subTest("manifest lists a page absent from the archive"):
+                erasmus_manifest["page_counts"].append({"page": 2, "http_status": 200, "records": 0})
+                write_erasmus_manifest(erasmus_checksum)
+                assert_rejected(b"catalogue pages do not match")
+                erasmus_manifest["page_counts"].pop()
+                write_erasmus_manifest(erasmus_checksum)
+
+            with self.subTest("two country profiles have the same name"):
+                duplicate_name = {
+                    **country_row,
+                    "id": "ec-study-in-europe:example",
+                    "official_page_url": f'{self.europe["sourceUrl"]}/example',
+                }
+                two_countries = write_fixture(europe_dir, EUROPE_RECORDS, country_row, duplicate_name)
+                count_fields = ("index_country_count", "detail_pages_http_200", "unique_ids", "unique_page_urls")
+                country_manifest.update(dict.fromkeys(count_fields, 2))
+                write_country_manifest(two_countries)
+                assert_rejected(b"country names or portal coverage differ")
+                country_manifest.update(dict.fromkeys(count_fields, 1))
+                write_country_manifest(write_fixture(europe_dir, EUROPE_RECORDS, country_row))
+
             erasmus_row["official_project_url"] += "1"
             checksum = write_fixture(erasmus_dir, ERASMUS_RECORDS, erasmus_row)
-            result = subprocess.run(command, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"archived manifest", result.stderr)
-            self.assertEqual(output.read_bytes(), published)
+            assert_rejected(b"archived manifest")
 
             write_erasmus_manifest(checksum)
-            result = subprocess.run(command, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"does not identify project", result.stderr)
-            self.assertEqual(output.read_bytes(), published)
+            assert_rejected(b"does not identify project")
 
 
 if __name__ == "__main__":

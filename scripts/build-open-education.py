@@ -151,11 +151,15 @@ def erasmus_dataset(folder):
     records = [erasmus_record(row) for row in raw]
     check_coverage(records, (manifest["records_extracted"], manifest["unique_project_ids"],
                              manifest["catalogue_heading_total"]), "Erasmus Mundus")
-    for page in manifest["page_counts"]:
+    pages = manifest["page_counts"]
+    page_numbers = {page["page"] for page in pages}
+    if len(page_numbers) != len(pages) or page_numbers != {row["source_page"] for row in raw}:
+        raise ValueError("Erasmus catalogue pages do not match the archived collection scope")
+    for page in pages:
         positions = sorted(row["source_card_position"] for row in raw if row["source_page"] == page["page"])
         if page["http_status"] != 200 or positions != list(range(1, page["records"] + 1)):
             raise ValueError(f"Erasmus catalogue page {page['page']} does not match the saved coverage")
-    if sum(page["records"] for page in manifest["page_counts"]) != len(records):
+    if sum(page["records"] for page in pages) != len(records):
         raise ValueError("Erasmus catalogue page totals do not match the projected record count")
     observed_on = max(row["observedAt"][:10] for row in records)
     return {
@@ -183,8 +187,9 @@ def europe_dataset(folder):
     check_coverage(records, (manifest["index_country_count"], manifest["detail_pages_http_200"],
                              manifest["unique_ids"], manifest["unique_page_urls"]), "Study in Europe")
     portal_count = sum(record["portalLink"] is not None for record in records)
+    country_names = {record["name"] for record in records}
     if (portal_count != manifest["records_with_referenced_education_portal"]
-            or len({record["name"] for record in records}) != manifest["unique_country_names"]):
+            or len(country_names) != len(records) or len(country_names) != manifest["unique_country_names"]):
         raise ValueError("Study in Europe country names or portal coverage differ from the archived manifest")
     observed_on = max(row["observedAt"][:10] for row in records)
     return {
