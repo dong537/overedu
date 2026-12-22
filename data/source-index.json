@@ -905,6 +905,38 @@
           "fieldReviewStatus": "methodology"
         }
       ]
+    },
+    {
+      "id": "source-f744b481d45a6e086bac",
+      "name": "European Education and Culture Executive Agency (EACEA)",
+      "type": "官方开放数据",
+      "host": "www.eacea.ec.europa.eu",
+      "use": "Erasmus Mundus 联合硕士目录",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-eead91b91de8cb85e24b",
+      "name": "European Commission, European Education Area",
+      "type": "官方开放数据",
+      "host": "education.ec.europa.eu",
+      "use": "Study in Europe 国家概况",
+      "lastVerifiedOn": null,
+      "references": [
+        {
+          "url": "https://education.ec.europa.eu/study-in-europe/country-profiles",
+          "verifiedOn": null,
+          "updateStatus": "notAssessed",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
     }
   ]
 }
