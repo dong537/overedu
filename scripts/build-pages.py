@@ -45,7 +45,8 @@ canonical = f'<link rel="canonical" href="{escape(site_url + "/", quote=True)}" 
 def static_index(snapshot_path, sources_path):
     html = index.replace('content="/api/catalog"', f'content="{snapshot_path}"')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
-    return html.replace("</head>", f"    {robots}\n    {canonical}\n  </head>")
+    metadata = "\n".join(line for line in (robots, canonical) if line)
+    return html.replace("</head>", f"    {metadata}\n  </head>")
 
 
 (out / "index.html").write_text(static_index("data/catalog-preview.json", "sources.html"), encoding="utf-8")
