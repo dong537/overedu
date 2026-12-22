@@ -96,8 +96,7 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   <title>政策与来源｜知渡国际教育信源</title>
   <meta name="description" content="查阅国际教育政策原文、变更依据、院校与项目字段核验记录，以及大学排名方法。">
   <meta name="robots" content="${canonical ? "index,follow" : "noindex,follow"}">
-  ${canonical ? `<link rel="canonical" href="${escape(canonical)}">` : ""}
-  <link rel="icon" href="${assetBase}icon.svg">
+  ${canonical ? `<link rel="canonical" href="${escape(canonical)}">\n` : ""}  <link rel="icon" href="${assetBase}icon.svg">
   <link rel="stylesheet" href="${assetBase}sources.css">
 </head>
 <body>
