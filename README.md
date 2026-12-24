@@ -70,6 +70,7 @@ GitHub Pages 发布通过 `py scripts/build-pages.py` 生成到 `out/`，包含�
 - `/data/catalog.schema.json` 与 `/data/manifest.schema.json` 描述机器读取字段。
 - `/llms.txt` 列出信源站和机器可读文件的发现入口。
 - `/data/policies.json`、`/data/catalog-evidence.json`、`/data/source-index.json` 和 `/data/ranking-methods.json` 分别提供政策与变更、原始字段证据、来源与核验状态及榜单方法。每份数据都有对应 `.schema.json`。
+- `/data/collections.json` 列出通过再发布审查的数据集快照、许可证、覆盖范围、记录数、压缩文件校验值和记录 Schema。当前包含 MonMaster 23,724 条、法国 MESR 院校 245 条、CRICOS 76,187 条，共 100,156 条源记录。记录分别以 JSON Lines gzip 文件从 `/data/collections/` 下载。MonMaster 的 `fields` 对象按 `/data/collections/fr-monmaster.fields.json` 列出官方法语字段名和原始值。各条目显示官方来源、快照日期和观测时间。
 - `/data/open-education.json` 收录 Erasmus Mundus 公开项目目录和 Study in Europe 国家资料。按数据集保留许可、署名、改动说明与收录范围，按记录保留来源链接和日期。当前招生情况和申请要求以官网为准。
 - 排名保留来源名次与分数原文，专案和中外合作办学的混合字段不推断标准化含义。
 - 页面原始出处以记录所提供的来源 URL 为准。主表记录数只描述对应采集表规模，不代表经审核可公开查询的记录数。
@@ -77,6 +78,8 @@ GitHub Pages 发布通过 `py scripts/build-pages.py` 生成到 `out/`，包含�
 本地示例数据源工作区内的清洗 CSV，可用 `py scripts/build-demo-data.py` 更新已打包样本。完整后端快照可使用 `py scripts/import-catalog.py --source-root <工作区快照> --database <项目外私有 SQLite 绝对路径>` 重建。
 
 可用 `py -B scripts/build-open-education.py --source-root '<补采其他信源目录>'` 从两份已核验档案重建开放教育数据。导出器检查来源清单内的哈希和记录范围，再写入公开 JSON。
+
+可用 `py -B scripts/build-source-collections.py --source-root '<补采其他信源目录>'` 重建通过许可和字段审查的公开数据集。构建时会核验来源归档中的记录数、ID、字段宽度和哈希，再生成确定性 gzip JSON Lines、清单和校验值。法国 MESR 发布标准化机构字段，不发布原始字段表中的电话等扩展内容；其他来源保留官方字段名，将空字符串转为 JSON `null`。
 
 ## SEO 发布设置
 

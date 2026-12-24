@@ -105,16 +105,48 @@ function openDatasetCard(dataset) {
   </article>`;
 }
 
-export function renderSourcesPage({ policies, evidence, methods, sources, catalog, openEducation }, { catalogHref, dataBase, assetBase, canonical }) {
+function collectionCard(dataset) {
+  const downloadUrl = typeof dataset.downloadUrl === "string" && /^\/data\/collections\/[a-z0-9-]+\.jsonl\.gz$/.test(dataset.downloadUrl)
+    ? dataset.downloadUrl
+    : null;
+  const recordSchemaUrl = dataset.recordSchemaUrl === "/data/collections/source-record.schema.json"
+    ? dataset.recordSchemaUrl
+    : null;
+  const fieldDictionaryUrl = typeof dataset.fieldDictionaryUrl === "string" && /^\/data\/collections\/[a-z0-9.-]+\.fields\.json$/.test(dataset.fieldDictionaryUrl)
+    ? dataset.fieldDictionaryUrl
+    : null;
+  const fileSize = Number.isFinite(dataset.downloadBytes)
+    ? `${(dataset.downloadBytes / 1024 / 1024).toFixed(1)} MB`
+    : "未标注";
+  return `<article class="source-card" id="collection-${escape(dataset.id)}">
+    <span class="source-tag">${escape(dataset.sourceId)}</span><h3>${escape(dataset.title)}</h3>
+    ${facts([
+      ["发布方", dataset.publisher], ["记录数", dataset.recordCount], ["快照日期", dataset.snapshotDate],
+      ["数据观测时间", dataset.observedAt],
+      ...(dataset.sourceMetadataModifiedAt ? [["来源元数据更新", dataset.sourceMetadataModifiedAt.slice(0, 10)]] : []),
+      ["公开字段", dataset.publishedFieldCount === null ? "按记录类别保留官方字段" : `${dataset.publishedFieldCount} 个字段`],
+      ["文件大小", fileSize], ["许可证", dataset.license?.name],
+    ])}
+    <p>${escape(dataset.scopeNote)}</p><p>${escape(dataset.attribution)} ${escape(dataset.modificationNote)}</p>
+    <div class="source-actions">${officialLink(dataset.sourceUrl, "官方数据集")}${officialLink(dataset.license?.url, "许可证")}
+      ${downloadUrl ? `<a href="${escape(downloadUrl)}" download>下载 JSONL.gz</a>` : ""}
+      ${fieldDictionaryUrl ? `<a href="${escape(fieldDictionaryUrl)}">下载字段字典</a>` : ""}
+      ${recordSchemaUrl ? `<a href="${escape(recordSchemaUrl)}">记录 Schema</a>` : ""}</div>
+    <p class="source-domain">SHA-256 ${escape(dataset.sha256)}</p>
+  </article>`;
+}
+
+export function renderSourcesPage({ policies, evidence, methods, sources, catalog, openEducation, collections }, { catalogHref, dataBase, assetBase, canonical }) {
   const rankingSamples = Map.groupBy(catalog.records.filter((record) => record.recordType === "ranking"), (record) => rankingMethodFor(record, methods)?.id);
   const openDatasets = openEducation?.datasets ?? [];
+  const sourceCollections = collections?.collections ?? [];
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>政策与来源｜知渡国际教育信源</title>
-  <meta name="description" content="查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及 Erasmus Mundus 和欧洲留学国家资料。">
+  <meta name="description" content="查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。">
   <meta name="robots" content="${canonical ? "index,follow" : "noindex,follow"}">
   ${canonical ? `<link rel="canonical" href="${escape(canonical)}">\n` : ""}  <link rel="icon" href="${assetBase}icon.svg">
   <link rel="stylesheet" href="${assetBase}sources.css">
@@ -124,12 +156,13 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   <header class="source-header"><div class="source-wrap"><a class="source-brand" href="${catalogHref}">知渡 · 国际教育信源</a><nav aria-label="主导航"><a href="${catalogHref}">数据目录</a><a href="#source-content" aria-current="page">政策与来源</a></nav></div></header>
   <main class="source-wrap" id="source-content">
     <div class="source-intro"><h1>政策与来源</h1><p>查政策原文和变更，核对院校与项目字段，了解不同榜单的版本、学科与分数口径。</p></div>
-    <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a>${openDatasets.length ? '<a href="#open-education">开放教育数据</a>' : ""}</nav>
+    <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a>${openDatasets.length ? '<a href="#open-education">开放教育数据</a>' : ""}${sourceCollections.length ? '<a href="#source-collections">可下载数据集</a>' : ""}</nav>
     <section id="policies" aria-labelledby="policy-title"><div class="source-section-head"><h2 id="policy-title">政策原文与变更</h2>${dataLinks(dataBase, "policies")}</div><div class="source-grid">${policies.records.map(policyCard).join("")}</div></section>
     <section id="evidence" aria-labelledby="evidence-title"><div class="source-section-head"><h2 id="evidence-title">院校与项目字段核验</h2>${dataLinks(dataBase, "catalog-evidence")}</div><div class="source-grid">${evidenceCards(evidence.records, catalogHref)}</div></section>
     <section id="sources" aria-labelledby="sources-title"><div class="source-section-head"><h2 id="sources-title">来源索引与核验记录</h2>${dataLinks(dataBase, "source-index")}</div><p>收录随站公开样本和本页引用的来源。最近核验日期只覆盖标注日期的链接，网页更新情况以原站为准。</p><div class="source-grid">${sources.records.map(sourceCard).join("")}</div></section>
     <section id="ranking-methods" aria-labelledby="ranking-title"><div class="source-section-head"><h2 id="ranking-title">排名来源与方法</h2>${dataLinks(dataBase, "ranking-methods")}</div><div class="source-grid">${methods.records.map((method) => rankingCard(method, rankingSamples.get(method.id) ?? [])).join("")}</div></section>
     ${openDatasets.length ? `<section id="open-education" aria-labelledby="open-education-title"><div class="source-section-head"><h2 id="open-education-title">开放教育数据</h2>${dataLinks(dataBase, "open-education")}</div><div class="source-grid">${openDatasets.map(openDatasetCard).join("")}</div></section>` : ""}
+    ${sourceCollections.length ? `<section id="source-collections" aria-labelledby="source-collections-title"><div class="source-section-head"><h2 id="source-collections-title">可下载数据集</h2><div class="source-actions"><a href="${dataBase}collections.json">数据集清单 JSON</a><a href="${dataBase}collections.schema.json">清单 Schema</a></div></div><p>每份快照都标注来源、许可证、覆盖范围、观测时间和文件校验值。状态可能晚于原站，使用前请查看官方来源。</p><div class="source-grid">${sourceCollections.map(collectionCard).join("")}</div></section>` : ""}
   </main>
   <footer class="source-wrap source-footer"><a href="#source-content">返回顶部 ↑</a></footer>
 </body>

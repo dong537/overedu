@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育来源数据 JSON Lines 记录",
+  "type": "object",
+  "required": ["id", "recordType", "sourceId", "sourceUrl", "observedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "recordType": { "type": "string", "minLength": 1 },
+    "sourceId": { "type": "string", "minLength": 1 },
+    "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "snapshotDate": { "type": "string", "minLength": 1 },
+    "normalized": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } },
+    "fields": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } }
+  },
+  "anyOf": [{ "required": ["normalized"] }, { "required": ["fields"] }]
+}

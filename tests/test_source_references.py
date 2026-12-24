@@ -22,9 +22,10 @@ const policies = read('policies');
 const evidence = read('catalog-evidence');
 const methods = read('ranking-methods');
 const openEducation = read('open-education');
+const collections = read('collections');
 const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation);
 const options = { catalogHref: '/zhidu/index.html', dataBase: '/data/', assetBase: '/zhidu/' };
-const html = renderSourcesPage({ catalog, policies, evidence, methods, sources, openEducation }, options);
+const html = renderSourcesPage({ catalog, policies, evidence, methods, sources, openEducation, collections }, options);
 const affiliations = catalog.records.map((record) => [record.id, rankingMethodFor(record, methods)?.id ?? null]);
 const unknownEdition = rankingMethodFor({ recordType: 'ranking', source: 'QS', board: 'QS World University Rankings', year: 2099 }, methods);
 const missingEdition = rankingMethodFor({ recordType: 'ranking', source: 'QS', board: 'QS World University Rankings' }, methods);
@@ -204,6 +205,7 @@ class SourceReferencesTests(unittest.TestCase):
             ("sources", "source-index", "来源索引与核验记录"),
             ("ranking-methods", "ranking-methods", "排名来源与方法"),
             ("open-education", "open-education", "开放教育数据"),
+            ("source-collections", "collections", "可下载数据集"),
         ):
             with self.subTest(section=anchor):
                 self.assertIn(f'href="#{anchor}"', html)
@@ -225,6 +227,32 @@ class SourceReferencesTests(unittest.TestCase):
             for record in dataset["records"]:
                 self.assertIn(record["name"], open_section)
                 self.assertIn(record["sourceUrl"], open_section)
+
+    def test_downloadable_collections_keep_license_scope_and_checksums(self):
+        collections = load_data("collections")
+        self.assertEqual(collections["scope"], "licensed-public-data-snapshots")
+        self.assertEqual(collections["recordCount"], sum(item["recordCount"] for item in collections["collections"]))
+        self.assertEqual({item["id"] for item in collections["collections"]}, {
+            "fr-monmaster", "fr-mesr-main-hei", "au-cricos-bulk-2026",
+        })
+        visible_html = unescape(self.rendered["html"])
+        for dataset in collections["collections"]:
+            with self.subTest(dataset=dataset["id"]):
+                self.assertRegex(dataset["sha256"], r"^[0-9a-f]{64}$")
+                self.assertEqual(dataset["recordSchemaUrl"], "/data/collections/source-record.schema.json")
+                self.assertIn(dataset["downloadUrl"], visible_html)
+                self.assertIn(dataset["license"]["url"], visible_html)
+                self.assertIn(dataset["scopeNote"], visible_html)
+                self.assertIn(dataset["observedAt"], visible_html)
+                self.assertIn(dataset["sha256"], visible_html)
+                if dataset.get("fieldDictionaryUrl"):
+                    self.assertIn(dataset["fieldDictionaryUrl"], visible_html)
+        cricos = next(item for item in collections["collections"] if item["id"] == "au-cricos-bulk-2026")
+        self.assertIn("不代表实时 CRICOS 状态", cricos["scopeNote"])
+        mesr = next(item for item in collections["collections"] if item["id"] == "fr-mesr-main-hei")
+        self.assertEqual(mesr["snapshotDate"], "2026-12-23")
+        self.assertEqual(mesr["sourceMetadataModifiedAt"], "2025-02-26T13:10:40Z")
+        self.assertIn("来源元数据更新", visible_html)
 
     def test_sources_page_escapes_text_and_filters_non_http_urls(self):
         html = self.rendered["testHtml"]

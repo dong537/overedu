@@ -10,6 +10,7 @@ const policies = read("policies.json");
 const evidence = read("catalog-evidence.json");
 const methods = read("ranking-methods.json");
 const openEducation = read("open-education.json");
+const collections = read("collections.json");
 const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation);
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const canonical = process.env.SITE_INDEXABLE === "true" && siteUrl
@@ -18,6 +19,6 @@ const canonical = process.env.SITE_INDEXABLE === "true" && siteUrl
 
 writeFileSync(new URL("data/source-index.json", out), JSON.stringify(sources, null, 2) + "\n");
 writeFileSync(new URL("sources.html", out), renderSourcesPage(
-  { catalog, policies, evidence, methods, sources, openEducation },
+  { catalog, policies, evidence, methods, sources, openEducation, collections },
   { catalogHref: "index.html", dataBase: "data/", assetBase: "./", canonical },
 ));

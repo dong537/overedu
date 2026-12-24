@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { catalogJson } from "@/lib/catalog-http";
-import { catalogEvidence, openEducation, policies, rankingMethods, sourceIndex } from "@/lib/reference-data";
+import { catalogEvidence, collections, openEducation, policies, rankingMethods, sourceIndex } from "@/lib/reference-data";
 
 const datasets = {
   index: sourceIndex,
@@ -8,6 +8,7 @@ const datasets = {
   evidence: catalogEvidence,
   methods: rankingMethods,
   "open-education": openEducation,
+  collections,
 };
 
 export async function GET(request: Request) {

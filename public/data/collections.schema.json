@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "已审核可发布的国际教育数据集",
+  "type": "object",
+  "required": ["$schema", "schemaVersion", "scope", "preparedOn", "recordCount", "collections"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "/data/collections.schema.json" },
+    "schemaVersion": { "const": 1 },
+    "scope": { "const": "licensed-public-data-snapshots" },
+    "preparedOn": { "type": "string", "format": "date" },
+    "recordCount": { "type": "integer", "minimum": 0 },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "sourceId", "title", "publisher", "sourceUrl", "license", "attribution",
+          "modificationNote", "scopeNote", "snapshotDate", "observedAt", "recordCount",
+          "recordTypes", "publishedFieldCount", "downloadUrl", "format", "downloadBytes",
+          "uncompressedBytes", "sha256", "recordSchemaUrl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "sourceId": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "publisher": { "type": "string", "minLength": 1 },
+          "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https?://" },
+          "license": {
+            "type": "object",
+            "required": ["name", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "format": "uri", "pattern": "^https?://" }
+            }
+          },
+          "attribution": { "type": "string", "minLength": 1 },
+          "modificationNote": { "type": "string", "minLength": 1 },
+          "scopeNote": { "type": "string", "minLength": 1 },
+          "snapshotDate": { "type": "string", "minLength": 1 },
+          "sourceMetadataModifiedAt": { "type": "string", "format": "date-time" },
+          "observedAt": { "type": "string", "format": "date-time" },
+          "recordCount": { "type": "integer", "minimum": 1 },
+          "recordTypes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 0 } },
+          "publishedFieldCount": { "type": ["integer", "null"], "minimum": 1 },
+          "downloadUrl": { "type": "string", "pattern": "^/data/collections/[^/]+\\.jsonl\\.gz$" },
+          "format": { "const": "JSON Lines UTF-8，gzip 压缩" },
+          "downloadBytes": { "type": "integer", "minimum": 1 },
+          "uncompressedBytes": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "recordSchemaUrl": { "const": "/data/collections/source-record.schema.json" },
+          "fieldDictionaryUrl": { "type": "string", "pattern": "^/data/collections/[^/]+\\.fields\\.json$" },
+          "fieldDictionarySha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}
