@@ -5,17 +5,27 @@ export type CatalogType = "all" | "institution" | "ranking" | "program" | "joint
 export type InstitutionRecord = {
   recordType: "institution";
   id: string;
-  name: string;
+  name: string | null;
   nameEnRaw: string | null;
   entityType: string | null;
   country: string | null;
   region: string | null;
   city: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  sourceFile?: string | null;
+  sourceRecordNumber?: string | null;
+  sourceRecordKey?: string | null;
+  sourceCatalogUrl: string | null;
+  sourceUrlScope: string | null;
+  sourceCountryCode: string | null;
+  reviewStatus: string | null;
   source: string | null;
   website: string | null;
   foundingYear: number | null;
   externalId: string | null;
-  sourceUrl: string;
+  sourceUrl: string | null;
 };
 
 export type RankingRecord = {
@@ -40,6 +50,7 @@ export type RankingRecord = {
 export type ProgramRecord = {
   recordType: "program";
   id: string;
+  slug: string | null;
   name: string;
   institutionName: string | null;
   source: string | null;
@@ -51,6 +62,8 @@ export type ProgramRecord = {
   applicationOpenRaw: string | null;
   applicationDeadlineRaw: string | null;
   officialProgramUrl: string | null;
+  title: string | null;
+  keywords: string | null;
   sourceUrl: string;
 };
 
@@ -59,14 +72,21 @@ export type JointEducationRecord = {
   id: string;
   name: string;
   source: string | null;
+  sourceId: string | null;
   province: string | null;
   kind: string | null;
   attribute: string | null;
   address: string | null;
+  legalRepresentative: string | null;
+  principal: string | null;
+  sourceCatalogUrl: string | null;
   partnersRaw: string | null;
   educationLevelRaw: string | null;
   durationRaw: string | null;
   enrollmentScaleRaw: string | null;
+  projectIntakePerCohortRaw: string | null;
+  projectEnrollmentCountRaw: string | null;
+  projectEnrollmentCapacityRaw: string | null;
   enrollmentYearsRaw: string | null;
   enrollmentMethodRaw: string | null;
   majorsRaw: string | null;
@@ -75,6 +95,15 @@ export type JointEducationRecord = {
   licenseNumber: string | null;
   licenseType: string | null;
   licenseValidUntilRaw: string | null;
+  httpStatus?: number | null;
+  approvalDocumentNumber: string | null;
+  approvalDocumentValidUntilRaw: string | null;
+  officialIndexName: string | null;
+  officialIndexListCode: string | null;
+  officialIndexStatusRaw: string | null;
+  retrievedAtUtc: string | null;
+  sourceFieldLabelsRaw?: Record<string, string> | null;
+  sourceFieldsRaw?: Record<string, string> | null;
   sourceUrl: string;
 };
 
@@ -111,7 +140,7 @@ type CatalogPreview = {
 
 export const catalog = catalogJson as unknown as CatalogPreview;
 export const records = catalog.records;
-export const pageSize = 8;
+export const pageSize = 10;
 
 export const categoryDefinitions: Array<{
   value: CatalogType;
@@ -205,7 +234,7 @@ export function recordTypeMatches(record: CatalogRecord, type: CatalogType): boo
 
 function searchableValues(record: CatalogRecord): string[] {
   if (record.recordType === "institution") {
-    return [record.name, record.nameEnRaw, record.entityType, record.country, record.region, record.city, record.source]
+    return [record.name, record.nameEnRaw, record.entityType, record.country, record.region, record.city, record.address, record.phone, record.email, record.source]
       .filter((value): value is string => Boolean(value));
   }
   if (record.recordType === "ranking") {
@@ -213,10 +242,11 @@ function searchableValues(record: CatalogRecord): string[] {
       .filter((value): value is string => Boolean(value));
   }
   if (record.recordType === "program") {
-    return [record.name, record.institutionName, record.source, record.programProfileRaw, record.languageRequirementRaw]
+    return [record.name, record.slug, record.title, record.keywords, record.institutionName, record.source, record.programProfileRaw, record.languageRequirementRaw]
       .filter((value): value is string => Boolean(value));
   }
-  return [record.name, record.source, record.province, record.partnersRaw, record.educationLevelRaw, record.majorsRaw]
+  return [record.name, record.source, record.province, record.address, record.legalRepresentative, record.principal, record.partnersRaw, record.educationLevelRaw, record.majorsRaw,
+    record.projectIntakePerCohortRaw, record.approvalDocumentNumber]
     .filter((value): value is string => Boolean(value));
 }
 
@@ -281,7 +311,7 @@ export function rankingPositionLabel(record: RankingRecord): string {
 }
 
 export function recordMainTitle(record: CatalogRecord): string {
-  return record.recordType === "program" ? record.name : record.name;
+  return record.name ?? `名称未收录 · ${record.id}`;
 }
 
 export function getTableCountEntries(): Array<{ type: Exclude<CatalogType, "all">; label: string; count: number; sample: number }> {

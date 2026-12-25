@@ -23,23 +23,26 @@ BASE_FIELDS = frozenset({"id", "recordType", "name", "source", "sourceUrl"})
 TYPE_FIELDS = {
     "institution": frozenset({
         "nameEnRaw", "entityType", "country", "region", "city", "address",
-        "website", "foundingYear", "externalId",
+        "website", "foundingYear", "externalId", "sourceCatalogUrl", "sourceUrlScope",
+        "sourceCountryCode", "reviewStatus",
     }),
     "ranking": frozenset({
         "nameEnRaw", "board", "year", "rank", "rankRaw", "score", "scoreRaw",
         "country", "region", "subject", "externalId",
     }),
     "program": frozenset({
-        "institutionName", "countryId", "majorId", "programProfileRaw", "greRequirementRaw",
+        "slug", "institutionName", "countryId", "majorId", "programProfileRaw", "greRequirementRaw",
         "languageRequirementRaw", "applicationOpenRaw", "applicationDeadlineRaw", "officialProgramUrl",
+        "title", "keywords",
     }),
     "jointEducation": frozenset({
-        "province", "kind", "attribute", "address", "partnersRaw", "externalInstitutionName",
+        "sourceId", "province", "kind", "attribute", "address", "sourceCatalogUrl", "partnersRaw", "externalInstitutionName",
         "educationLevelRaw", "durationRaw", "enrollmentScaleRaw", "projectIntakePerCohortRaw",
         "projectEnrollmentCountRaw", "projectEnrollmentCapacityRaw", "enrollmentYearsRaw",
         "enrollmentMethodRaw", "majorsRaw", "certificatesRaw", "approvalAuthority", "licenseNumber",
         "licenseType", "licenseValidUntilRaw", "approvalDocumentNumber", "approvalDocumentValidUntilRaw",
         "officialIndexName", "officialIndexListCode", "officialIndexStatusRaw",
+        "retrievedAtUtc",
     }),
 }
 TYPES = tuple(TYPE_FIELDS)

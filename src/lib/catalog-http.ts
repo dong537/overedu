@@ -1,10 +1,11 @@
 import { CatalogRequestError } from "@/lib/catalog-store";
 
 export function catalogJson(body: unknown, status = 200): Response {
+  const scope = typeof body === "object" && body !== null && "scope" in body ? body.scope : null;
   return Response.json(body, {
     status,
     headers: {
-      "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+      "Cache-Control": scope === "private-full" ? "private, no-store" : "public, max-age=60, stale-while-revalidate=300",
       "X-Robots-Tag": "noindex, nofollow",
       "X-Content-Type-Options": "nosniff",
     },

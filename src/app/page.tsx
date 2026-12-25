@@ -16,6 +16,7 @@ import {
   pageSize,
   parseQueryValue,
   recordDisplayLocation,
+  recordMainTitle,
   recordPrimaryDetail,
   rankingPositionLabel,
   recordTypeLabel,
@@ -289,7 +290,7 @@ function tableColumns(type: CatalogQuery["type"]): string[] {
 
 function renderCells(record: CatalogRecord, type: CatalogQuery["type"], query: CatalogQuery) {
   const recordUrl = buildHref(query, { record: record.id }) + "#record-inspector";
-  const title = <a className="record-title" href={recordUrl}>{record.name}</a>;
+  const title = <a className="record-title" href={recordUrl}>{recordMainTitle(record)}</a>;
   const source = <span className="source-name">{record.source ?? "来源未收录"}</span>;
 
   if (type === "ranking" && record.recordType === "ranking") {
@@ -390,11 +391,13 @@ function RecordInspector({ record, query }: { record: CatalogRecord; query: Cata
         <div className="panel-kicker"><span className="source-dot" aria-hidden="true" /> {recordTypeLabel(record)}</div>
         <a className="close-detail" href={buildHref(query, { record: "" })} aria-label="关闭记录详情">关闭</a>
       </div>
-      <h3 id="inspector-title">{record.name}</h3>
+      <h3 id="inspector-title">{recordMainTitle(record)}</h3>
       <p className="record-location">{recordDisplayLocation(record)}</p>
-      <a className="source-button" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">
-        打开来源页面 <span aria-hidden="true">↗</span>
-      </a>
+      {record.sourceUrl ? (
+        <a className="source-button" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">
+          打开来源页面 <span aria-hidden="true">↗</span>
+        </a>
+      ) : <span className="source-button is-unavailable">记录级来源链接未收录</span>}
       <CopyJsonButton json={json} fileName={`${record.id}.json`} />
       <h4 className="detail-heading">全部字段 · {fields.length}</h4>
       <dl className="detail-fields">
@@ -455,10 +458,20 @@ const fieldLabels: Record<string, string> = {
   country: "国家或地区",
   region: "省 / 州 / 地区",
   city: "城市",
+  address: "地址",
+  phone: "联系电话",
+  email: "联系邮箱",
+  sourceFile: "来源文件标识（本地追溯）",
+  sourceRecordNumber: "来源记录序号（本地追溯）",
+  sourceRecordKey: "来源记录键（本地追溯）",
   source: "来源名称",
   website: "机构网站",
   foundingYear: "成立年份",
   externalId: "来源编号",
+  sourceCatalogUrl: "来源目录",
+  sourceUrlScope: "来源链接范围",
+  sourceCountryCode: "来源国家代码",
+  reviewStatus: "数据复核状态",
   sourceUrl: "来源页面",
   board: "榜单标识",
   year: "年份",
@@ -476,14 +489,23 @@ const fieldLabels: Record<string, string> = {
   applicationOpenRaw: "申请开放日期（原始文本）",
   applicationDeadlineRaw: "申请截止日期（原始文本）",
   officialProgramUrl: "院校项目页",
+  slug: "项目标识",
+  title: "项目标题（来源原文）",
+  keywords: "检索关键词（来源原文）",
   province: "所在省份",
+  sourceId: "来源记录编号",
   kind: "办学类型",
   attribute: "机构属性",
-  address: "地址",
+  legalRepresentative: "法定代表人",
+  principal: "负责人",
   partnersRaw: "合作方（原始文本）",
   educationLevelRaw: "办学层次（原始文本）",
   durationRaw: "学制（原始文本）",
   enrollmentScaleRaw: "办学规模（原始文本）",
+  externalInstitutionName: "外方院校",
+  projectIntakePerCohortRaw: "每期招生人数（原始文本）",
+  projectEnrollmentCountRaw: "项目招生人数（来源值）",
+  projectEnrollmentCapacityRaw: "项目招生规模（来源值）",
   enrollmentYearsRaw: "招生年份（原始文本）",
   enrollmentMethodRaw: "招生方式（原始文本）",
   majorsRaw: "专业（原始文本）",
@@ -492,9 +514,18 @@ const fieldLabels: Record<string, string> = {
   licenseNumber: "许可证编号",
   licenseType: "许可证类型",
   licenseValidUntilRaw: "许可证有效期（原始文本）",
+  httpStatus: "来源页面 HTTP 状态",
+  approvalDocumentNumber: "批准书编号",
+  approvalDocumentValidUntilRaw: "批准书有效期（原始文本）",
+  officialIndexName: "官方名录名称",
+  officialIndexListCode: "官方名录编号",
+  officialIndexStatusRaw: "官方名录状态",
+  retrievedAtUtc: "采集时间（UTC）",
+  sourceFieldLabelsRaw: "来源字段标签（原始 JSON）",
+  sourceFieldsRaw: "来源原始字段（JSON）",
 };
 
-function detailFields(record: CatalogRecord): Array<[string, string | number | null]> {
+function detailFields(record: CatalogRecord): Array<[string, unknown]> {
   const nameLabel = record.recordType === "institution"
     ? "院校或考点"
     : record.recordType === "ranking"
@@ -503,19 +534,19 @@ function detailFields(record: CatalogRecord): Array<[string, string | number | n
         ? "专业名称"
         : "办学单位";
 
-  return Object.entries(record).map(([key, value]) => [
-    fieldLabels[key] ?? (key === "name" ? nameLabel : key),
-    value as string | number | null,
-  ]);
+  return Object.entries(record).map(([key, value]) => [fieldLabels[key] ?? (key === "name" ? nameLabel : key), value]);
 }
 
-function renderFieldValue(value: string | number | null) {
+function renderFieldValue(value: unknown) {
   if (value === null || value === "") return <span className="missing-value">当前记录未收录</span>;
   if (typeof value === "string" && value.startsWith("https://")) {
     return <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>;
   }
   if (typeof value === "string" && value.startsWith("http://")) {
     return <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>;
+  }
+  if (typeof value === "object") {
+    return <pre className="field-json">{JSON.stringify(value, null, 2)}</pre>;
   }
   return String(value);
 }

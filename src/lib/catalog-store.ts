@@ -4,9 +4,10 @@ import { catalog, type CatalogRecord, type CatalogType } from "@/lib/catalog";
 
 type CatalogRow = Record<string, SQLOutputValue>;
 
-export const catalogPageSize = 8;
+export const catalogPageSize = 10;
 export const catalogRecordId = /^(?:institution|ranking|program|joint-education)-(?:[0-9a-f]{12}|[0-9a-f]{24})$/;
 const publicDataset = "international-education-public-catalog";
+const privateDataset = "international-education-private-catalog";
 const sampleDataset = "international-education-demo-preview";
 const schemaVersion = 2;
 const recordTypes = ["institution", "ranking", "program", "jointEducation"] as const;
@@ -32,6 +33,8 @@ type Snapshot = {
   sourceCounts: Record<Exclude<CatalogType, "all">, Record<string, number>>;
   filtersByType: Record<CatalogType, FilterValues>;
 };
+type CatalogScope = "sample" | "private-full" | "published";
+type DatabaseConfig = { path: string; scope: Exclude<CatalogScope, "sample"> };
 
 export class CatalogRequestError extends Error {}
 
@@ -60,12 +63,27 @@ export function parseCatalogParams(params: URLSearchParams): Query {
   };
 }
 
-function withDatabase<T>(operation: (db: DatabaseSync) => T): T {
-  const path = process.env.OVEREDU_PUBLIC_CATALOG_DB;
-  if (!path || !isAbsolute(path)) throw new Error("OVEREDU_PUBLIC_CATALOG_DB must be an absolute path");
-  const db = new DatabaseSync(path, { readOnly: true });
+function databaseConfig(): DatabaseConfig | null {
+  const publicPath = process.env.OVEREDU_PUBLIC_CATALOG_DB;
+  if (publicPath) {
+    if (!isAbsolute(publicPath)) throw new Error("OVEREDU_PUBLIC_CATALOG_DB must be an absolute path");
+    return { path: publicPath, scope: "published" };
+  }
+  const localPath = process.env.OVEREDU_LOCAL_FULL_CATALOG_DB;
+  if (!localPath) return null;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("OVEREDU_LOCAL_FULL_CATALOG_DB is only available outside production");
+  }
+  if (!isAbsolute(localPath)) throw new Error("OVEREDU_LOCAL_FULL_CATALOG_DB must be an absolute path");
+  return { path: localPath, scope: "private-full" };
+}
+
+function withDatabase<T>(operation: (db: DatabaseSync, scope: Exclude<CatalogScope, "sample">) => T): T {
+  const config = databaseConfig();
+  if (!config) throw new Error("A catalog database is not configured");
+  const db = new DatabaseSync(config.path, { readOnly: true });
   try {
-    return operation(db);
+    return operation(db, config.scope);
   } finally {
     db.close();
   }
@@ -77,10 +95,11 @@ function parseJson(row: CatalogRow, field: string): unknown {
   return JSON.parse(value);
 }
 
-function metadata(db: DatabaseSync): Snapshot {
+function metadata(db: DatabaseSync, scope: Exclude<CatalogScope, "sample">): Snapshot {
   const data = Object.fromEntries(db.prepare("SELECT name, value FROM metadata").all().map((row) => [row.name, parseJson(row, "value")])) as Snapshot;
-  if (data.datasetId !== publicDataset || data.schemaVersion !== schemaVersion) {
-    throw new Error("Unrecognized public catalog snapshot version");
+  const expectedDataset = scope === "published" ? publicDataset : privateDataset;
+  if (data.datasetId !== expectedDataset || data.schemaVersion !== schemaVersion) {
+    throw new Error("Unrecognized catalog snapshot version");
   }
   return data;
 }
@@ -129,12 +148,12 @@ function sampleCounts(): Record<CatalogType, number> {
   };
 }
 
-function paginate<T>(items: T[], requestedPage: number, counts: Record<CatalogType, number>, filters: FilterValues, preparedOn: string, scope: "sample" | "published") {
+function paginate<T>(items: T[], requestedPage: number, counts: Record<CatalogType, number>, filters: FilterValues, preparedOn: string, scope: CatalogScope) {
   const total = items.length;
   const pageCount = Math.ceil(total / catalogPageSize);
   const page = Math.min(requestedPage, pageCount || 1);
   return {
-    datasetId: scope === "sample" ? sampleDataset : publicDataset,
+    datasetId: scope === "sample" ? sampleDataset : scope === "published" ? publicDataset : privateDataset,
     scope,
     preparedOn,
     counts,
@@ -147,12 +166,12 @@ function paginate<T>(items: T[], requestedPage: number, counts: Record<CatalogTy
   };
 }
 
-function listPublicCatalog(query: Query) {
-  return withDatabase((db) => {
-    const { filtersByType, ...data } = metadata(db);
-    const scope = query.type === "all" ? [] : [query.type];
-    const conditions = [scope.length ? "type = ?" : "1 = 1"];
-    const values: SQLInputValue[] = [...scope];
+function listDatabaseCatalog(query: Query) {
+  return withDatabase((db, catalogScope) => {
+    const { filtersByType, ...data } = metadata(db, catalogScope);
+    const typeScope = query.type === "all" ? [] : [query.type];
+    const conditions = [typeScope.length ? "type = ?" : "1 = 1"];
+    const values: SQLInputValue[] = [...typeScope];
     for (const dimension of dimensions) {
       if (!query[dimension]) continue;
       conditions.push(`${dimension} = ?`);
@@ -183,7 +202,7 @@ function listPublicCatalog(query: Query) {
       .map((row) => parseJson(row, "summary"));
     return {
       datasetId: data.datasetId,
-      scope: "published" as const,
+      scope: catalogScope,
       preparedOn: data.preparedOn,
       counts: data.counts,
       page,
@@ -197,15 +216,15 @@ function listPublicCatalog(query: Query) {
 }
 
 export function listCatalog(query: Query) {
-  if (process.env.OVEREDU_PUBLIC_CATALOG_DB) return listPublicCatalog(query);
+  if (databaseConfig()) return listDatabaseCatalog(query);
   const filtered = catalog.records.filter((record) => sampleFilter(record, query));
   return paginate(filtered, query.page, sampleCounts(), sampleFilters(query.type), catalog.preparedOn, "sample");
 }
 
 export function readCatalogRecord(id: string) {
-  if (process.env.OVEREDU_PUBLIC_CATALOG_DB) {
-    return withDatabase((db) => {
-      const data = metadata(db);
+  if (databaseConfig()) {
+    return withDatabase((db, catalogScope) => {
+      const data = metadata(db, catalogScope);
       const exact = db.prepare(`
         SELECT d.detail,
           CASE WHEN (SELECT count(*) FROM records WHERE legacy_id = r.legacy_id) = 1 THEN r.legacy_id END AS sample_id
@@ -213,14 +232,14 @@ export function readCatalogRecord(id: string) {
       `).get(id);
       if (exact) {
         return {
-          scope: "published" as const,
+          scope: catalogScope,
           preparedOn: data.preparedOn,
           record: parseJson(exact, "detail"),
           sampleId: typeof exact.sample_id === "string" ? exact.sample_id : undefined,
         };
       }
       const aliases = db.prepare("SELECT d.detail FROM records r JOIN record_details d ON d.id = r.id WHERE r.legacy_id = ? LIMIT 2").all(id);
-      if (aliases.length === 1) return { scope: "published" as const, preparedOn: data.preparedOn, record: parseJson(aliases[0], "detail"), sampleId: id };
+      if (aliases.length === 1) return { scope: catalogScope, preparedOn: data.preparedOn, record: parseJson(aliases[0], "detail"), sampleId: id };
       return null;
     });
   }

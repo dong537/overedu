@@ -1,4 +1,5 @@
 const schoolModule = (() => {
+  const pageSize = 10;
   const places = {
     Albania: "阿尔巴尼亚",
     "United States of America": "美国",
@@ -55,23 +56,34 @@ const schoolModule = (() => {
     jointEducation: "中外合作办学",
   };
   const fields = {
+    recordType: "记录类型",
+    id: "稳定记录 ID",
     name: "名称",
     nameEnRaw: "英文名称",
     country: "国家或地区",
     region: "地区",
     city: "城市",
+    address: "地址",
     entityType: "类型",
     source: "数据来源",
     website: "官方网站",
+    phone: "联系电话",
+    email: "联系邮箱",
+    sourceFile: "来源文件标识（本地追溯）",
+    sourceRecordNumber: "来源记录序号（本地追溯）",
+    sourceRecordKey: "来源记录键（本地追溯）",
     foundingYear: "创办年份",
     externalId: "来源记录编号",
     sourceCatalogUrl: "来源目录",
     sourceUrlScope: "来源链接范围",
     sourceCountryCode: "来源国家代码",
     reviewStatus: "数据复核状态",
+    sourceUrl: "来源页面",
     board: "榜单",
     year: "年份",
+    rank: "标准化名次",
     rankRaw: "排名",
+    score: "标准化得分",
     scoreRaw: "得分",
     subject: "学科",
     institutionName: "开设院校",
@@ -83,16 +95,21 @@ const schoolModule = (() => {
     applicationOpenRaw: "开放申请",
     applicationDeadlineRaw: "申请截止",
     officialProgramUrl: "项目官网",
+    slug: "项目标识",
+    title: "项目标题（来源原文）",
+    keywords: "检索关键词（来源原文）",
     province: "省份",
+    sourceId: "来源记录编号",
     kind: "办学类别",
     attribute: "机构属性",
-    address: "地址",
+    legalRepresentative: "法定代表人",
+    principal: "负责人",
     partnersRaw: "合作方",
     externalInstitutionName: "外方院校",
     educationLevelRaw: "办学层次",
     durationRaw: "学制",
     enrollmentScaleRaw: "招生规模",
-    projectIntakePerCohortRaw: "每期招生人数",
+    projectIntakePerCohortRaw: "每期招生人数（原始文本）",
     projectEnrollmentCountRaw: "项目招生人数（来源值）",
     projectEnrollmentCapacityRaw: "项目招生规模（来源值）",
     enrollmentYearsRaw: "招生年份",
@@ -103,12 +120,15 @@ const schoolModule = (() => {
     licenseNumber: "许可证编号",
     licenseType: "证照类型",
     licenseValidUntilRaw: "有效期",
+    httpStatus: "来源页面 HTTP 状态",
     approvalDocumentNumber: "批准书编号",
-    approvalDocumentValidUntilRaw: "批准书有效期",
+    approvalDocumentValidUntilRaw: "批准书有效期（原始文本）",
     officialIndexName: "官方名录名称",
     officialIndexListCode: "官方名录编号",
     officialIndexStatusRaw: "官方名录状态",
     retrievedAtUtc: "采集时间（UTC）",
+    sourceFieldLabelsRaw: "来源字段标签（原始 JSON）",
+    sourceFieldsRaw: "来源原始字段（JSON）",
   };
   const evidenceFields = {
     campus: "校区",
@@ -202,14 +222,14 @@ const schoolModule = (() => {
     return `<div class="blank" role="status"><p>${message}</p>${retry}</div>`;
   }
 
-  function adapt(r, isPublished = false) {
+  function adapt(r, isDatabaseCatalog = false) {
     const [alias, country, photo, city] = Object.hasOwn(colleges, r.name)
       ? colleges[r.name]
       : [];
     const kind = r.recordType,
       region =
         kind === "program"
-          ? isPublished && r.countryId != null ? `来源 ID ${r.countryId}` : places[r.countryId]
+          ? isDatabaseCatalog && r.countryId != null ? `来源 ID ${r.countryId}` : places[r.countryId]
           : kind === "jointEducation"
             ? r.province
             : country || places[r.country] || r.country || r.region;
@@ -263,6 +283,12 @@ const schoolModule = (() => {
       source: r.source,
     };
   }
+  function catalogScopeLabel(scope) {
+    if (scope === "published") return "公开目录快照";
+    if (scope === "private-full") return "本地完整采集快照（私有）";
+    return "演示样本快照";
+  }
+
   async function request(url) {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(5000),
@@ -272,7 +298,7 @@ const schoolModule = (() => {
     if (!response.ok) throw Error("目录不可用");
     const d = await response.json();
     if (
-      d.datasetId !== "international-education-demo-preview" ||
+      !["international-education-demo-preview", "international-education-private-catalog", "international-education-public-catalog"].includes(d.datasetId) ||
       !Array.isArray(d.records) ||
       !d.records.length ||
       !d.records.every(
@@ -434,7 +460,7 @@ const schoolModule = (() => {
 
   function showDetails(x, preparedOn = data?.preparedOn, scope = data?.scope || "sample", references) {
     const r = x.r;
-    const related = scope === "published" ? [] : records;
+    const related = scope === "sample" ? records : [];
     const same = related.filter(
       (i) =>
         i !== x &&
@@ -449,17 +475,21 @@ const schoolModule = (() => {
           (i) => i !== x && x.kind === i.kind && x.region === i.region,
         );
     const rows = Object.entries(r)
-      .filter(([key]) => r[key] != null && r[key] !== "")
-      .map(
-        ([key]) =>
-          `<div><dt>${esc(fields[key] || key)}</dt><dd>${["website", "officialProgramUrl", "sourceCatalogUrl", "sourceUrl"].includes(key) ? urlLink(r[key], "打开链接") : esc(typeof r[key] === "object" ? JSON.stringify(r[key]) : r[key])}</dd></div>`,
-      )
+      .map(([key, value]) => {
+        const missing = value == null || value === "";
+        const display = missing
+          ? "当前记录未收录"
+          : ["website", "officialProgramUrl", "sourceCatalogUrl", "sourceUrl"].includes(key)
+            ? urlLink(value, "打开链接")
+            : esc(typeof value === "object" ? JSON.stringify(value) : value);
+        return `<div><dt>${esc(fields[key] || key)}</dt><dd${missing ? ' class="missing-value"' : ""}>${display}</dd></div>`;
+      })
       .join("");
-    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${esc(x.name)}</h1><p>${esc(x.extra)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
+    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${esc(x.name)}</h1><p>${esc(x.extra)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><p class="field-count">已展示 ${Object.keys(r).length} 个字段，空值标记为“当前记录未收录”</p><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
     const sidebar =
       panel(
         "数据来源",
-        `<b>${esc(x.source || "来源未标注")}</b><p>${scope === "published" ? "公开目录快照" : "公开样本快照"} ${esc(preparedOn || "日期未标注")}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
+         `<b>${esc(x.source || "来源未标注")}</b><p>${catalogScopeLabel(scope)} ${esc(preparedOn || "日期未标注")}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
       ) +
       (group.length
         ? panel(
@@ -492,7 +522,7 @@ const schoolModule = (() => {
     if (isRemote && state.record) {
       const detail = catalogResult("detail", `${catalogApi}/${encodeURIComponent(state.record)}`);
       if (detail?.data) {
-        const row = adapt(detail.data.record, detail.data.scope === "published");
+        const row = adapt(detail.data.record, detail.data.scope !== "sample");
         document.title = row.name + " · 国际教育信源目录";
         box.innerHTML = showDetails(row, detail.data.preparedOn, detail.data.scope, detail.data);
       } else if (detail?.status === 404 && records.some((i) => i.r.id === state.record)) {
@@ -531,7 +561,7 @@ const schoolModule = (() => {
           (k) => !state[k] || state[k] === i[k],
         ) && words.every((w) => i.terms.includes(w)),
     );
-    const pages = isRemote && remote ? remote.pageCount : Math.ceil(matches.length / 8),
+    const pages = isRemote && remote ? remote.pageCount : Math.ceil(matches.length / pageSize),
       page = isRemote && remote ? remote.page : Math.min(state.page, pages || 1);
     const categories = ["", ...Object.keys(labels)]
       .map((k) =>
@@ -553,7 +583,7 @@ const schoolModule = (() => {
       return `<div class="filter"><strong>${t}</strong><div>${values.map((value, index) => (more[k] || index <= n || value === state[k] ? button(k, value, esc(label(value)), state[k] === value ? "active" : "") : "")).join("")}</div>${options.length > n ? button("more", k, (more[k] ? "收起" : "更多") + I.ChevronDown, "more") : ""}</div>`;
     };
     const filters = `<section class="panel filters"><div class="filter kinds"><strong>数据分类</strong><div>${categories}</div></div>${facets("region", state.kind === "jointEducation" ? "所在省市" : state.kind ? "国家/地区" : "国家/省市", 8)}${facets("source", "数据来源", 7)}${state.kind ? facets("facet", { institution: "院校类型", ranking: "榜单年份", program: "开设院校", jointEducation: "办学类别" }[state.kind], 5) : ""}${button("screset", 1, I.RotateCcw + "重置筛选", "reset")}</section>`;
-    const pageRecords = isRemote && remote ? remote.records.map((row) => adapt(row, remote.scope === "published")) : matches.slice((page - 1) * 8, page * 8);
+    const pageRecords = isRemote && remote ? remote.records.map((row) => adapt(row, remote.scope !== "sample")) : matches.slice((page - 1) * pageSize, page * pageSize);
     const list = pageRecords
       .map(
         (i) =>
@@ -581,14 +611,14 @@ const schoolModule = (() => {
     const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> 条</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + ids.length, "blue")}</div>${remoteNotice}${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${list || emptyList}${paging}</section>`;
     const recentIds = read("schoolRecent", []).slice(0, 5);
     const recentResult = isRemote && recentIds.length ? catalogList("recent", { ids: recentIds.join(",") })?.data : null;
-    const recent = recentResult ? recentResult.records.map((row) => adapt(row, recentResult.scope === "published")) : records;
+    const recent = recentResult ? recentResult.records.map((row) => adapt(row, recentResult.scope !== "sample")) : records;
     const publicScope = remote?.scope || data.scope || "sample";
-    const scopeLabel = publicScope === "published" ? "公开目录" : "公开样本";
+    const scopeName = catalogScopeLabel(publicScope);
     const currentQuery = isRemote ? `${catalogApi}?${new URLSearchParams({
       type: state.kind || "all", q: state.q, region: state.region, source: state.source,
       facet: state.facet, page: String(page), ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
     })}` : dataFile("catalog-preview.json");
-    const dataInfo = `<p>${remote ? `${scopeLabel}共 ${formatCount(remote.counts?.all ?? remote.total)} 条。` : `正在读取${scopeLabel}记录。`}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${remote ? `<p>整理日期　${esc(remote.preparedOn)}</p>` : `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>`}${isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : ""}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${isRemote ? "当前目录页 JSON" : "公开样本 JSON"}</a><a href="${esc(dataFile("manifest.json"))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile("catalog.schema.json"))}" target="_blank" rel="noopener">JSON Schema</a></nav>`;
+    const dataInfo = `<p>${remote ? `${scopeName}共 ${formatCount(remote.counts?.all ?? remote.total)} 条。` : `正在读取${scopeName}记录。`}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${remote ? `<p>整理日期　${esc(remote.preparedOn)}</p>` : `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>`}${isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : ""}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${isRemote ? `当前${scopeName} JSON` : "演示样本 JSON"}</a><a href="${esc(dataFile("manifest.json"))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile("catalog.schema.json"))}" target="_blank" rel="noopener">JSON Schema</a></nav>`;
     box.innerHTML =
       hero +
       `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2>${dataInfo}<p>更新时间、排名与项目条件请以原始信源页面为准。</p></section><section class="panel info"><h2>最近浏览</h2>${

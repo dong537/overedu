@@ -1012,6 +1012,12 @@ summary {
   word-break: break-all;
 }
 
+.detail-field dd .field-json {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .missing-value {
   color: #5e6e80;
 }

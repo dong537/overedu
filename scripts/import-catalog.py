@@ -25,6 +25,9 @@ PROJECT = Path(__file__).resolve().parents[1]
 INSTITUTION = {
     "name": "name", "nameEnRaw": "name_en", "entityType": "entity_type",
     "country": "country", "region": "region", "city": "city", "address": "address",
+    "phone": "phone", "email": "email",
+    "sourceFile": "source_file", "sourceRecordNumber": "source_record_number",
+    "sourceRecordKey": "source_record_key",
     "source": "source", "website": "website", "foundingYear": "founding_year",
     "externalId": "external_id", "sourceUrl": "source_url", "sourceCatalogUrl": "source_catalog_url",
     "sourceUrlScope": "source_url_scope", "sourceCountryCode": "source_country_code",
@@ -36,15 +39,16 @@ RANKING = {
     "subject": "subject", "externalId": "external_id", "sourceUrl": "source_url",
 }
 PROGRAM = {
-    "name": "major_name", "institutionName": "univ_name", "source": "source",
+    "name": "major_name", "slug": "slug", "institutionName": "univ_name", "source": "source",
     "countryId": "country_id", "majorId": "major_id", "programProfileRaw": "major_field",
     "greRequirementRaw": "gre_require", "languageRequirementRaw": "lang_scores",
     "applicationOpenRaw": "apply_open", "applicationDeadlineRaw": "apply_deadline",
-    "officialProgramUrl": "program_url", "sourceUrl": "url",
+    "officialProgramUrl": "program_url", "title": "title", "keywords": "keywords", "sourceUrl": "url",
 }
 JOINT = {
     "name": "name", "source": "source", "sourceId": "source_id", "province": "province", "kind": "kind",
-    "attribute": "attribute", "address": "address", "partnersRaw": "partners",
+    "attribute": "attribute", "address": "address", "legalRepresentative": "legal_rep", "principal": "principal",
+    "partnersRaw": "partners",
     "externalInstitutionName": "external_institution_name", "educationLevelRaw": "level",
     "durationRaw": "duration", "enrollmentScaleRaw": "scale", "projectIntakePerCohortRaw": "project_intake_per_cohort",
     "projectEnrollmentCountRaw": "project_enrollment_count_source",
@@ -54,7 +58,7 @@ JOINT = {
     "licenseValidUntilRaw": "license_valid", "approvalDocumentNumber": "approval_document_no",
     "approvalDocumentValidUntilRaw": "approval_document_valid", "officialIndexName": "official_index_name",
     "officialIndexListCode": "official_index_list_code", "officialIndexStatusRaw": "official_index_status_marks",
-    "retrievedAtUtc": "retrieved_at_utc", "sourceUrl": "source_url",
+    "retrievedAtUtc": "retrieved_at_utc", "httpStatus": "http_status", "sourceUrl": "source_url",
 }
 
 TABLES = {
@@ -154,6 +158,19 @@ def crs_input(source_root):
 
 def record_data(kind, mapping, row, identity, legacy, occurrences):
     detail = {key: clean(row[column]) for key, column in mapping.items()}
+    if kind == "jointEducation":
+        for field, column in (("sourceFieldLabelsRaw", "source_field_labels"), ("sourceFieldsRaw", "source_fields_json")):
+            raw = clean(row.get(column))
+            if raw is None:
+                detail[field] = None
+                continue
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Invalid {column} JSON in jointEducation") from error
+            if not isinstance(parsed, dict):
+                raise ValueError(f"{column} must contain a JSON object")
+            detail[field] = parsed
     stable_key = encoded([clean(row[key]) for key in identity])
     if kind in ("institution", "jointEducation") and not clean(row[identity[0]]):
         raise ValueError(f"Missing authoritative identifier in {kind}")
@@ -186,6 +203,7 @@ def record_data(kind, mapping, row, identity, legacy, occurrences):
     else:
         region = detail["province"]
         facet = detail["kind"]
+        detail["httpStatus"] = integer(detail["httpStatus"])
 
     common = ("recordType", "id", "name", "source")
     primary = {
@@ -195,7 +213,12 @@ def record_data(kind, mapping, row, identity, legacy, occurrences):
         "jointEducation": ("province", "kind", "educationLevelRaw"),
     }
     summary = {key: detail[key] for key in (*common, *primary[kind])}
-    searchable = " ".join(str(value) for key, value in detail.items() if value is not None and not key.lower().endswith("url"))
+    private_tracking_fields = {"sourceFile", "sourceRecordNumber", "sourceRecordKey"}
+    searchable = " ".join(
+        str(value)
+        for key, value in detail.items()
+        if value is not None and key not in private_tracking_fields and not key.lower().endswith("url")
+    )
     searchable = unicodedata.normalize("NFKC", searchable).lower()
     return detail["id"], legacy_id, kind, detail["source"], region, facet, searchable, encoded(summary), encoded(detail)
 

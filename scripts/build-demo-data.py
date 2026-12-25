@@ -115,6 +115,13 @@ def institution_record(row: dict[str, str]) -> dict[str, Any]:
         "country": text(row["country"]),
         "region": text(row["region"]),
         "city": text(row["city"]),
+        "address": text(row.get("address")),
+        "phone": None,
+        "email": None,
+        "sourceCatalogUrl": text(row.get("source_catalog_url")),
+        "sourceUrlScope": text(row.get("source_url_scope")),
+        "sourceCountryCode": text(row.get("source_country_code")),
+        "reviewStatus": text(row.get("review_status")),
         "source": text(row["source"]),
         "website": text(row["website"]),
         "foundingYear": number(row["founding_year"], integer=True),
@@ -150,6 +157,7 @@ def program_record(row: dict[str, str]) -> dict[str, Any]:
     return {
         "recordType": "program",
         "id": record_id("program", identity),
+        "slug": text(row["slug"]),
         "name": text(row["major_name"]),
         "institutionName": text(row["univ_name"]),
         "source": text(row["source"]),
@@ -161,25 +169,59 @@ def program_record(row: dict[str, str]) -> dict[str, Any]:
         "applicationOpenRaw": text(row["apply_open"]),
         "applicationDeadlineRaw": text(row["apply_deadline"]),
         "officialProgramUrl": text(row["program_url"]),
+        "title": text(row.get("title")),
+        "keywords": text(row.get("keywords")),
         "sourceUrl": text(row["url"]),
     }
 
 
 def joint_education_record(row: dict[str, str]) -> dict[str, Any]:
     identity = "|".join((row["name"], row["license_no"], row["source_url"]))
+    extra_fields: dict[str, str | None] = {
+        "projectIntakePerCohortRaw": None,
+        "projectEnrollmentCountRaw": None,
+        "projectEnrollmentCapacityRaw": None,
+        "approvalDocumentNumber": None,
+        "approvalDocumentValidUntilRaw": None,
+        "sourceCatalogUrl": None,
+        "officialIndexName": None,
+        "officialIndexListCode": None,
+        "officialIndexStatusRaw": None,
+    }
+    extra_raw = text(row.get("extra_json"))
+    if extra_raw:
+        parsed_extra = json.loads(extra_raw)
+        if isinstance(parsed_extra, dict):
+            catalog_url = text(parsed_extra.get("平台首页"))
+            extra_fields = {
+                "projectIntakePerCohortRaw": text(parsed_extra.get("每期招生人数")),
+                "projectEnrollmentCountRaw": text(parsed_extra.get("项目招生人数")),
+                "projectEnrollmentCapacityRaw": text(parsed_extra.get("项目招生规模")),
+                "approvalDocumentNumber": text(parsed_extra.get("批准书编号")),
+                "approvalDocumentValidUntilRaw": text(parsed_extra.get("批准书有效期")),
+                "sourceCatalogUrl": catalog_url if valid_url(catalog_url) else None,
+                "officialIndexName": text(parsed_extra.get("官方名录名称")),
+                "officialIndexListCode": text(parsed_extra.get("官方名录编号")),
+                "officialIndexStatusRaw": text(parsed_extra.get("官方名录状态")),
+            }
     return {
         "recordType": "jointEducation",
         "id": record_id("joint-education", identity),
         "name": text(row["name"]),
         "source": text(row["source"]),
+        "sourceId": text(row.get("source_id")),
         "province": text(row["province"]),
         "kind": text(row["kind"]),
         "attribute": text(row["attribute"]),
         "address": text(row["address"]),
+        "legalRepresentative": None,
+        "principal": None,
+        **extra_fields,
         "partnersRaw": text(row["partners"]),
         "educationLevelRaw": text(row["level"]),
         "durationRaw": text(row["duration"]),
         "enrollmentScaleRaw": text(row["scale"]),
+        "externalInstitutionName": text(row.get("external_institution_name")),
         "enrollmentYearsRaw": text(row["enroll_years"]),
         "enrollmentMethodRaw": text(row["enroll_method"]),
         "majorsRaw": text(row["majors"]),
@@ -188,6 +230,7 @@ def joint_education_record(row: dict[str, str]) -> dict[str, Any]:
         "licenseNumber": text(row["license_no"]),
         "licenseType": text(row["license_type"]),
         "licenseValidUntilRaw": text(row["license_valid"]),
+        "retrievedAtUtc": text(row.get("retrieved_at_utc")),
         "sourceUrl": text(row["source_url"]),
     }
 
