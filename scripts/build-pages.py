@@ -1,9 +1,10 @@
 """Export the interactive site with the same public data used by overedu."""
 import json
+from hashlib import sha256
 import os
 from html import escape
 from pathlib import Path
-from shutil import copyfile, copytree, rmtree
+from shutil import copyfile, copytree
 from subprocess import run
 
 root = Path(__file__).resolve().parents[1]
@@ -12,23 +13,10 @@ data = root / "public" / "data"
 out = root / "out"
 catalog = json.loads((data / "catalog-preview.json").read_text(encoding="utf-8"))
 assert catalog["records"], "No school records found"
-retired_portal_files = {"data.js", "details.js", "editorial.js", "portal.js"}
-retired_assets = {"portraits.json", "photos.txt", "school-photos.txt", "images"}
-ignored = {".zhidu-generated", "data", *retired_portal_files, *retired_assets}
-copytree(frontend, out, dirs_exist_ok=True, ignore=lambda path, names: ignored.intersection(names))
 zhidu_out = out / "zhidu"
-copytree(frontend, zhidu_out, dirs_exist_ok=True, ignore=lambda path, names: ignored.intersection(names))
 for target in (out, zhidu_out):
-    for name in retired_portal_files | retired_assets:
-        path = target / name
-        if path.is_dir():
-            rmtree(path)
-        else:
-            path.unlink(missing_ok=True)
-    image_dir = target / "images"
-    image_dir.mkdir(exist_ok=True)
-    for image_name in ("cam2.jpg", "mit7.jpg", "oxford12.jpg", "harvard4.jpg"):
-        copyfile(frontend / "images" / image_name, image_dir / image_name)
+    copytree(frontend, target, dirs_exist_ok=True,
+             ignore=lambda path, names: {".zhidu-generated", "data", ".DS_Store"})
 (out / "data").mkdir(exist_ok=True)
 for name in (
     "catalog-preview.json", "catalog.schema.json", "manifest.json", "manifest.schema.json",
@@ -47,6 +35,10 @@ canonical = f'<link rel="canonical" href="{escape(site_url + "/", quote=True)}" 
 def static_index(snapshot_path, sources_path):
     html = index.replace('content="/api/catalog"', f'content="{snapshot_path}"')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
+    # Cache-bust changed scripts so a cached directory shell cannot mix with the portal.
+    for asset in [*frontend.glob("*.js"), frontend / "style.css"]:
+        version = sha256(asset.read_bytes()).hexdigest()[:12]
+        html = html.replace(f'"{asset.name}"', f'"{asset.name}?v={version}"')
     metadata = "\n".join(line for line in (robots, canonical) if line)
     return html.replace("</head>", f"    {metadata}\n  </head>")
 
