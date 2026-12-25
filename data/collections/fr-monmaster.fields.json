@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "id": "fr-monmaster",
+  "sourceId": "FR-MONMASTER",
+  "valueProperty": "fields",
+  "alignment": "fields[name] contains the value from the matching official source column; ordinals start at 1",
+  "fields": [
+    {
+      "ordinal": 1,
+      "name": "Session"
+    },
+    {
+      "ordinal": 2,
+      "name": "Phase principale"
+    },
+    {
+      "ordinal": 3,
+      "name": "Phase complémentaire"
+    },
+    {
+      "ordinal": 4,
+      "name": "Identifiant de l'établissement"
+    },
+    {
+      "ordinal": 5,
+      "name": "Libellé de l'établissement"
+    },
+    {
+      "ordinal": 6,
+      "name": "Code de l'académie de l'établissement"
+    },
+    {
+      "ordinal": 7,
+      "name": "Académie de l'établissement"
+    },
+    {
+      "ordinal": 8,
+      "name": "Code de la région académique de l'établissement"
+    },
+    {
+      "ordinal": 9,
+      "name": "Région académique de l'établissement"
+    },
+    {
+      "ordinal": 10,
+      "name": "Identifiant de la formation"
+    },
+    {
+      "ordinal": 11,
+      "name": "Identifiant navette de mention"
+    },
+    {
+      "ordinal": 12,
+      "name": "Intitulé de la mention"
+    },
+    {
+      "ordinal": 13,
+      "name": "Identifiant navette de parcours"
+    },
+    {
+      "ordinal": 14,
+      "name": "Intitulé du parcours"
+    },
+    {
+      "ordinal": 15,
+      "name": "Alternance"
+    },
+    {
+      "ordinal": 16,
+      "name": "Est formation mixte : les candidats peuvent rejoindre sous statut scolaire ou en alternance"
+    },
+    {
+      "ordinal": 17,
+      "name": "Modalités d'enseignement"
+    },
+    {
+      "ordinal": 18,
+      "name": "Lieu(x) de formation"
+    },
+    {
+      "ordinal": 19,
+      "name": "Code de l'académie du lieu de formation"
+    },
+    {
+      "ordinal": 20,
+      "name": "Académie du lieu de formation"
+    },
+    {
+      "ordinal": 21,
+      "name": "Code de la région académique du lieu de formation"
+    },
+    {
+      "ordinal": 22,
+      "name": "Région académique du lieu de formation"
+    },
+    {
+      "ordinal": 23,
+      "name": "Discipline de la formation"
+    },
+    {
+      "ordinal": 24,
+      "name": "Identifiant de la discipline"
+    },
+    {
+      "ordinal": 25,
+      "name": "Discipline"
+    },
+    {
+      "ordinal": 26,
+      "name": "Identifiant du secteur disciplinaire"
+    },
+    {
+      "ordinal": 27,
+      "name": "Secteur disciplinaire"
+    },
+    {
+      "ordinal": 28,
+      "name": "Capacité offerte limitée par la formation"
+    },
+    {
+      "ordinal": 29,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase principale"
+    },
+    {
+      "ordinal": 30,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase principale - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 31,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase principale - Dont effectif de candidats qui étaient inscrits dans le même établissement à la rentrée N-1"
+    },
+    {
+      "ordinal": 32,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase principale - Dont effectif de candidats issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 33,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase principale - Dont effectif de candidats issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 34,
+      "name": "Effectif de candidats en phase principale inscrits en troisième année de licence générale à la rentrée N-1"
+    },
+    {
+      "ordinal": 35,
+      "name": "Effectif de candidats en phase principale inscrits en troisième année de licence générale à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 36,
+      "name": "Effectif de candidats en phase principale inscrits en licence professionnelle à la rentrée N-1"
+    },
+    {
+      "ordinal": 37,
+      "name": "Effectif de candidats en phase principale inscrits en licence professionnelle à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 38,
+      "name": "Effectif de candidats en phase principale inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1"
+    },
+    {
+      "ordinal": 39,
+      "name": "Effectif de candidats en phase principale inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 40,
+      "name": "Effectif de candidats en phase principale inscrits en master à la rentrée N-1"
+    },
+    {
+      "ordinal": 41,
+      "name": "Effectif de candidats en phase principale inscrits en master à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 42,
+      "name": "Effectif de candidats en phase principale inscrits dans une autre formation à la rentrée N-1"
+    },
+    {
+      "ordinal": 43,
+      "name": "Effectif de candidats en phase principale inscrits dans une autre formation à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 44,
+      "name": "Effectif de candidats en phase principale qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1"
+    },
+    {
+      "ordinal": 45,
+      "name": "Effectif de candidats en phase principale qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 46,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase complémentaire"
+    },
+    {
+      "ordinal": 47,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase complémentaire -Dont effectif de femmes"
+    },
+    {
+      "ordinal": 48,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase complémentaire - Dont effectif de candidats qui étaient inscrits dans le même établissement à la rentrée N-1"
+    },
+    {
+      "ordinal": 49,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase complémentaire - Dont effectif de candidats issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 50,
+      "name": "Effectif de candidats ayant confirmé une candidature en phase complémentaire - Dont effectif de candidats issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 51,
+      "name": "Effectif de candidats en phase complémentaire inscrits en troisième année de licence générale à la rentrée N-1"
+    },
+    {
+      "ordinal": 52,
+      "name": "Effectif de candidats en phase complémentaire inscrits en troisième année de licence générale à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 53,
+      "name": "Effectif de candidats en phase complémentaire inscrits en licence professionnelle à la rentrée N-1"
+    },
+    {
+      "ordinal": 54,
+      "name": "Effectif de candidats en phase complémentaire inscrits en licence professionnelle à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 55,
+      "name": "Effectif de candidats en phase complémentaire inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1"
+    },
+    {
+      "ordinal": 56,
+      "name": "Effectif de candidats en phase complémentaire inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 57,
+      "name": "Effectif de candidats en phase complémentaire inscrits en master à la rentrée N-1"
+    },
+    {
+      "ordinal": 58,
+      "name": "Effectif de candidats en phase complémentaire inscrits en master à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 59,
+      "name": "Effectif de candidats en phase complémentaire inscrits dans une autre formation à la rentrée N-1"
+    },
+    {
+      "ordinal": 60,
+      "name": "Effectif de candidats en phase complémentaire inscrits dans une autre formation à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 61,
+      "name": "Effectif de candidats en phase complémentaire qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1"
+    },
+    {
+      "ordinal": 62,
+      "name": "Effectif de candidats en phase complémentaire qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 63,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale ou en phase complémentaire"
+    },
+    {
+      "ordinal": 64,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 65,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats classés qui étaient inscrits dans le même établissement à la rentrée N-1"
+    },
+    {
+      "ordinal": 66,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats classés issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 67,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats classés issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 68,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale"
+    },
+    {
+      "ordinal": 69,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase principale - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 70,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase complémentaire"
+    },
+    {
+      "ordinal": 71,
+      "name": "Effectif de candidats classés sur une candidature formulée en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 72,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en troisième année de licence générale à la rentrée N-1"
+    },
+    {
+      "ordinal": 73,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en troisième année de licence générale à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 74,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en licence professionnelle à la rentrée N-1"
+    },
+    {
+      "ordinal": 75,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en licence professionnelle à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 76,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1"
+    },
+    {
+      "ordinal": 77,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en troisième année de bachelor universitaire de technologie à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 78,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en master à la rentrée N-1"
+    },
+    {
+      "ordinal": 79,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits en master à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 80,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits dans une autre formation à la rentrée N-1"
+    },
+    {
+      "ordinal": 81,
+      "name": "Effectif de candidats classés en PP ou en PC inscrits dans une autre formation à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 82,
+      "name": "Effectif de candidats classés en PP ou en PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1"
+    },
+    {
+      "ordinal": 83,
+      "name": "Effectif de candidats classés en PP ou en PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 84,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale ou en phase complémentaire"
+    },
+    {
+      "ordinal": 85,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 86,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant reçu une proposition qui étaient inscrits dans le même établissement à la rentrée N-1"
+    },
+    {
+      "ordinal": 87,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant reçu une proposition issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 88,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant reçu une proposition issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 89,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale"
+    },
+    {
+      "ordinal": 90,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase principale - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 91,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase complémentaire"
+    },
+    {
+      "ordinal": 92,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature formulée en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 93,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en troisième année de licence générale à la rentrée N-1"
+    },
+    {
+      "ordinal": 94,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en troisième année de licence générale à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 95,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en licence professionnelle à la rentrée N-1"
+    },
+    {
+      "ordinal": 96,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en licence professionnelle à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 97,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en troisième année de bachelor universitaire de technologie  à la rentrée N-1"
+    },
+    {
+      "ordinal": 98,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en troisième année de bachelor universitaire de technologie  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 99,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en master  à la rentrée N-1"
+    },
+    {
+      "ordinal": 100,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits en master  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 101,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits dans une autre formation  à la rentrée N-1"
+    },
+    {
+      "ordinal": 102,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC inscrits dans une autre formation  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 103,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France  à la rentrée N-1"
+    },
+    {
+      "ordinal": 104,
+      "name": "Effectif de candidats ayant reçu une proposition pour une candidature de PP ou de PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 105,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire"
+    },
+    {
+      "ordinal": 106,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 107,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant accepté une proposition qui étaient inscrits dans le même établissement  à la rentrée N-1"
+    },
+    {
+      "ordinal": 108,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant accepté une proposition issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 109,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire - Dont effectif de candidats ayant accepté une proposition issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 110,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale"
+    },
+    {
+      "ordinal": 111,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 112,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale - Dont effectif de candidats ayant accepté une proposition d'admission reçue à l'ouverture de la phase principale d'admission ou avant pour les candidatures en alternance"
+    },
+    {
+      "ordinal": 113,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale - Dont effectif de candidats ayant accepté une proposition d'admission reçue avant la clôture de la phase principale"
+    },
+    {
+      "ordinal": 114,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase complémentaire"
+    },
+    {
+      "ordinal": 115,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature formulée en phase complémentaire - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 116,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en troisième année de licence générale  à la rentrée N-1"
+    },
+    {
+      "ordinal": 117,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en troisième année de licence générale à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 118,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en licence professionnelle  à la rentrée N-1"
+    },
+    {
+      "ordinal": 119,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en licence professionnelle  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 120,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en troisième année de bachelor universitaire de technologie  à la rentrée N-1"
+    },
+    {
+      "ordinal": 121,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en troisième année de bachelor universitaire de technologie  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 122,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en master  à la rentrée N-1"
+    },
+    {
+      "ordinal": 123,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits en master  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 124,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits dans une autre formation  à la rentrée N-1"
+    },
+    {
+      "ordinal": 125,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC inscrits dans une autre formation  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 126,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France  à la rentrée N-1"
+    },
+    {
+      "ordinal": 127,
+      "name": "Effectif de candidats ayant accepté une proposition d'admission pour une candidature de PP ou de PC qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France  à la rentrée N-1 - Dont effectif de femmes"
+    },
+    {
+      "ordinal": 128,
+      "name": "Rang du dernier appelé en phase principale"
+    },
+    {
+      "ordinal": 129,
+      "name": "Rang du dernier appelé en phase complémentaire"
+    },
+    {
+      "ordinal": 130,
+      "name": "Effectif de recrutements complémentaires hors plateforme"
+    },
+    {
+      "ordinal": 131,
+      "name": "Part des femmes parmi les candidats ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire"
+    },
+    {
+      "ordinal": 132,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire qui étaient inscrits dans le même établissement  à la rentrée N-1"
+    },
+    {
+      "ordinal": 133,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire issus de la même académie (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 134,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire issus de la même région académique (à partir du lieu de formation)"
+    },
+    {
+      "ordinal": 135,
+      "name": "Part des candidats ayant accepté une proposition d'admission qui l'avaient reçue à l'ouverture de la phase principale ou avant pour les formations en alternance"
+    },
+    {
+      "ordinal": 136,
+      "name": "Part des candidats ayant accepté une proposition d'admission qui l'avaient reçue avant l'ouverture de la phase complémentaire"
+    },
+    {
+      "ordinal": 137,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire inscrits en troisième année de licence générale  à la rentrée N-1"
+    },
+    {
+      "ordinal": 138,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire inscrits en licence professionnelle  à la rentrée N-1"
+    },
+    {
+      "ordinal": 139,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire inscrits en troisième année de bachelor universitaire de technologie  à la rentrée N-1"
+    },
+    {
+      "ordinal": 140,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire inscrits en master  à la rentrée N-1"
+    },
+    {
+      "ordinal": 141,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire inscrits dans une autre formation  à la rentrée N-1"
+    },
+    {
+      "ordinal": 142,
+      "name": "Part des candidats parmi ceux ayant accepté une proposition d'admission pour une candidature formulée en phase principale ou en phase complémentaire qui n'étaient pas inscrits dans un établissement d'enseignement supérieur en France à la rentrée N-1"
+    },
+    {
+      "ordinal": 143,
+      "name": "Identifiant interne"
+    },
+    {
+      "ordinal": 144,
+      "name": "Identifiant interne actuel"
+    },
+    {
+      "ordinal": 145,
+      "name": "Libellé de l'établissement aujourd'hui"
+    }
+  ]
+}

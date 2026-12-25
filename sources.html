@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>政策与来源｜知渡国际教育信源</title>
-  <meta name="description" content="查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及 Erasmus Mundus 和欧洲留学国家资料。">
+  <meta name="description" content="查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://dong537.github.io/overedu/sources.html">
   <link rel="icon" href="./icon.svg">
@@ -15,7 +15,7 @@
   <header class="source-header"><div class="source-wrap"><a class="source-brand" href="index.html">知渡 · 国际教育信源</a><nav aria-label="主导航"><a href="index.html">数据目录</a><a href="#source-content" aria-current="page">政策与来源</a></nav></div></header>
   <main class="source-wrap" id="source-content">
     <div class="source-intro"><h1>政策与来源</h1><p>查政策原文和变更，核对院校与项目字段，了解不同榜单的版本、学科与分数口径。</p></div>
-    <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a><a href="#open-education">开放教育数据</a></nav>
+    <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a><a href="#open-education">开放教育数据</a><a href="#source-collections">可下载数据集</a></nav>
     <section id="policies" aria-labelledby="policy-title"><div class="source-section-head"><h2 id="policy-title">政策原文与变更</h2><div class="source-actions"><a href="data/policies.json">查看 JSON</a><a href="data/policies.schema.json">字段 Schema</a></div></div><div class="source-grid"><article class="source-card" id="cn-joint-education-regulations">
     <span class="source-tag">中国内地 · 中外合作办学</span>
     <h3>中华人民共和国中外合作办学条例</h3>
@@ -834,6 +834,34 @@ Part-time: 15 Dec 2026 (Round 1); 15 May 2027 (Round 2)</p>
       <div class="source-actions"><a href="https://education.ec.europa.eu/study-in-europe/country-profiles/sweden">查看官方记录</a><a href="https://studyinsweden.se/plan-your-studies/fees-costs/">More details on fees and living costs</a></div></li><li><strong>Türkiye</strong>
       <p>收录日期 <time datetime="2026-12-20T08:52:07.818993+00:00">2026-12-20</time> · 原页更新 <time datetime="2026-07-08">2026-07-08</time></p>
       <div class="source-actions"><a href="https://education.ec.europa.eu/study-in-europe/country-profiles/turkiye">查看官方记录</a><a href="https://www.studyinturkiye.gov.tr/StudySearch/List">search for programmes via the official platform</a></div></li></ul></details>
+  </article></div></section>
+    <section id="source-collections" aria-labelledby="source-collections-title"><div class="source-section-head"><h2 id="source-collections-title">可下载数据集</h2><div class="source-actions"><a href="data/collections.json">数据集清单 JSON</a><a href="data/collections.schema.json">清单 Schema</a></div></div><p>每份快照都标注来源、许可证、覆盖范围、观测时间和文件校验值。状态可能晚于原站，使用前请查看官方来源。</p><div class="source-grid"><article class="source-card" id="collection-fr-monmaster">
+    <span class="source-tag">FR-MONMASTER</span><h3>法国 MonMaster 硕士申请与录取统计</h3>
+    <dl class="source-facts"><div><dt>发布方</dt><dd>Ministère de l’Enseignement supérieur et de la Recherche / data.gouv.fr</dd></div><div><dt>记录数</dt><dd>23724</dd></div><div><dt>快照日期</dt><dd>2026-11-24</dd></div><div><dt>数据观测时间</dt><dd>2026-12-23T13:38:16Z</dd></div><div><dt>公开字段</dt><dd>145 个字段</dd></div><div><dt>文件大小</dt><dd>13.7 MB</dd></div><div><dt>许可证</dt><dd>Licence Ouverte 2.0</dd></div></dl>
+    <p>涵盖 2024、2025、2026 年申请与院校答复统计，每行对应一个申请项目统计单元。</p><p>来源：法国高等教育与研究部 / data.gouv.fr。依据 Licence Ouverte 2.0 发布。 将官方 145 列值按字段字典展开为字段名与原始值对应的 fields 对象，空字符串转为 JSON null，常用检索字段另列在 normalized 中。</p>
+    <div class="source-actions"><a href="https://www.data.gouv.fr/datasets/monmaster-2024-2025-2026-voeux-de-poursuite-detudes-et-de-reorientation-en-master-et-reponses-des-etablissements/">官方数据集</a><a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">许可证</a>
+      <a href="/data/collections/fr-monmaster.jsonl.gz" download>下载 JSONL.gz</a>
+      <a href="/data/collections/fr-monmaster.fields.json">下载字段字典</a>
+      <a href="/data/collections/source-record.schema.json">记录 Schema</a></div>
+    <p class="source-domain">SHA-256 9a81d108effce8e997eab738c86dfbeb97c66aae2083d8edfdc640ea3c768aa9</p>
+  </article><article class="source-card" id="collection-fr-mesr-main-hei">
+    <span class="source-tag">FR-MESR-MAIN-HEI</span><h3>法国高等教育主办院校目录</h3>
+    <dl class="source-facts"><div><dt>发布方</dt><dd>Ministère de l&#39;Enseignement supérieur, de la Recherche et de l&#39;Espace</dd></div><div><dt>记录数</dt><dd>245</dd></div><div><dt>快照日期</dt><dd>2026-12-23</dd></div><div><dt>数据观测时间</dt><dd>2026-12-23T16:47:41Z</dd></div><div><dt>来源元数据更新</dt><dd>2025-02-26</dd></div><div><dt>公开字段</dt><dd>15 个字段</dd></div><div><dt>文件大小</dt><dd>0.0 MB</dd></div><div><dt>许可证</dt><dd>Licence Ouverte v2.0 (Etalab)</dd></div></dl>
+    <p>本批包含 245 所主办高校，来源说明排除实验性公立机构及其组成院校。原目录元数据修改于 2025-02-26。</p><p>来源：法国高等教育、研究与空间部。依据 Licence Ouverte v2.0 (Etalab) 发布。 保留来源清单的标准化机构字段，排除未经必要性审查的原始字段与机构电话。空字符串转为 JSON null。</p>
+    <div class="source-actions"><a href="https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-principaux-etablissements-enseignement-superieur/">官方数据集</a><a href="https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf">许可证</a>
+      <a href="/data/collections/fr-mesr-main-hei.jsonl.gz" download>下载 JSONL.gz</a>
+      
+      <a href="/data/collections/source-record.schema.json">记录 Schema</a></div>
+    <p class="source-domain">SHA-256 ec05f4c52d288a5b3ed120f47f92f7c7021b59e0a47375a394453a9fcdc61789</p>
+  </article><article class="source-card" id="collection-au-cricos-bulk-2026">
+    <span class="source-tag">AU-CRICOS-BULK-2026</span><h3>澳大利亚 CRICOS 院校、课程与地点快照</h3>
+    <dl class="source-facts"><div><dt>发布方</dt><dd>Australian Government Department of Education via data.gov.au</dd></div><div><dt>记录数</dt><dd>76187</dd></div><div><dt>快照日期</dt><dd>2026-12-01</dd></div><div><dt>数据观测时间</dt><dd>2026-12-23T13:45:44Z</dd></div><div><dt>公开字段</dt><dd>按记录类别保留官方字段</dd></div><div><dt>文件大小</dt><dd>2.5 MB</dd></div><div><dt>许可证</dt><dd>Creative Commons Attribution 2.5 Australia</dd></div></dl>
+    <p>这是 2026-12-01 官方 ZIP 快照，包含院校、课程、地点与课程地点关系，不代表实时 CRICOS 状态。</p><p>来源：Australian Government Department of Education via data.gov.au。依据 CC BY 2.5 Australia 发布。 将官方四张表合并为 JSON Lines，保留来源字段名和原始值，空字符串转为 JSON null。</p>
+    <div class="source-actions"><a href="https://data.gov.au/data/dataset/cricos">官方数据集</a><a href="https://creativecommons.org/licenses/by/2.5/au/">许可证</a>
+      <a href="/data/collections/au-cricos-bulk-2026.jsonl.gz" download>下载 JSONL.gz</a>
+      
+      <a href="/data/collections/source-record.schema.json">记录 Schema</a></div>
+    <p class="source-domain">SHA-256 2c59e8bf9ca4d9d8544d4be44eeea49cd2a57ad53c8b96afc31e7a079527a177</p>
   </article></div></section>
   </main>
   <footer class="source-wrap source-footer"><a href="#source-content">返回顶部 ↑</a></footer>

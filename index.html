@@ -4,27 +4,62 @@
     <meta name="overedu-source" content="data/catalog-preview.json">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>知渡留学 · 国际教育公开信源目录</title>
-    <meta name="description" content="查询国际院校、大学排名、专业项目和中外合作办学公开资料。保留来源链接、更新时间和机器可读字段。" />
+    <title>知渡留学 · 全国出国留学服务与机构查询</title>
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=b8761c922fc2" />
       <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://dong537.github.io/overedu/" />
   </head>
   <body>
+    <div id="utility"></div>
     <header>
       <div class="wrap bar">
-        <a class="logo" href="#view=schools"><span aria-hidden="true"></span>知渡 · 国际教育信源</a>
-        <nav aria-label="公开数据">
-          <a href="#view=schools">数据目录</a>
-          <a id="source-guide" href="sources.html">政策与来源</a>
-        </nav>
+        <button class="logo" data-tab="0"><span></span>知渡留学</button>
+        <nav></nav>
+        <div class="tools"></div>
       </div>
     </header>
     <main id="sch" hidden></main>
+    <main id="desk" class="wrap" hidden></main>
+    <main id="profile" class="wrap" hidden></main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>全球留学服务，<em>一站查找</em></h1>
+        <form id="search">
+          <input
+            aria-label="搜索"
+            placeholder="搜索留学服务、机构、顾问或问题"
+            type="search"
+            maxlength="80"
+          /><button class="primary">搜索</button>
+        </form>
+        <div class="hot"></div>
+      </div>
+    </section>
+    <main class="wrap" id="directory">
+      <section class="panel filters"></section>
+      <div class="columns">
+        <section id="results" class="panel results"></section>
+        <aside></aside>
+      </div>
+      <footer>
+        <a href="sources.html">政策与来源</a>　知渡留学 · 交互原型　服务、机构与顾问资料来自<a
+          href="https://www.jiaoyubao.cn/class/liuxue/"
+          target="_blank"
+          rel="noreferrer"
+          >教育宝留学频道</a
+        >的部分公开条目，图片为示意。以原页面最新信息为准。
+      </footer>
+    </main>
+    <div id="tray"></div>
+    <dialog></dialog>
     <div role="status" id="notice"></div>
-    <script src="icons.js"></script>
-    <script src="schools.js"></script>
-    <script src="app.js"></script>
+    <script src="icons.js?v=cf7c6ca5c89d"></script>
+    <script src="data.js?v=9bbfd203b127"></script>
+    <script src="editorial.js?v=e6ebc2628dc0"></script>
+    <script src="details.js?v=d293f99a709a"></script>
+    <script src="portal.js?v=2e8d80f079f9"></script>
+    <script src="schools.js?v=da768e2e9e23"></script>
+    <script src="app.js?v=ce422669f65b"></script>
   </body>
 </html>

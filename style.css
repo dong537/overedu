@@ -2142,7 +2142,8 @@ dialog .outline,
   outline: 2px solid #bed6ff;
 }
 .workform .primary,
-#desk .workform .primary {
+#desk .workform .primary,
+.auth > .outline {
   min-width: 150px;
   letter-spacing: 0;
   height: 44px;
@@ -2170,6 +2171,36 @@ dialog .outline,
   border-radius: 8px;
   font-size: 14px;
   margin-top: 13px;
+}
+.auth {
+  max-width: 380px;
+  margin: auto;
+}
+.auth h2 {
+  font-size: 24px;
+  margin: 18px 0;
+}
+.switch {
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+}
+.switch button {
+  border-radius: 8px;
+  padding: 9px 12px;
+  justify-content: center;
+  flex: 1;
+}
+.auth .primary,
+.auth > .outline {
+  width: 100%;
+}
+.auth > .blue {
+  margin: 15px auto 0;
+  font-size: 14px;
+}
+dialog:has(.auth) {
+  width: min(500px, 95%);
 }
 .dates {
   display: grid;
@@ -2451,6 +2482,10 @@ dialog .outline,
   .sheetTitle h2 {
     font-size: 17px;
   }
+  .auth .switch button {
+    padding: 8px 4px;
+    font-size: 13px;
+  }
   .workform .fld input {
     font-size: 14px;
   }
@@ -2487,6 +2522,9 @@ dialog .outline,
   }
   #desk .ops button {
     padding: 6px 8px;
+  }
+  .auth {
+    padding-bottom: 5px;
   }
   .workform label {
     font-size: 13px;

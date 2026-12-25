@@ -1,0 +1,96 @@
+{
+  "$schema": "/data/collections.schema.json",
+  "schemaVersion": 1,
+  "scope": "licensed-public-data-snapshots",
+  "preparedOn": "2026-12-24",
+  "recordCount": 100156,
+  "collections": [
+    {
+      "id": "fr-monmaster",
+      "sourceId": "FR-MONMASTER",
+      "title": "法国 MonMaster 硕士申请与录取统计",
+      "publisher": "Ministère de l’Enseignement supérieur et de la Recherche / data.gouv.fr",
+      "sourceUrl": "https://www.data.gouv.fr/datasets/monmaster-2024-2025-2026-voeux-de-poursuite-detudes-et-de-reorientation-en-master-et-reponses-des-etablissements/",
+      "license": {
+        "name": "Licence Ouverte 2.0",
+        "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+      },
+      "attribution": "来源：法国高等教育与研究部 / data.gouv.fr。依据 Licence Ouverte 2.0 发布。",
+      "modificationNote": "将官方 145 列值按字段字典展开为字段名与原始值对应的 fields 对象，空字符串转为 JSON null，常用检索字段另列在 normalized 中。",
+      "scopeNote": "涵盖 2024、2025、2026 年申请与院校答复统计，每行对应一个申请项目统计单元。",
+      "snapshotDate": "2026-11-24",
+      "observedAt": "2026-12-23T13:38:16Z",
+      "recordCount": 23724,
+      "recordTypes": {
+        "masterApplicationOutcomeStatistics": 23724
+      },
+      "publishedFieldCount": 145,
+      "downloadUrl": "/data/collections/fr-monmaster.jsonl.gz",
+      "fieldDictionaryUrl": "/data/collections/fr-monmaster.fields.json",
+      "fieldDictionarySha256": "a9f9c6f6e3ed48706c94b36dcda178bab1b35559163dd4a4dd37f5be79b96b49",
+      "format": "JSON Lines UTF-8，gzip 压缩",
+      "downloadBytes": 14400174,
+      "uncompressedBytes": 495976071,
+      "sha256": "9a81d108effce8e997eab738c86dfbeb97c66aae2083d8edfdc640ea3c768aa9",
+      "recordSchemaUrl": "/data/collections/source-record.schema.json"
+    },
+    {
+      "id": "fr-mesr-main-hei",
+      "sourceId": "FR-MESR-MAIN-HEI",
+      "title": "法国高等教育主办院校目录",
+      "publisher": "Ministère de l'Enseignement supérieur, de la Recherche et de l'Espace",
+      "sourceUrl": "https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-principaux-etablissements-enseignement-superieur/",
+      "license": {
+        "name": "Licence Ouverte v2.0 (Etalab)",
+        "url": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+      },
+      "attribution": "来源：法国高等教育、研究与空间部。依据 Licence Ouverte v2.0 (Etalab) 发布。",
+      "modificationNote": "保留来源清单的标准化机构字段，排除未经必要性审查的原始字段与机构电话。空字符串转为 JSON null。",
+      "scopeNote": "本批包含 245 所主办高校，来源说明排除实验性公立机构及其组成院校。原目录元数据修改于 2025-02-26。",
+      "snapshotDate": "2026-12-23",
+      "sourceMetadataModifiedAt": "2025-02-26T13:10:40Z",
+      "observedAt": "2026-12-23T16:47:41Z",
+      "recordCount": 245,
+      "recordTypes": {
+        "higherEducationInstitution": 245
+      },
+      "publishedFieldCount": 15,
+      "downloadUrl": "/data/collections/fr-mesr-main-hei.jsonl.gz",
+      "format": "JSON Lines UTF-8，gzip 压缩",
+      "downloadBytes": 19096,
+      "uncompressedBytes": 184036,
+      "sha256": "ec05f4c52d288a5b3ed120f47f92f7c7021b59e0a47375a394453a9fcdc61789",
+      "recordSchemaUrl": "/data/collections/source-record.schema.json"
+    },
+    {
+      "id": "au-cricos-bulk-2026",
+      "sourceId": "AU-CRICOS-BULK-2026",
+      "title": "澳大利亚 CRICOS 院校、课程与地点快照",
+      "publisher": "Australian Government Department of Education via data.gov.au",
+      "sourceUrl": "https://data.gov.au/data/dataset/cricos",
+      "license": {
+        "name": "Creative Commons Attribution 2.5 Australia",
+        "url": "https://creativecommons.org/licenses/by/2.5/au/"
+      },
+      "attribution": "来源：Australian Government Department of Education via data.gov.au。依据 CC BY 2.5 Australia 发布。",
+      "modificationNote": "将官方四张表合并为 JSON Lines，保留来源字段名和原始值，空字符串转为 JSON null。",
+      "scopeNote": "这是 2026-12-01 官方 ZIP 快照，包含院校、课程、地点与课程地点关系，不代表实时 CRICOS 状态。",
+      "snapshotDate": "2026-12-01",
+      "observedAt": "2026-12-23T13:45:44Z",
+      "recordCount": 76187,
+      "recordTypes": {
+        "institution": 1545,
+        "course": 25362,
+        "location": 3842,
+        "courseLocation": 45438
+      },
+      "publishedFieldCount": null,
+      "downloadUrl": "/data/collections/au-cricos-bulk-2026.jsonl.gz",
+      "format": "JSON Lines UTF-8，gzip 压缩",
+      "downloadBytes": 2651046,
+      "uncompressedBytes": 53788517,
+      "sha256": "2c59e8bf9ca4d9d8544d4be44eeea49cd2a57ad53c8b96afc31e7a079527a177",
+      "recordSchemaUrl": "/data/collections/source-record.schema.json"
+    }
+  ]
+}
