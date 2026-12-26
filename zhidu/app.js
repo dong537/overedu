@@ -164,6 +164,7 @@ function parse() {
   const p = new URLSearchParams(location.hash.slice(1)),
     s = { ...empty };
   for (const k of Object.keys(s)) if (p.has(k)) s[k] = p.get(k);
+  if (s.record) s.view = "schools";
   s.tab = (+s.tab) in tabs ? +s.tab : 0;
   s.page = Math.max(1, parseInt(s.page) || 1);
   return s;

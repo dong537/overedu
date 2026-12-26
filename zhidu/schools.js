@@ -281,7 +281,7 @@ const schoolModule = (() => {
     const kind = r.recordType,
       region =
         kind === "program"
-          ? isDatabaseCatalog && r.countryId != null ? `来源 ID ${r.countryId}` : places[r.countryId]
+          ? isDatabaseCatalog ? r.country || (r.countryId != null ? `来源 ID ${r.countryId}` : null) : places[r.countryId]
           : kind === "jointEducation"
             ? r.province
             : country || places[r.country] || r.country || r.region;
