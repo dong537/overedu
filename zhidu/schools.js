@@ -154,10 +154,10 @@ const schoolModule = (() => {
     data,
     origin = "",
     loading = false;
-  const catalogApi = "/api/catalog";
+  const configuredSource = () => document.querySelector('meta[name="overedu-source"]')?.content;
+  const catalogApi = configuredSource() || "/api/catalog";
   const catalogRequests = new Map();
   const catalogResults = new Map();
-  const configuredSource = () => document.querySelector('meta[name="overedu-source"]')?.content;
   const isOnlineCatalog = () => configuredSource() === catalogApi;
   const formatCount = (number) => Number(number).toLocaleString("zh-CN");
   function dataFile(name) {
@@ -322,11 +322,11 @@ const schoolModule = (() => {
       } else {
         const configured = configuredSource();
         try {
-          const snapshot = configured === catalogApi ? "/data/catalog-preview.json" : configured || sourceRepo;
+          const snapshot = configured === catalogApi ? `${catalogApi}?type=all&page=1` : configured || sourceRepo;
           next = await request(snapshot);
-          origin = configured === catalogApi ? "公开样本快照 · 在线目录读取中" : configured ? "overedu 数据目录" : "overedu · GitHub";
+          origin = configured === catalogApi ? "服务器公开目录 API" : configured ? "overedu 数据目录" : "overedu · GitHub";
         } catch {
-          next = await request(configured === catalogApi ? "/data/catalog-preview.json" : "data/catalog-preview.json");
+          next = await request("/data/catalog-preview.json");
           origin = "随站快照（在线源暂不可用）";
         }
       }
