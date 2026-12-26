@@ -28,13 +28,14 @@ for name in (
 copytree(data / "collections", out / "data" / "collections", dirs_exist_ok=True)
 index = (frontend / "index.html").read_text(encoding="utf-8")
 catalog_api = "https://124.223.86.157/overedu/api/catalog"
-assert f'<meta name="overedu-source" content="{catalog_api}">' in index
+api_meta = '<meta name="overedu-source" content="/api/catalog">'
+assert api_meta in index
 site_url = os.environ.get("NEXT_PUBLIC_SITE_URL", "").rstrip("/")
 indexable = os.environ.get("SITE_INDEXABLE") == "true" and bool(site_url)
 robots = '<meta name="robots" content="index,follow" />' if indexable else '<meta name="robots" content="noindex,nofollow" />'
 canonical = f'<link rel="canonical" href="{escape(site_url + "/", quote=True)}" />' if indexable else ""
 def static_index(sources_path):
-    html = index
+    html = index.replace(api_meta, f'<meta name="overedu-source" content="{catalog_api}">')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
     # Cache-bust changed scripts so a cached directory shell cannot mix with the portal.
     for asset in [*frontend.glob("*.js"), frontend / "style.css"]:

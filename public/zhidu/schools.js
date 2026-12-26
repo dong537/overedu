@@ -154,15 +154,16 @@ const schoolModule = (() => {
     data,
     origin = "",
     loading = false;
-  const configuredSource = () => document.querySelector('meta[name="overedu-source"]')?.content;
-  const catalogApi = configuredSource() || "/api/catalog";
+  const configuredSource = document.querySelector('meta[name="overedu-source"]')?.content;
+  const sourceUrl = configuredSource ? new URL(configuredSource, location.href) : null;
+  const catalogApi = /\/api\/catalog$/.test(sourceUrl?.pathname || "") ? sourceUrl.href : null;
   const catalogRequests = new Map();
   const catalogResults = new Map();
-  const isOnlineCatalog = () => configuredSource() === catalogApi;
+  const isOnlineCatalog = () => Boolean(catalogApi) && typeof offlineSchools === "undefined";
   const formatCount = (number) => Number(number).toLocaleString("zh-CN");
   function dataFile(name) {
-    const snapshot = isOnlineCatalog() ? "/data/catalog-preview.json" : configuredSource() || "data/catalog-preview.json";
-    return new URL(name, new URL(snapshot, location.href)).href;
+    if (isOnlineCatalog()) return new URL(`../data/${name}`, catalogApi).href;
+    return new URL(name, new URL(configuredSource || "data/catalog-preview.json", location.href)).href;
   }
 
   function invalidateCatalog() {
@@ -320,13 +321,11 @@ const schoolModule = (() => {
         next = offlineSchools;
         origin = "离线快照";
       } else {
-        const configured = configuredSource();
         try {
-          const snapshot = configured === catalogApi ? `${catalogApi}?type=all&page=1` : configured || sourceRepo;
-          next = await request(snapshot);
-          origin = configured === catalogApi ? "服务器公开目录 API" : configured ? "overedu 数据目录" : "overedu · GitHub";
+          next = await request(configuredSource || sourceRepo);
+          origin = configuredSource ? "overedu 数据目录" : "overedu · GitHub";
         } catch {
-          next = await request("/data/catalog-preview.json");
+          next = await request(dataFile("catalog-preview.json"));
           origin = "随站快照（在线源暂不可用）";
         }
       }
@@ -514,7 +513,7 @@ const schoolModule = (() => {
     const box = $("#sch");
     document.title = "国际教育信源目录 · 知渡留学";
     const isRemote = isOnlineCatalog();
-    if (!data) {
+    if (!isRemote && !data) {
       box.innerHTML = `<div class="wrap panel blank">${I.GraduationCap}<p>${esc(origin || "正在加载公开信源目录…")}</p>${loaded ? button("screload", 1, "重新加载", "blue") : ""}</div>`;
       if (!loading && !loaded) load();
       return;
@@ -561,29 +560,31 @@ const schoolModule = (() => {
           (k) => !state[k] || state[k] === i[k],
         ) && words.every((w) => i.terms.includes(w)),
     );
-    const pages = isRemote && remote ? remote.pageCount : Math.ceil(matches.length / pageSize),
-      page = isRemote && remote ? remote.page : Math.min(state.page, pages || 1);
+    const pages = isRemote ? remote?.pageCount ?? 0 : Math.ceil(matches.length / pageSize),
+      page = isRemote ? remote?.page ?? state.page : Math.min(state.page, pages || 1);
+    const filterData = remote || catalogResults.get("list")?.data;
     const categories = ["", ...Object.keys(labels)]
-      .map((k) =>
-        button(
+      .map((k) => {
+        const count = isRemote ? filterData?.counts?.[k || "all"] : base.filter((i) => !k || i.kind === k).length;
+        return button(
           "sckind",
           k,
           (labels[k] || "全部数据") +
-            (isRemote && remote ? ` <span>${formatCount(remote.counts?.[k || "all"] ?? 0)}</span>` : ` <span>${base.filter((i) => !k || i.kind === k).length}</span>`),
+            (count == null ? "" : ` <span>${formatCount(count)}</span>`),
           k === state.kind ? "active" : "",
-        ),
-      )
+        );
+      })
       .join("");
     const hero = `<section class="hero"><div class="wrap"><h1>国际教育信源，<em>一站检索</em></h1><form id="schoolfind">${I.Search}<input aria-label="搜索公开信源" type="search" maxlength="100" placeholder="搜索院校、排名、专业、合作项目或来源" value="${esc(state.q)}"><button class="primary">搜索</button></form><div class="hot">热门查询${["剑桥大学", "牛津大学", "金融", "同济大学"].map((t) => button("schot", t, t)).join("")}</div></div></section>`;
     const facets = (k, t, n) => {
-      if (!isRemote || !remote) return filter(k, t, unique(scope.map((i) => i[k])), n);
-      const options = remote?.filters[k] || [];
+      if (!isRemote) return filter(k, t, unique(scope.map((i) => i[k])), n);
+      const options = filterData?.filters[k] || [];
       const values = ["", ...unique([...options, state[k]])];
       const label = (value) => k === "region" && value ? /^\d+$/.test(value) ? `来源 ID ${value}` : places[value] || value : value || "全部";
       return `<div class="filter"><strong>${t}</strong><div>${values.map((value, index) => (more[k] || index <= n || value === state[k] ? button(k, value, esc(label(value)), state[k] === value ? "active" : "") : "")).join("")}</div>${options.length > n ? button("more", k, (more[k] ? "收起" : "更多") + I.ChevronDown, "more") : ""}</div>`;
     };
     const filters = `<section class="panel filters"><div class="filter kinds"><strong>数据分类</strong><div>${categories}</div></div>${facets("region", state.kind === "jointEducation" ? "所在省市" : state.kind ? "国家/地区" : "国家/省市", 8)}${facets("source", "数据来源", 7)}${state.kind ? facets("facet", { institution: "院校类型", ranking: "榜单年份", program: "开设院校", jointEducation: "办学类别" }[state.kind], 5) : ""}${button("screset", 1, I.RotateCcw + "重置筛选", "reset")}</section>`;
-    const pageRecords = isRemote && remote ? remote.records.map((row) => adapt(row, remote.scope !== "sample")) : matches.slice((page - 1) * pageSize, page * pageSize);
+    const pageRecords = isRemote ? (remote?.records ?? []).map((row) => adapt(row, remote.scope !== "sample")) : matches.slice((page - 1) * pageSize, page * pageSize);
     const list = pageRecords
       .map(
         (i) =>
@@ -605,20 +606,26 @@ const schoolModule = (() => {
               "",
             )}${page < pages ? button("scpage", page + 1, I.ChevronRight) : ""}</div>`
         : "";
-    const total = isRemote && remote ? remote.total : matches.length;
+    const total = isRemote ? remote?.total : matches.length;
     const emptyList = `<div class="blank"><p>${state.saved && !ids.length ? "还没有收藏记录" : "没有匹配的信源记录"}</p>${button("schools", 1, "浏览全部数据", "blue")}</div>`;
     const remoteNotice = isRemote && !remote ? catalogStatus(full, "正在查询公开信源目录…") : "";
-    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> 条</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + ids.length, "blue")}</div>${remoteNotice}${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${list || emptyList}${paging}</section>`;
+    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> 条</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + ids.length, "blue")}</div>${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${remoteNotice || list || emptyList}${paging}</section>`;
     const recentIds = read("schoolRecent", []).slice(0, 5);
     const recentResult = isRemote && recentIds.length ? catalogList("recent", { ids: recentIds.join(",") })?.data : null;
     const recent = recentResult ? recentResult.records.map((row) => adapt(row, recentResult.scope !== "sample")) : records;
-    const publicScope = remote?.scope || data.scope || "sample";
-    const scopeName = catalogScopeLabel(publicScope);
+    const publicScope = remote?.scope || filterData?.scope || data?.scope;
+    const scopeName = publicScope ? catalogScopeLabel(publicScope) : "公开目录";
     const currentQuery = isRemote ? `${catalogApi}?${new URLSearchParams({
       type: state.kind || "all", q: state.q, region: state.region, source: state.source,
       facet: state.facet, page: String(page), ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
     })}` : dataFile("catalog-preview.json");
-    const dataInfo = `<p>${remote ? `${scopeName}共 ${formatCount(remote.counts?.all ?? remote.total)} 条。` : `正在读取${scopeName}记录。`}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${remote ? `<p>整理日期　${esc(remote.preparedOn)}</p>` : `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>`}${isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : ""}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${isRemote ? `当前${scopeName} JSON` : "演示样本 JSON"}</a><a href="${esc(dataFile("manifest.json"))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile("catalog.schema.json"))}" target="_blank" rel="noopener">JSON Schema</a></nav>`;
+    const manifest = publicScope === "published" ? "catalog-public-manifest.json" : "manifest.json";
+    const schema = publicScope === "published" ? "catalog-public.schema.json" : "catalog.schema.json";
+    const dataSourceInfo = filterData ? `${scopeName}共 ${formatCount(filterData.counts?.all ?? filterData.total)} 条。` : data ? `${scopeName}共 ${formatCount(records.length)} 条。` : "";
+    const preparedInfo = filterData ? `<p>整理日期　${esc(filterData.preparedOn)}</p>` : data ? `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>` : "";
+    const refresh = isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : "";
+    const catalogLink = isRemote ? (publicScope ? `当前${scopeName} JSON` : "目录查询 JSON") : "演示样本 JSON";
+    const dataInfo = `<p>${dataSourceInfo}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${preparedInfo}${refresh}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${catalogLink}</a>${publicScope || !isRemote ? `<a href="${esc(dataFile(manifest))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile(schema))}" target="_blank" rel="noopener">JSON Schema</a>` : ""}</nav>`;
     box.innerHTML =
       hero +
       `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2>${dataInfo}<p>更新时间、排名与项目条件请以原始信源页面为准。</p></section><section class="panel info"><h2>最近浏览</h2>${
