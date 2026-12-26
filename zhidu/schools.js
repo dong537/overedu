@@ -235,7 +235,6 @@ const schoolModule = (() => {
     catalogRequests.set(slot, active);
     fetch(path, {
       credentials: "omit",
-      cache: "no-store",
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
     }).then(async (response) => {
       if (!response.ok) return { status: response.status };
