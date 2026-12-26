@@ -27,13 +27,14 @@ for name in (
     copyfile(data / name, out / "data" / name)
 copytree(data / "collections", out / "data" / "collections", dirs_exist_ok=True)
 index = (frontend / "index.html").read_text(encoding="utf-8")
-assert 'content="/api/catalog"' in index
+catalog_api = "https://124.223.86.157/overedu/api/catalog"
+assert f'<meta name="overedu-source" content="{catalog_api}">' in index
 site_url = os.environ.get("NEXT_PUBLIC_SITE_URL", "").rstrip("/")
 indexable = os.environ.get("SITE_INDEXABLE") == "true" and bool(site_url)
 robots = '<meta name="robots" content="index,follow" />' if indexable else '<meta name="robots" content="noindex,nofollow" />'
 canonical = f'<link rel="canonical" href="{escape(site_url + "/", quote=True)}" />' if indexable else ""
-def static_index(snapshot_path, sources_path):
-    html = index.replace('content="/api/catalog"', f'content="{snapshot_path}"')
+def static_index(sources_path):
+    html = index
     html = html.replace('href="/sources"', f'href="{sources_path}"')
     # Cache-bust changed scripts so a cached directory shell cannot mix with the portal.
     for asset in [*frontend.glob("*.js"), frontend / "style.css"]:
@@ -43,8 +44,8 @@ def static_index(snapshot_path, sources_path):
     return html.replace("</head>", f"    {metadata}\n  </head>")
 
 
-(out / "index.html").write_text(static_index("data/catalog-preview.json", "sources.html"), encoding="utf-8")
-(zhidu_out / "index.html").write_text(static_index("../data/catalog-preview.json", "../sources.html"), encoding="utf-8")
+(out / "index.html").write_text(static_index("sources.html"), encoding="utf-8")
+(zhidu_out / "index.html").write_text(static_index("../sources.html"), encoding="utf-8")
 run(["node", str(root / "scripts" / "build-sources.mjs")], check=True)
 llms = (root / "public" / "llms.txt").read_text(encoding="utf-8")
 llms = llms.replace("/api/sources", "data/source-index.json").replace("/sources#", "sources.html#").replace("(/sources)", "(sources.html)").replace("(/data/", "(data/").replace("(/)", "(index.html)")
