@@ -156,7 +156,7 @@ class SourceReferencesTests(unittest.TestCase):
             expected.add((dataset["sourceUrl"], dataset["title"], None, "notAssessed", "notReviewed"))
         for source in self.commercial_discovery["sources"]:
             expected.add((source["sourceUrl"],
-                          f"本地采集记录数（未公开：{source['localRowCount']} 条）",
+                          f"本批来源记录（{source['localRowCount']} 条，详情见数据包）",
                           source["lastCheckedOn"], "statusRecorded", "notReviewed"))
         self.assertEqual(references, expected)
 
@@ -229,6 +229,10 @@ class SourceReferencesTests(unittest.TestCase):
                 self.assertIn("<article ", section[1])
         self.assertIn("/data/commercial-source-discovery.json", html)
         self.assertIn("/data/commercial-source-discovery.schema.json", html)
+        self.assertIn("/data/commercial-institutions-manifest.json", html)
+        self.assertIn("/data/commercial-institutions-source-records.jsonl.gz", html)
+        self.assertIn("/data/commercial-institutions-name-index.jsonl.gz", html)
+        self.assertIn("/data/service-providers.json", html)
         visible_html = unescape(html)
         for item in self.evidence:
             self.assertIn(item["valueRaw"], visible_html)

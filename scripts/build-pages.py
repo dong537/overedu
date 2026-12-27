@@ -23,8 +23,13 @@ for name in (
     "policies.json", "policies.schema.json", "catalog-evidence.json", "catalog-evidence.schema.json",
     "ranking-methods.json", "ranking-methods.schema.json", "source-index.schema.json",
     "open-education.json", "open-education.schema.json", "collections.json", "collections.schema.json",
+    "service-providers.json", "service-providers.schema.json",
     "commercial-source-discovery.json", "commercial-source-discovery.schema.json",
+    "commercial-institutions-manifest.json", "commercial-institutions-manifest.schema.json",
+    "commercial-institutions-source-record.schema.json", "commercial-institutions-name-index.schema.json",
 ):
+    copyfile(data / name, out / "data" / name)
+for name in ("commercial-institutions-source-records.jsonl.gz", "commercial-institutions-name-index.jsonl.gz"):
     copyfile(data / name, out / "data" / name)
 copytree(data / "collections", out / "data" / "collections", dirs_exist_ok=True)
 index = (frontend / "index.html").read_text(encoding="utf-8")

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "/data/commercial-institutions-manifest.schema.json",
+  "title": "国际教育商业机构数据包清单",
+  "type": "object",
+  "required": ["$schema", "datasetId", "schemaVersion", "preparedAt", "sourceRecordCount", "exactNameCount", "sourceCount", "recordCountsBySource", "recordCountsByEntityType", "nameMatchingRule", "scopeNote", "statusNote", "sourceTermsStatus", "privacyProjection", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "/data/commercial-institutions-manifest.schema.json" },
+    "datasetId": { "const": "international-education-commercial-institutions" },
+    "schemaVersion": { "const": 1 },
+    "preparedAt": { "type": "string", "format": "date-time" },
+    "sourceRecordCount": { "type": "integer", "minimum": 1 },
+    "exactNameCount": { "type": "integer", "minimum": 1 },
+    "sourceCount": { "const": 27 },
+    "recordCountsBySource": { "type": "object", "minProperties": 27, "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "recordCountsByEntityType": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "nameMatchingRule": { "const": "exact_trimmed_raw_name" },
+    "scopeNote": { "type": "string", "minLength": 1 },
+    "statusNote": { "type": "string", "minLength": 1 },
+    "sourceTermsStatus": { "const": "not_reviewed_per_source" },
+    "privacyProjection": {
+      "type": "object",
+      "required": ["excludedFields", "freeTextEvidenceAndNestedSourcePayloadsExcluded", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "excludedFields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "freeTextEvidenceAndNestedSourcePayloadsExcluded": { "const": true },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "files": {
+      "type": "object",
+      "required": ["sourceRecords", "nameIndex"],
+      "additionalProperties": false,
+      "properties": {
+        "sourceRecords": { "$ref": "#/$defs/dataFile" },
+        "nameIndex": { "$ref": "#/$defs/dataFile" }
+      }
+    }
+  },
+  "$defs": {
+    "dataFile": {
+      "type": "object",
+      "required": ["downloadUrl", "schemaUrl", "format", "recordCount", "downloadBytes", "uncompressedBytes", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "downloadUrl": { "type": "string", "pattern": "^/data/[^/]+\\.jsonl\\.gz$" },
+        "schemaUrl": { "type": "string", "pattern": "^/data/[^/]+\\.schema\\.json$" },
+        "format": { "const": "JSON Lines UTF-8，gzip 压缩" },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "downloadBytes": { "type": "integer", "minimum": 1 },
+        "uncompressedBytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

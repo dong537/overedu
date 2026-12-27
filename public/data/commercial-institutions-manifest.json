@@ -1,0 +1,93 @@
+{
+  "$schema": "/data/commercial-institutions-manifest.schema.json",
+  "datasetId": "international-education-commercial-institutions",
+  "schemaVersion": 1,
+  "preparedAt": "2026-12-27T05:25:21Z",
+  "sourceRecordCount": 10973,
+  "exactNameCount": 9581,
+  "sourceCount": 27,
+  "recordCountsBySource": {
+    "P03": 60,
+    "P04": 169,
+    "P05": 47,
+    "P06": 8,
+    "P07": 59,
+    "P08": 98,
+    "P09": 46,
+    "P10": 215,
+    "P11": 278,
+    "P12": 23,
+    "P13": 31,
+    "P14": 26,
+    "P15": 15,
+    "P16": 23,
+    "P17": 6,
+    "P18": 151,
+    "P19": 27,
+    "P20": 31,
+    "P21": 17,
+    "P22": 8,
+    "P23": 1319,
+    "P24": 8216,
+    "P25": 17,
+    "P26": 26,
+    "P27": 28,
+    "P28": 19,
+    "P29": 10
+  },
+  "recordCountsByEntityType": {
+    "agentRelation": 851,
+    "authorizedEducationAgent": 46,
+    "educationServiceOrganization": 185,
+    "historicalDirectoryEntry": 1498,
+    "internationalEducationAgency": 8263,
+    "lead": 43,
+    "schoolOperator": 19,
+    "studyAbroadAgency": 60,
+    "usEducationAgent": 8
+  },
+  "nameMatchingRule": "exact_trimmed_raw_name",
+  "scopeNote": "包含 P03-P29 来源目录中的全部 10,973 条列项。9,581 是按去除首尾空白后的原始机构名精确分组数，不等于独立法人数量。记录可指向同一机构、品牌、分支、历史条目或代理关系。",
+  "statusNote": "来源列项不证明当前经营、行政资质或代理授权仍有效。应按 sourceUrl 回查对应来源及其日期。",
+  "sourceTermsStatus": "not_reviewed_per_source",
+  "privacyProjection": {
+    "excludedFields": [
+      "legalRepresentativeRaw",
+      "addressRaw",
+      "schoolAddressRaw",
+      "sourceListedLocationRaw",
+      "headquartersOrServiceArea",
+      "sourceFieldsRaw",
+      "sourceRecordRaw",
+      "evidenceSummary",
+      "evidenceExcerpt",
+      "evidenceExcerptRaw",
+      "detailEvidence",
+      "alternativeSourceEvidence",
+      "feeEvidence",
+      "sourceStatusNoteRaw"
+    ],
+    "freeTextEvidenceAndNestedSourcePayloadsExcluded": true,
+    "note": "未公开法定代表人、地址和原始证据摘录字段。"
+  },
+  "files": {
+    "sourceRecords": {
+      "downloadUrl": "/data/commercial-institutions-source-records.jsonl.gz",
+      "schemaUrl": "/data/commercial-institutions-source-record.schema.json",
+      "format": "JSON Lines UTF-8，gzip 压缩",
+      "recordCount": 10973,
+      "downloadBytes": 551354,
+      "uncompressedBytes": 5634982,
+      "sha256": "85b0c6891a0451bdd8b3dad0613901762c7ddb3e99200c3f710d31e8cb4ba6b4"
+    },
+    "nameIndex": {
+      "downloadUrl": "/data/commercial-institutions-name-index.jsonl.gz",
+      "schemaUrl": "/data/commercial-institutions-name-index.schema.json",
+      "format": "JSON Lines UTF-8，gzip 压缩",
+      "recordCount": 9581,
+      "downloadBytes": 543335,
+      "uncompressedBytes": 3945649,
+      "sha256": "298ff0560e8a3c7afdea122ee82eda914bc161013a88573e83807f14c5c4fcb4"
+    }
+  }
+}

@@ -65,7 +65,7 @@ export function getSourceIndex(catalog, policies, evidence, methods, openEducati
       source.sourceId,
       "国际教育机构目录来源",
       source.sourceUrl,
-      `本地采集记录数（未公开：${source.localRowCount} 条）`,
+      `本批来源记录（${source.localRowCount} 条，详情见数据包）`,
       source.lastCheckedOn,
       "statusRecorded",
       "notReviewed",

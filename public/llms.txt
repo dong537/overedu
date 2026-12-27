@@ -1,6 +1,6 @@
 # 国际教育公开信源目录
 
-> 浏览国际院校、大学排名、专业项目和中外合作办学公开记录，以及政策原文、字段证据、来源核验记录和排名方法。
+> 浏览国际院校、大学排名、专业项目、中外合作办学和国际教育服务机构公开记录，以及政策原文、字段证据、来源核验记录和排名方法。
 
 ## 页面
 - [数据目录](/)
@@ -14,6 +14,7 @@
 ## 机器可读入口
 - [公开目录查询 API](/api/catalog)
 - [随站公开样本 JSON](/data/catalog-preview.json)
+- [国际教育服务机构地址 JSON](/data/service-providers.json) · [Schema](/data/service-providers.schema.json)
 - [数据清单](/data/manifest.json)
 - [目录 JSON Schema](/data/catalog.schema.json)
 - [清单 JSON Schema](/data/manifest.schema.json)
@@ -21,6 +22,9 @@
 - [逐字段证据 JSON](/data/catalog-evidence.json) · [Schema](/data/catalog-evidence.schema.json)
 - [来源索引 JSON](/data/source-index.json) · [Schema](/data/source-index.schema.json)
 - [商业机构来源采集概览 JSON](/data/commercial-source-discovery.json) · [Schema](/data/commercial-source-discovery.schema.json)
+- [商业机构数据包清单](/data/commercial-institutions-manifest.json) · [清单 Schema](/data/commercial-institutions-manifest.schema.json)
+- [全部机构来源记录 JSONL.gz](/data/commercial-institutions-source-records.jsonl.gz) · [记录 Schema](/data/commercial-institutions-source-record.schema.json)
+- [机构名称索引 JSONL.gz](/data/commercial-institutions-name-index.jsonl.gz) · [名称索引 Schema](/data/commercial-institutions-name-index.schema.json)
 - [排名方法 JSON](/data/ranking-methods.json) · [Schema](/data/ranking-methods.schema.json)
 - [开放教育数据 JSON](/data/open-education.json) · [Schema](/data/open-education.schema.json)
 - [可下载数据集清单 JSON](/data/collections.json) · [Schema](/data/collections.schema.json)

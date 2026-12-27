@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./service-providers.schema.json",
+  "title": "国际教育商业服务机构目录",
+  "description": "教育宝目录记录的原始展示与来源追溯。机构信息尚未独立核验，地址字段按来源原文保留且语义未经核验。",
+  "type": "object",
+  "required": [
+    "$schema",
+    "datasetId",
+    "schemaVersion",
+    "language",
+    "preparedOn",
+    "sourceRecordCounts",
+    "records"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "datasetId": {
+      "const": "international-education-service-providers"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "language": {
+      "const": "zh-CN"
+    },
+    "preparedOn": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceRecordCounts": {
+      "type": "object",
+      "required": [
+        "studyAbroad",
+        "examTraining",
+        "total"
+      ],
+      "properties": {
+        "studyAbroad": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "examTraining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/serviceProvider"
+      }
+    }
+  },
+  "$defs": {
+    "nullableString": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "serviceProvider": {
+      "type": "object",
+      "required": [
+        "recordType",
+        "id",
+        "source",
+        "sourceCategory",
+        "sourceCategoryName",
+        "name",
+        "city",
+        "citySub",
+        "addressRaw",
+        "campusName",
+        "sourceUrl",
+        "sourceCatalogUrl",
+        "sourceFile",
+        "sourceRecordId",
+        "verificationStatus",
+        "sourceObservedAt",
+        "addressSemanticStatus"
+      ],
+      "properties": {
+        "recordType": {
+          "const": "serviceProvider"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^service-provider-(studyAbroad|examTraining)-[a-f0-9]{24}$"
+        },
+        "source": {
+          "const": "教育宝"
+        },
+        "sourceCategory": {
+          "enum": [
+            "studyAbroad",
+            "examTraining"
+          ]
+        },
+        "sourceCategoryName": {
+          "enum": [
+            "出国留学机构",
+            "留学考试培训"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citySub": {
+          "type": "string"
+        },
+        "addressRaw": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campusName": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceCatalogUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceFile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRecordId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificationStatus": {
+          "const": "unverified"
+        },
+        "sourceObservedAt": {
+          "type": "null",
+          "description": "输入文件没有来源观察日期，因此记录为未知。"
+        },
+        "addressSemanticStatus": {
+          "const": "unverified",
+          "description": "地址字段保留原文，未核验其是否为具体街道地址或校区列表。"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
