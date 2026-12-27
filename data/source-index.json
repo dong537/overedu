@@ -937,6 +937,438 @@
           "fieldReviewStatus": "notReviewed"
         }
       ]
+    },
+    {
+      "id": "source-c5f0122b92ea9ab60877",
+      "name": "P03",
+      "type": "国际教育机构目录来源",
+      "host": "www.liuxue315.cn",
+      "use": "本批来源记录（60 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.liuxue315.cn/agency/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-155b167a744ff86fad4c",
+      "name": "P04",
+      "type": "国际教育机构目录来源",
+      "host": "www.eol.cn",
+      "use": "本批来源记录（169 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.eol.cn/news/yaowen/202608/t20260817_2765600.shtml",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-bf2c09b7a3723a4e1efa",
+      "name": "P05",
+      "type": "国际教育机构目录来源",
+      "host": "www.icef.com",
+      "use": "本批来源记录（47 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.icef.com/ias-directory/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-83260e2c0ff2718f4300",
+      "name": "P06",
+      "type": "国际教育机构目录来源",
+      "host": "www.airc-education.org",
+      "use": "本批来源记录（8 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.airc-education.org/agency-by-country/6",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-b847dcb64e86763e86b3",
+      "name": "P07",
+      "type": "国际教育机构目录来源",
+      "host": "www.jiaoyubao.cn",
+      "use": "本批来源记录（59 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.jiaoyubao.cn/list/bjts/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-88728e5baae8c46d2379",
+      "name": "P08",
+      "type": "国际教育机构目录来源",
+      "host": "www.jiaoyubao.cn",
+      "use": "本批来源记录（98 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.jiaoyubao.cn/baike/16395.html",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-b86efea2cd8d9ae2e454",
+      "name": "P09",
+      "type": "国际教育机构目录来源",
+      "host": "study.tas.gov.au",
+      "use": "本批来源记录（46 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://study.tas.gov.au/study/education-agents/find-an-agent/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-1be991a379cf103ecbe8",
+      "name": "P10",
+      "type": "国际教育机构目录来源",
+      "host": "www.act.gov.au",
+      "use": "本批来源记录（215 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.act.gov.au/education-and-training/international-students-and-temporary-visa-holders/registered-education-agents",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-16813f903df42233c29c",
+      "name": "P11",
+      "type": "国际教育机构目录来源",
+      "host": "www.monash.edu",
+      "use": "本批来源记录（278 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.monash.edu/study/how-to-apply/application-process/international-students/agent-database",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-d7d2966dec9559fac7da",
+      "name": "P12",
+      "type": "国际教育机构目录来源",
+      "host": "www.canterbury.ac.nz",
+      "use": "本批来源记录（23 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.canterbury.ac.nz/study/getting-started/getting-started-for-international-students/who-can-help-me",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-50784288a04b9eebb586",
+      "name": "P13",
+      "type": "国际教育机构目录来源",
+      "host": "www.op.ac.nz",
+      "use": "本批来源记录（31 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.op.ac.nz/international/apply-and-enrol/find-an-agent",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-258669f44048b3733ee5",
+      "name": "P14",
+      "type": "国际教育机构目录来源",
+      "host": "www.otago.ac.nz",
+      "use": "本批来源记录（26 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.otago.ac.nz/international/agents/university-of-otago-approved-education-representatives-and-sending-institutions-for-study-abroad",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-3550d46ba0ffaf7d9c83",
+      "name": "P15",
+      "type": "国际教育机构目录来源",
+      "host": "www.plymouth.ac.uk",
+      "use": "本批来源记录（15 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.plymouth.ac.uk/international/study/international-students-country-guides/china",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-8ec947e8fdc0accce4fc",
+      "name": "P16",
+      "type": "国际教育机构目录来源",
+      "host": "www.ncl.ac.uk",
+      "use": "本批来源记录（23 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.ncl.ac.uk/international/country/china/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-5e8b5dd83975ea9b4530",
+      "name": "P17",
+      "type": "国际教育机构目录来源",
+      "host": "www.st-andrews.ac.uk",
+      "use": "本批来源记录（6 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.st-andrews.ac.uk/subjects/entry/china/agents/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-f9f20e1586c494fbdb4c",
+      "name": "P18",
+      "type": "国际教育机构目录来源",
+      "host": "le.ac.uk",
+      "use": "本批来源记录（151 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://le.ac.uk/study/international-students/countries/asia/china/agents",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-90d089195a6871f8eac1",
+      "name": "P19",
+      "type": "国际教育机构目录来源",
+      "host": "www.rrc.ca",
+      "use": "本批来源记录（27 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.rrc.ca/international/agents/",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-fa8696948f27ec618a0b",
+      "name": "P20",
+      "type": "国际教育机构目录来源",
+      "host": "www.royalroads.ca",
+      "use": "本批来源记录（31 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.royalroads.ca/sites/default/files/2026-11/RRU_Authorized_Recruitment_Agents_2026.pdf",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-863aa13dff03e7a932ef",
+      "name": "P21",
+      "type": "国际教育机构目录来源",
+      "host": "connect.viu.ca",
+      "use": "本批来源记录（17 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://connect.viu.ca/international-agents",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-f9e38aee7244b375d661",
+      "name": "P22",
+      "type": "国际教育机构目录来源",
+      "host": "www.englishuk.com",
+      "use": "本批来源记录（8 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.englishuk.com/en/students/your-study-options/find-an-educational-agent/english-uk-partner-agency-directory",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-71959b4208c1a5a684b4",
+      "name": "P23",
+      "type": "国际教育机构目录来源",
+      "host": "web.archive.org",
+      "use": "本批来源记录（1319 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://web.archive.org/web/20191220053135id_/http://www.moe.gov.cn/jyb_sjzl/moe_364/moe_258/moe_442/tnull_5553.html",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-ffe81cb10d84882e01bd",
+      "name": "P24",
+      "type": "国际教育机构目录来源",
+      "host": "www.britishcouncil.cn",
+      "use": "本批来源记录（8216 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.britishcouncil.cn/en/study-uk/education-uk-certificate-agents",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-6fd304357e78c3f5960f",
+      "name": "P25",
+      "type": "国际教育机构目录来源",
+      "host": "www.gooverseas.com",
+      "use": "本批来源记录（17 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.gooverseas.com/study-abroad/summer",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-7921b4f57ae096a1dd50",
+      "name": "P26",
+      "type": "国际教育机构目录来源",
+      "host": "chinaeducationexpo.com",
+      "use": "本批来源记录（26 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://chinaeducationexpo.com/chinese/exhibition/list.php",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-98e8258384719ccbfd8e",
+      "name": "P27",
+      "type": "国际教育机构目录来源",
+      "host": "web.archive.org",
+      "use": "本批来源记录（28 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://web.archive.org/web/20260515083319id_/https://www.fobisia.org/our-members/affiliate-members/school-suppliers",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-0eed368b04e57038ed14",
+      "name": "P28",
+      "type": "国际教育机构目录来源",
+      "host": "www.ieo.cn",
+      "use": "本批来源记录（19 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.ieo.cn/schoollist",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
+    },
+    {
+      "id": "source-67f265d9a3dca61cdd39",
+      "name": "P29",
+      "type": "国际教育机构目录来源",
+      "host": "www.bossa-cossa.org",
+      "use": "本批来源记录（10 条，详情见数据包）",
+      "lastVerifiedOn": "2026-12-26",
+      "references": [
+        {
+          "url": "https://www.bossa-cossa.org/schools-agents",
+          "verifiedOn": "2026-12-26",
+          "updateStatus": "statusRecorded",
+          "fieldReviewStatus": "notReviewed"
+        }
+      ]
     }
   ]
 }
