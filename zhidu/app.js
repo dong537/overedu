@@ -1,4 +1,4 @@
-const { render: renderSchools, act: schoolClick } = window.overeduSchools;
+const { render: renderSchools, act: schoolClick, publishedProviderKind } = window.overeduSchools;
 const $ = (s) => document.querySelector(s),
   I = icons,
   modal = $("dialog");
@@ -164,7 +164,7 @@ function parse() {
   const p = new URLSearchParams(location.hash.slice(1)),
     s = { ...empty };
   for (const k of Object.keys(s)) if (p.has(k)) s[k] = p.get(k);
-  if (s.record) s.view = "schools";
+  if (s.record || (!p.has("view") && s.region)) s.view = "schools";
   s.tab = (+s.tab) in tabs ? +s.tab : 0;
   s.page = Math.max(1, parseInt(s.page) || 1);
   return s;
@@ -438,6 +438,12 @@ function tray() {
 function render() {
   const r = byId(state.id),
     t = r?.type ?? state.tab;
+  const schools = state.view === "schools";
+  const providers = schools && (
+    state.kind === publishedProviderKind ||
+    state.record.startsWith("commercial-name-") ||
+    state.record.startsWith("service-provider-")
+  );
   modal.close();
   $("#profile").hidden = !r;
   $("body > .hero").hidden = !!r;
@@ -449,7 +455,9 @@ function render() {
   }
   $("nav").innerHTML = tabs
     .slice(0, 5)
-    .map((v, i) => button("tab", i, v, i === t ? "on" : ""))
+    .map((v, i) => i === 1 && publishedProviderKind
+      ? button("providers", 1, v, providers ? "on" : "")
+      : button("tab", i, v, !schools && i === t ? "on" : ""))
     .join("");
   $(".tools").innerHTML = [5, 6]
     .map((i) =>
@@ -461,16 +469,14 @@ function render() {
       ),
     )
     .join("");
-  const schools = state.view === "schools";
   $("nav").children[0].insertAdjacentHTML(
     "afterend",
-    button("schools", 1, "学校查询"),
+    button("schools", 1, "学校查询", schools && !providers ? "on" : ""),
   );
   $("#sch").hidden = !schools;
   if (!schools) $("#sch").innerHTML = "";
   if (portalRender()) return;
   if (schools) {
-    $("nav [data-schools]").classList.add("on");
     $("#directory").hidden =
       $("body > .hero").hidden =
       $("#tray").hidden =
@@ -540,6 +546,9 @@ document.onclick = async (e) => {
   if (portalClick(k, v, b)) return;
   if (detailClick(k, v, b)) return;
   switch (k) {
+    case "providers":
+      update({ view: "schools", kind: publishedProviderKind }, true);
+      break;
     case "tab":
       update({ tab: +v }, true);
       window.scrollTo(0, 0);

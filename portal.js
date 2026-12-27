@@ -192,7 +192,7 @@ ${button("demo", role ? "org" : "student", role ? "一键体验机构后台" : "
 }
 function portalRender() {
   utility();
-  $("nav .on")?.classList.toggle("on", !state.view);
+  if (state.view !== "schools") $("nav .on")?.classList.toggle("on", !state.view);
   const page = state.view,
     desk = $("#desk"),
     on = Object.hasOwn(screens, page) && !state.id;

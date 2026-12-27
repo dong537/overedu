@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "官网核验院校补充目录",
+  "type": "object",
+  "required": ["schemaVersion", "verifiedOn", "records"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "verifiedOn": { "type": "string", "format": "date" },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/institution" }
+    }
+  },
+  "$defs": {
+    "institution": {
+      "type": "object",
+      "required": [
+        "id", "recordType", "name", "nameZh", "nameZhStatus", "nameEn",
+        "nameEnStatus", "country", "source", "sourceUrl", "website"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^institution-[0-9a-f]{24}$" },
+        "recordType": { "const": "institution" },
+        "name": { "type": "string", "minLength": 1 },
+        "nameZh": { "type": "string", "minLength": 1 },
+        "nameZhStatus": { "const": "reference" },
+        "nameZhMethod": { "type": "string", "minLength": 1 },
+        "nameEn": { "type": "string", "minLength": 1 },
+        "nameEnStatus": { "const": "source" },
+        "nameEnMethod": { "type": "string", "minLength": 1 },
+        "country": { "type": "string", "minLength": 1 },
+        "city": { "type": "string" },
+        "entityType": { "type": "string" },
+        "source": { "type": "string", "minLength": 1 },
+        "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "website": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "nameEnSourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "aliases": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
