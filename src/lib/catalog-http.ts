@@ -5,7 +5,7 @@ export function catalogJson(body: unknown, status = 200): Response {
   return Response.json(body, {
     status,
     headers: {
-      "Cache-Control": scope === "private-full" ? "private, no-store" : "public, max-age=60, stale-while-revalidate=300",
+      "Cache-Control": status >= 400 || scope === "private-full" ? "private, no-store" : "public, max-age=60, stale-while-revalidate=300",
       "X-Robots-Tag": "noindex, nofollow",
       "X-Content-Type-Options": "nosniff",
       "Access-Control-Allow-Origin": "https://dong537.github.io",

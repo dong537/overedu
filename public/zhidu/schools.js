@@ -54,16 +54,87 @@ const schoolModule = (() => {
     ranking: "大学排名",
     program: "专业项目",
     jointEducation: "中外合作办学",
+    commercialInstitution: "机构名称索引",
+    serviceProvider: "教育宝地址清单",
+  };
+  const commercialTypes = {
+    studyAbroadAgency: "留学机构",
+    educationServiceOrganization: "教育服务机构",
+    authorizedEducationAgent: "教育代理名录",
+    agentRelation: "院校代理关系",
+    lead: "机构线索",
+    schoolOperator: "办学运营主体",
+    historicalDirectoryEntry: "历史名录",
+    internationalEducationAgency: "国际教育代理机构",
+    usEducationAgent: "美国教育代理机构",
+  };
+  const commercialFields = {
+    recordId: "公开记录 ID",
+    sourceId: "来源编号",
+    organizationNameRaw: "机构名称原文",
+    sourceLegalName: "来源登记名称",
+    countryEn: "国家或地区（英文）",
+    province: "省州",
+    regionCode: "地区代码",
+    relationTarget: "关联机构或项目",
+    recordStatus: "来源状态原文",
+    observedAt: "观察时间",
+    checkedAt: "核验时间",
+    sourceCheckedAt: "来源核验时间",
+    sourceObservedAt: "来源观察时间",
+    sourceYear: "来源年份",
+    sourcePublishedAt: "来源发布时间",
+    sourcePublicationDate: "来源发布日期",
+    rosterAsOf: "名录截至日期",
+    archiveCapturedAt: "归档时间",
+    archiveSnapshotDate: "归档日期",
+    archiveSnapshotTimestampUtc: "归档时间（UTC）",
+    directorySection: "名录栏目",
+    sourceCategoryRaw: "来源分类原文",
+    sourceRegionLabel: "来源地区原文",
+    sourceRowType: "来源条目类型",
+    currentMembershipStatus: "来源会员状态",
+    operatorRelation: "办学主体关系",
+    qualificationStatusRaw: "资质状态原文",
+    qualificationCertificateNumberRaw: "证书编号原文",
+    qualificationCertificateExpiryRaw: "证书有效期原文",
+    firstCertificateIssueDateRaw: "首次发证日期原文",
+    certificateStatusCategoryRaw: "证书状态类别原文",
+    sourcePageDisplayedDate: "来源页面显示日期",
+    schoolNameRaw: "学校名称原文",
+    schoolTypeRaw: "学校类型原文",
+    sourceOfficialListUrl: "官方名录链接",
+    sourceOfficialDetailUrl: "官方详情链接",
+    sourceDetailUrl: "来源详情链接",
+    originalOfficialUrl: "原官方链接",
+    ieoSchoolUrl: "学校条目链接",
+    crossCheckArchiveUrl: "交叉核验归档链接",
+    sourceListPosition: "名录顺序",
+    sourcePosition: "来源位置",
+    sourcePositionOnPage: "页内位置",
+    sourcePageNumber: "来源页码",
   };
   const fields = {
     recordType: "记录类型",
     id: "稳定记录 ID",
     name: "名称",
-    nameEnRaw: "英文名称",
+    nameZhRaw: "中文名称原文",
+    nameEnRaw: "英文名称原文",
+    nameZh: "中文名称",
+    nameEn: "英文名称",
+    nameZhStatus: "中文名称依据",
+    nameEnStatus: "英文名称依据",
+    nameZhSourceUrl: "中文名称出处",
+    nameEnSourceUrl: "英文名称出处",
+    nameZhMethod: "中文名称映射方式",
+    nameEnMethod: "英文名称映射方式",
     country: "国家或地区",
     region: "地区",
     city: "城市",
+    citySub: "来源城市标识",
     address: "地址",
+    addressRaw: "地址（来源原文）",
+    campusName: "校区名称（来源原文）",
     entityType: "类型",
     source: "数据来源",
     website: "官方网站",
@@ -73,6 +144,11 @@ const schoolModule = (() => {
     sourceRecordNumber: "来源记录序号（本地追溯）",
     sourceRecordKey: "来源记录键（本地追溯）",
     sourceRecordId: "来源数据记录 ID",
+    sourceCategory: "来源分类代码",
+    sourceCategoryName: "服务类型",
+    verificationStatus: "机构核验状态",
+    sourceObservedAt: "来源观察时间",
+    addressSemanticStatus: "地址字段语义核验状态",
     sourceRecordType: "来源记录类型",
     sourceSession: "来源届次",
     foundingYear: "创办年份",
@@ -180,6 +256,7 @@ const schoolModule = (() => {
     retrievedAtUtc: "采集时间（UTC）",
     sourceFieldLabelsRaw: "来源字段标签（原始 JSON）",
     sourceFieldsRaw: "来源原始字段（JSON）",
+    aliases: "校名别名",
   };
   const evidenceFields = {
     campus: "校区",
@@ -208,8 +285,21 @@ const schoolModule = (() => {
   const configuredSource = document.querySelector('meta[name="overedu-source"]')?.content;
   const sourceUrl = configuredSource ? new URL(configuredSource, location.href) : null;
   const catalogApi = /\/api\/catalog$/.test(sourceUrl?.pathname || "") ? sourceUrl.href : null;
+  const providerMeta = document.querySelector('meta[name="overedu-service-providers"]');
+  const staticProviderUrl = providerMeta?.content && location.protocol !== "file:" ? new URL(providerMeta.content, location.href) : null;
+  const staticProviderCount = providerMeta?.dataset.count ? Number(providerMeta.dataset.count) : undefined;
+  const isServiceProviderId = (id) => /^service-provider-(studyAbroad|examTraining)-[a-f0-9]{24}$/.test(id);
+  let staticProviderDataset, staticProviderRecords = [];
+  const commercialMeta = document.querySelector('meta[name="overedu-commercial-directory"]');
+  const commercialUrl = commercialMeta?.content && location.protocol !== "file:" ? new URL(commercialMeta.content, location.href) : null;
+  const isCommercialId = (id) => /^commercial-name-[a-f0-9]{24}$/.test(id);
+  const publishedProviderKind = commercialUrl ? "commercialInstitution" : staticProviderUrl ? "serviceProvider" : "";
+  let commercialDataset, commercialRecords = [], commercialById = new Map(), commercialOptions;
   const catalogRequests = new Map();
   const catalogResults = new Map();
+  const catalogCache = new Map();
+  const catalogCacheLimit = 24;
+  const catalogCacheMs = 60_000;
   const isOnlineCatalog = () => Boolean(catalogApi) && typeof offlineSchools === "undefined";
   const formatCount = (number) => Number(number).toLocaleString("zh-CN");
   function dataFile(name) {
@@ -217,19 +307,112 @@ const schoolModule = (() => {
     return new URL(name, new URL(configuredSource || "data/catalog-preview.json", location.href)).href;
   }
 
+  function serviceProviderFile(name) {
+    return staticProviderUrl ? new URL(name, staticProviderUrl).href : dataFile(name);
+  }
+
+  function getStaticProviders() {
+    if (!staticProviderUrl) return null;
+    const result = catalogResult("serviceProviders", staticProviderUrl.href);
+    if (!result) return null;
+    const dataset = result.data;
+    if (dataset?.datasetId !== "international-education-service-providers" || !Array.isArray(dataset.records)) {
+      return { status: 503 };
+    }
+    if (staticProviderDataset !== dataset) {
+      staticProviderDataset = dataset;
+      staticProviderRecords = dataset.records.map((record) => adapt(record));
+    }
+    return { data: dataset };
+  }
+
+  const normalize = (value) => value.normalize("NFKC").trim().toLowerCase();
+  const commercialRegions = new Map(Object.entries({
+    ...places, China: "中国内地", "Hong Kong": "中国香港", Macao: "中国澳门", Macau: "中国澳门",
+  }));
+  const commercialRegion = (country) => commercialRegions.get(country) || country;
+  const commercialSource = (id) => commercialDataset?.sources[id] ? `${id} · ${commercialDataset.sources[id]}` : id;
+  const isLocalKind = (kind) => (commercialUrl && kind === "commercialInstitution") ||
+    (staticProviderUrl && kind === "serviceProvider");
+  const providerKind = (id) => isCommercialId(id) ? "commercialInstitution" : isServiceProviderId(id) ? "serviceProvider" : "";
+  const isProviderView = ({ record, kind }) => Boolean(record ? providerKind(record) : isLocalKind(kind));
+  const commercialFile = (name) => new URL(`../${name}`, commercialUrl).href;
+
+  function getCommercialDirectory() {
+    const indexUrl = new URL(commercialUrl.href);
+    if ("DecompressionStream" in window) indexUrl.pathname += ".gz";
+    const result = catalogResult("commercialDirectory", indexUrl.href);
+    if (!result || result.status) return result;
+    const index = result.data;
+    if (index?.schemaVersion !== 1 || !Array.isArray(index.records) || !index.sources ||
+        !/^[a-f0-9]+$/.test(index.version) || index.exactNameCount !== index.records.length) {
+      return { status: 503 };
+    }
+    if (commercialDataset === index) return result;
+    commercialDataset = index;
+    const regionCounts = new Map();
+    commercialRecords = index.records.map((group) => {
+      const { organizationId: id, organizationNameRaw: name, countries, cities, sourceIds, entityTypes } = group;
+      const provinces = group.provinces || [];
+      const locations = unique([...countries.map(commercialRegion), ...provinces, ...cities.map(commercialRegion)]);
+      for (const region of unique([...countries.map(commercialRegion), ...provinces, ...cities.map(commercialRegion)])) {
+        regionCounts.set(region, (regionCounts.get(region) || 0) + 1);
+      }
+      const source = commercialSource(sourceIds[0]) + (sourceIds.length > 1 ? ` 等 ${sourceIds.length} 个来源` : "");
+      const terms = normalize([name, ...locations, ...countries, ...sourceIds.map(commercialSource), ...entityTypes.map((type) => commercialTypes[type])].join(" "));
+      return {
+        r: { id },
+        group,
+        kind: "commercialInstitution",
+        name,
+        extra: `${formatCount(group.sourceRecordCount)} 条来源记录 · ${unique(entityTypes.map((type) => commercialTypes[type])).join("、")}`,
+        region: locations.slice(0, 3).join(" · "),
+        source,
+        terms,
+      };
+    });
+    commercialById = new Map(commercialRecords.map((row) => [row.r.id, row]));
+    commercialOptions = {
+      region: [...regionCounts.keys()].sort((a, b) => regionCounts.get(b) - regionCounts.get(a) || a.localeCompare(b, "zh-CN")),
+      source: Object.keys(index.sources).sort(),
+      facet: Object.keys(commercialTypes),
+    };
+    return result;
+  }
+
+  function matchesCommercialGroup(group) {
+    if (!state.region && !state.source && !state.facet) return true;
+    const occurrences = group.facets || [[group.sourceIds[0], group.entityTypes[0], group.countries[0], group.provinces?.[0]]];
+    return occurrences.some(([source, type, country, province, city]) =>
+      (!state.source || source === state.source) &&
+      (!state.facet || type === state.facet) &&
+      (!state.region || commercialRegion(country) === state.region || province === state.region || commercialRegion(city) === state.region),
+    );
+  }
+
   function invalidateCatalog() {
     for (const request of catalogRequests.values()) request.controller.abort();
     catalogRequests.clear();
     catalogResults.clear();
+    catalogCache.clear();
   }
 
   function catalogResult(slot, path, onSettled) {
-    const cached = catalogResults.get(slot);
     const previous = catalogRequests.get(slot);
     if (previous?.path === path) return null;
     previous?.controller.abort();
     catalogRequests.delete(slot);
-    if (cached?.path === path) return cached;
+    const latest = catalogResults.get(slot);
+    if (latest?.path === path && latest.status) return latest;
+    const cached = catalogCache.get(path);
+    if (cached) {
+      catalogCache.delete(path);
+      if (cached.expires > Date.now()) {
+        catalogCache.set(path, cached);
+        catalogResults.set(slot, cached);
+        return cached;
+      }
+    }
     const controller = new AbortController();
     const active = { path, controller };
     catalogRequests.set(slot, active);
@@ -238,11 +421,21 @@ const schoolModule = (() => {
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
     }).then(async (response) => {
       if (!response.ok) return { status: response.status };
+      if (new URL(path, location.href).pathname.endsWith(".json.gz")) {
+        const stream = new Blob([await response.arrayBuffer()]).stream()
+          .pipeThrough(new DecompressionStream("gzip"));
+        return { data: await new Response(stream).json() };
+      }
       return { data: await response.json() };
     }).catch(() => ({ status: 503 })).then((result) => {
       if (catalogRequests.get(slot) !== active) return;
       catalogRequests.delete(slot);
-      catalogResults.set(slot, { path, ...result });
+      const entry = { path, ...result, expires: Date.now() + catalogCacheMs };
+      catalogResults.set(slot, entry);
+      if (result.data) {
+        catalogCache.set(path, entry);
+        if (catalogCache.size > catalogCacheLimit) catalogCache.delete(catalogCache.keys().next().value);
+      }
       if (onSettled) {
         onSettled();
         return;
@@ -260,8 +453,10 @@ const schoolModule = (() => {
     return null;
   }
 
-  function catalogList(slot, params) {
-    return catalogResult(slot, `${catalogApi}?${new URLSearchParams(params)}`);
+  function catalogListUrl(params) {
+    const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== ""));
+    if (params.ids === "") query.set("ids", "");
+    return `${catalogApi}?${query}`;
   }
 
   function catalogStatus(result, label) {
@@ -273,26 +468,58 @@ const schoolModule = (() => {
     return `<div class="blank" role="status"><p>${message}</p>${retry}</div>`;
   }
 
+  const nameStatus = { source: "来源核对", reference: "参考译名" };
+  const containsHan = (value) => /\p{Script=Han}/u.test(value || "");
+  function institutionNames(record, alias) {
+    const originalIsChinese = containsHan(record.name) && record.country !== "日本";
+    const nameZh = record.nameZh || record.nameZhRaw || (originalIsChinese ? record.name : containsHan(alias) ? alias : "");
+    const nameEn = record.nameEn || record.nameEnRaw || (originalIsChinese && !containsHan(alias) ? alias : "");
+    return {
+      nameZh,
+      nameEn,
+      referenceZh: nameZh && (record.nameZh ? record.nameZhStatus === "reference" : !record.nameZhRaw && !originalIsChinese),
+      referenceEn: nameEn && (record.nameEn ? record.nameEnStatus === "reference" : !record.nameEnRaw),
+    };
+  }
+
+  function nameHeading(x) {
+    const lang = x.names?.nameZh ? "zh" : x.names?.nameEn === x.name ? "en" : "";
+    const reference = lang === "zh" ? x.names.referenceZh : lang === "en" && x.names.referenceEn;
+    return (lang ? `<span lang="${lang}">${esc(x.name)}</span>` : esc(x.name)) +
+      (reference ? ' <span class="name-reference">参考译名</span>' : "");
+  }
+
+  function nameSubtitle(x) {
+    if (!x.names?.nameEn || x.names.nameEn === x.name) return esc(x.extra);
+    return `<span lang="en">${esc(x.names.nameEn)}</span>${x.names.referenceEn ? ' <span class="name-reference">参考译名</span>' : ""}`;
+  }
+
   function adapt(r, isDatabaseCatalog = false) {
-    const [alias, country, photo, city] = Object.hasOwn(colleges, r.name)
+    const [alias, country, photo, knownCity] = Object.hasOwn(colleges, r.name)
       ? colleges[r.name]
       : [];
+    const city = r.city || knownCity;
     const kind = r.recordType,
       region =
-        kind === "program"
-          ? isDatabaseCatalog ? r.country || (r.countryId != null ? `来源 ID ${r.countryId}` : null) : places[r.countryId]
-          : kind === "jointEducation"
-            ? r.province
-            : country || places[r.country] || r.country || r.region;
-    const name = (kind === "ranking" && alias ? alias : r.name) || r.nameEnRaw || "名称未收录";
+        kind === "serviceProvider"
+          ? city
+          : kind === "program"
+            ? isDatabaseCatalog ? r.country || (r.countryId != null ? `来源 ID ${r.countryId}` : null) : places[r.countryId]
+            : kind === "jointEducation"
+              ? r.province
+              : country || places[r.country] || r.country || r.region;
+    const names = kind === "institution" ? institutionNames(r, alias) : null;
+    const name = names?.nameZh || (kind === "ranking" && alias ? alias : r.name) || names?.nameEn || r.nameEnRaw || "名称未收录";
     const extra =
-      kind === "institution"
-        ? alias || r.nameEnRaw || r.entityType
-        : kind === "program"
-          ? r.institutionName
-          : kind === "ranking"
-            ? [r.year, r.source, r.board, r.subject].filter(Boolean).join(" · ")
-            : r.educationLevelRaw;
+      kind === "serviceProvider"
+        ? r.addressRaw
+        : kind === "institution"
+          ? (names.nameEn !== name && names.nameEn) || r.entityType
+          : kind === "program"
+            ? r.institutionName
+            : kind === "ranking"
+              ? [r.year, r.source, r.board, r.subject].filter(Boolean).join(" · ")
+              : r.educationLevelRaw;
     const facet =
       kind === "ranking"
         ? String(r.year || "年份未收录")
@@ -300,7 +527,9 @@ const schoolModule = (() => {
           ? r.entityType
           : kind === "program"
             ? r.institutionName
-            : r.kind;
+            : kind === "serviceProvider"
+              ? r.sourceCategoryName
+              : r.kind;
     const badge =
       kind === "ranking"
         ? r.rankRaw && "排名 " + r.rankRaw
@@ -310,6 +539,8 @@ const schoolModule = (() => {
     const terms = [
       r.name === "麻省理工学院" || alias === "麻省理工学院" ? "MIT" : "",
       name,
+      names?.nameEn,
+      ...(typeof r.aliases === "string" ? r.aliases.split(";").map((value) => value.trim()) : []),
       extra,
       labels[kind],
       region,
@@ -319,11 +550,13 @@ const schoolModule = (() => {
       ...Object.values(r),
     ]
       .join(" ")
+      .normalize("NFKC")
       .toLowerCase();
     return {
       r,
       kind,
       name,
+      names,
       region,
       photo,
       city,
@@ -421,7 +654,7 @@ const schoolModule = (() => {
       "schoolstar",
       x.r.id,
       "Star",
-      yes ? "取消学校收藏" : "收藏此记录",
+      yes ? "取消收藏此记录" : "收藏此记录",
       yes ? "saved" : "star",
     );
   };
@@ -433,7 +666,7 @@ const schoolModule = (() => {
     `<span class="badges"><i>${labels[x.kind]}</i>${x.badge ? `<i>${esc(x.badge)}</i>` : ""}</span>`;
   function thumb(x) {
     const pic = x.photo ? asset(x.photo) : null;
-    return `<span class="pic ${x.kind}" ${pic ? `style="background-image:url(${pic})"` : ""}>${pic ? "" : I[{ ranking: "LineChart", institution: "Building2", program: "GraduationCap", jointEducation: "BookOpen" }[x.kind]]}</span>`;
+    return `<span class="pic ${x.kind}" ${pic ? `style="background-image:url(${pic})"` : ""}>${pic ? "" : I[{ ranking: "LineChart", institution: "Building2", program: "GraduationCap", jointEducation: "BookOpen", serviceProvider: "Building2", commercialInstitution: "Building2" }[x.kind]]}</span>`;
   }
 
   function referenceFile(record) {
@@ -509,14 +742,15 @@ const schoolModule = (() => {
 
   function showDetails(x, preparedOn = data?.preparedOn, scope = data?.scope || "sample", references) {
     const r = x.r;
-    const related = scope === "sample" ? records : [];
+    const isProvider = r.recordType === "serviceProvider";
+    const related = scope === "sample" && !isProvider ? records : [];
     const same = related.filter(
       (i) =>
         i !== x &&
-        (i.name === x.name ||
+        (i.r.name === r.name ||
           (i.r.institutionName && i.r.institutionName === r.institutionName) ||
-          i.r.institutionName === x.name ||
-          r.institutionName === i.name),
+          i.r.institutionName === r.name ||
+          r.institutionName === i.r.name),
     );
     const group = same.length
       ? same
@@ -528,18 +762,24 @@ const schoolModule = (() => {
         const missing = value == null || value === "";
         const display = missing
           ? "当前记录未收录"
-          : ["website", "officialProgramUrl", "sourceCatalogUrl", "sourceUrl"].includes(key)
+          : ["website", "officialProgramUrl", "sourceCatalogUrl", "sourceUrl", "nameZhSourceUrl", "nameEnSourceUrl"].includes(key)
             ? urlLink(value, "打开链接")
-            : esc(typeof value === "object" ? JSON.stringify(value) : value);
+            : key === "verificationStatus" && value === "unverified"
+              ? "未独立核验"
+            : key === "addressSemanticStatus" && value === "unverified"
+              ? "地址字段含义未核验"
+            : esc(typeof value === "object" ? JSON.stringify(value) : (key === "nameZhStatus" || key === "nameEnStatus") && Object.hasOwn(nameStatus, value) ? nameStatus[value] : value);
         const label = fields[key] || `未映射字段（${key}）`;
         return `<div><dt>${esc(label)}</dt><dd${missing ? ' class="missing-value"' : ""}>${display}</dd></div>`;
       })
       .join("");
-    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${esc(x.name)}</h1><p>${esc(x.extra)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><p class="field-count">已展示 ${Object.keys(r).length} 个字段，空值标记为“当前记录未收录”</p><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
+    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${nameHeading(x)}</h1><p>${nameSubtitle(x)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><p class="field-count">已展示 ${Object.keys(r).length} 个字段，空值标记为“当前记录未收录”</p><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
     const sidebar =
       panel(
         "数据来源",
-         `<b>${esc(x.source || "来源未标注")}</b><p>${catalogScopeLabel(scope)} ${esc(preparedOn || "日期未标注")}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
+        isProvider
+          ? `<b>${esc(x.source || "来源未标注")}</b><p>机构、校区与地址来自教育宝地址清单。地址保留来源原文，核验状态见详情。</p>`
+          : `<b>${esc(x.source || "来源未标注")}</b><p>${catalogScopeLabel(scope)} ${esc(preparedOn || "日期未标注")}。排名年份、申请条件和办学许可请以来源页面为准。</p>`,
       ) +
       (group.length
         ? panel(
@@ -550,7 +790,7 @@ const schoolModule = (() => {
                 button(
                   "schoolitem",
                   i.r.id,
-                  `<span>${esc(i.name)}<small>${esc(i.extra)}</small></span>${I.ChevronRight}`,
+                  `<span>${nameHeading(i)}<small>${nameSubtitle(i)}</small></span>${I.ChevronRight}`,
                   "related",
                 ),
               )
@@ -558,13 +798,71 @@ const schoolModule = (() => {
           )
         : "");
     const supplemental = referenceFile(r) ? `<div id="record-references" data-record-id="${esc(r.id)}"${references ? "" : ' data-static aria-live="polite" tabindex="-1"'}>${references ? referencePanel(r, references) : localReferences(r)}</div>` : "";
-    return `<div class="wrap"><div class="crumb">${button("schoolback", 1, I.ChevronLeft + "返回列表")}${button("schools", 1, "学校查询")}${I.ChevronRight}${labels[x.kind]}</div>${layout(main + supplemental, sidebar)}</div>`;
+    return `<div class="wrap"><div class="crumb">${button("schoolback", 1, I.ChevronLeft + "返回列表")}${button("schools", 1, "信源目录")}${I.ChevronRight}${labels[x.kind]}</div>${layout(main + supplemental, sidebar)}</div>`;
   }
+
+  function commercialDetails(group, sourceRecords) {
+    const id = group.r.id;
+    const name = group.name;
+    const main = `<section class="panel block"><div class="rowline">${badgeRow(group)}${fave(group)}</div><h1>${esc(name)}</h1>
+      <p>${formatCount(sourceRecords.length)} 条来源记录 · ${formatCount(group.group.sourceIds.length)} 个来源</p>
+      <div class="ops">${button("schooljson", id, "下载来源记录 JSON", "outline")}</div></section>`;
+    const sections = sourceRecords.map((record) => {
+      const fieldsList = Object.entries(record).map(([key, value]) => {
+        const label = commercialFields[key] || fields[key] || key;
+        const text = key === "entityType" ? commercialTypes[value] || value : value;
+        const display = typeof text === "string" && /^https?:\/\/[^\s]+$/i.test(text) ? urlLink(text, text) : esc(text);
+        return `<div><dt>${esc(label)}</dt><dd>${display}</dd></div>`;
+      }).join("");
+      return `<section class="panel block commercial-record"><h2>${esc(commercialSource(record.sourceId))}</h2>
+        <p>${esc(commercialTypes[record.entityType] || record.entityType)} · ${esc(record.recordStatus)}</p>
+        <div class="ops">${urlLink(record.sourceUrl, "查看原始出处")}</div>
+        <details><summary>查看全部公开字段（${Object.keys(record).length} 项）</summary><dl>${fieldsList}</dl></details></section>`;
+    }).join("");
+    const sidebar = panel("收录口径", `<p>目录按来源名称原文精确分组，同名条目可能来自不同主体、品牌、分支或历史名录。</p><p>经营、资质及授权的有效状态请回查对应来源。</p><a href="${esc(commercialFile("commercial-institutions-manifest.json"))}">查看公开数据清单</a>`);
+    return `<div class="wrap"><div class="crumb">${button("schoolback", 1, I.ChevronLeft + "返回列表")}${I.ChevronRight}${labels.commercialInstitution}</div>
+      ${layout(main + sections, sidebar)}</div>`;
+  }
+
+  function renderCommercialDetails(box, id, directory) {
+    const group = directory?.data && commercialById.get(id);
+    const detailPath = group && new URL(`details/${id.split("-").at(-1).slice(0, 2)}.json?v=${directory.data.version}`, commercialUrl);
+    const detail = detailPath && catalogResult("commercialDetail", detailPath.href);
+    const rows = detail?.data?.[id];
+    if (Array.isArray(rows) && rows.length === group.group.sourceRecordCount) {
+      document.title = group.name + " · 机构名称索引";
+      box.innerHTML = commercialDetails(group, rows);
+      return;
+    }
+    const status = detail?.data ? { status: 503 } : detail || (directory?.data && !group ? { status: 404 } : directory);
+    box.innerHTML = `<div class="wrap panel">${catalogStatus(status, "正在读取机构来源记录…")}${button("schoolback", 1, "返回目录", "blue")}</div>`;
+  }
+
   function render(loaded = false) {
     const box = $("#sch");
     document.title = "国际教育信源目录 · 知渡留学";
-    const isRemote = isOnlineCatalog();
-    if (!isRemote && !data) {
+    const kind = state.record ? providerKind(state.record) : state.kind;
+    const useStaticProviders = Boolean(staticProviderUrl) && kind === "serviceProvider";
+    const useCommercialDirectory = Boolean(commercialUrl) && kind === "commercialInstitution";
+    const isRemote = isOnlineCatalog() && !useStaticProviders && !useCommercialDirectory;
+    const commercialResult = useCommercialDirectory ? getCommercialDirectory() : null;
+    if (useCommercialDirectory && state.record) {
+      renderCommercialDetails(box, state.record, commercialResult);
+      return;
+    }
+    const providerResult = useStaticProviders ? getStaticProviders() : null;
+    if (useStaticProviders && state.record) {
+      const row = providerResult?.data && staticProviderRecords.find((item) => item.r.id === state.record);
+      if (row) {
+        document.title = row.name + " · 国际教育信源目录";
+        box.innerHTML = showDetails(row);
+      } else {
+        const status = providerResult?.data ? { status: 404 } : providerResult;
+        box.innerHTML = `<div class="wrap panel">${catalogStatus(status, "正在读取机构记录…")}${button("schoolback", 1, "返回目录", "blue")}</div>`;
+      }
+      return;
+    }
+    if (!isRemote && !useStaticProviders && !useCommercialDirectory && !data) {
       box.innerHTML = `<div class="wrap panel blank">${I.GraduationCap}<p>${esc(origin || "正在加载公开信源目录…")}</p>${loaded ? button("screload", 1, "重新加载", "blue") : ""}</div>`;
       if (!loading && !loaded) load();
       return;
@@ -590,33 +888,49 @@ const schoolModule = (() => {
       return;
     }
     const ids = saved();
-    const full = isRemote ? catalogList("list", {
+    const listParams = {
       type: state.kind || "all",
       q: state.q,
       region: state.region,
       source: state.source,
       facet: state.facet,
       page: state.page,
-      ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
-    }) : null;
+      ...(state.saved ? { ids: ids.filter((id) => !isCommercialId(id)).slice(0, 100).join(",") } : {}),
+    };
+    let full = isRemote ? catalogResult("list", catalogListUrl(listParams)) : null;
+    if (staticProviderUrl && full?.status === 400 && state.saved && ids.some(isServiceProviderId)) {
+      const remoteIds = ids.filter((id) => !providerKind(id)).slice(0, 100).join(",");
+      full = catalogResult("legacySaved", catalogListUrl({ ...listParams, ids: remoteIds }));
+    }
     const remote = full?.data;
+    const localResult = useStaticProviders ? providerResult : commercialResult;
+    const availableRecords = useCommercialDirectory ? commercialResult?.data ? commercialRecords : []
+      : useStaticProviders ? providerResult?.data ? staticProviderRecords : [] : records;
     const base = state.saved
-      ? records.filter((i) => ids.includes(i.r.id))
-      : records;
+      ? availableRecords.filter((i) => ids.includes(i.r.id))
+      : availableRecords;
     const scope = base.filter((i) => !state.kind || i.kind === state.kind);
-    const words = state.q.trim().toLowerCase().split(/\s+/);
+    const words = normalize(state.q).split(/\s+/);
     const matches = scope.filter(
       (i) =>
-        ["source", "region", "facet"].every(
+        (useCommercialDirectory ? matchesCommercialGroup(i.group) : ["source", "region", "facet"].every(
           (k) => !state[k] || state[k] === i[k],
-        ) && words.every((w) => i.terms.includes(w)),
+        )) && words.every((w) => i.terms.includes(w)),
     );
     const pages = isRemote ? remote?.pageCount ?? 0 : Math.ceil(matches.length / pageSize),
       page = isRemote ? remote?.page ?? state.page : Math.min(state.page, pages || 1);
     const filterData = remote || catalogResults.get("list")?.data;
-    const categories = ["", ...Object.keys(labels)]
+    const categories = ["", ...Object.keys(labels).filter((k) => k !== "commercialInstitution" || commercialUrl)]
       .map((k) => {
-        const count = isRemote ? filterData?.counts?.[k || "all"] : base.filter((i) => !k || i.kind === k).length;
+        let count;
+        if (k === "commercialInstitution") {
+          count = state.saved ? ids.filter(isCommercialId).length : commercialDataset?.exactNameCount ?? commercialMeta.dataset.count;
+        } else if (staticProviderUrl && k === "serviceProvider") {
+          count = state.saved ? ids.filter(isServiceProviderId).length : staticProviderDataset?.records.length ?? staticProviderCount;
+        } else {
+          count = isRemote || isLocalKind(state.kind) ? filterData?.counts?.[k || "all"]
+            : base.filter((i) => !k || i.kind === k).length;
+        }
         return button(
           "sckind",
           k,
@@ -626,20 +940,43 @@ const schoolModule = (() => {
         );
       })
       .join("");
-    const hero = `<section class="hero"><div class="wrap"><h1>国际教育信源，<em>一站检索</em></h1><form id="schoolfind">${I.Search}<input aria-label="搜索公开信源" type="search" maxlength="100" placeholder="搜索院校、排名、专业、合作项目或来源" value="${esc(state.q)}"><button class="primary">搜索</button></form><div class="hot">热门查询${["剑桥大学", "牛津大学", "金融", "同济大学"].map((t) => button("schot", t, t)).join("")}</div></div></section>`;
+    const searchPlaceholder = useCommercialDirectory ? "搜索机构名、国家、城市或来源" : state.kind === "serviceProvider"
+      ? "搜索机构名、城市、校区或地址" : "搜索中英文校名、缩写、专业或来源";
+    const hotSearches = isLocalKind(state.kind) ? "" : `<div class="hot">热门查询${["MIT", "剑桥大学", "牛津大学", "金融"].map((t) => button("schot", t, t)).join("")}</div>`;
+    const title = isLocalKind(state.kind) ? labels[state.kind] : "国际教育信源，<em>一站检索</em>";
+    const hero = `<section class="hero"><div class="wrap"><h1>${title}</h1><form id="schoolfind">${I.Search}<input aria-label="搜索公开信源" type="search" maxlength="100" placeholder="${searchPlaceholder}" value="${esc(state.q)}"><button class="primary">搜索</button></form>${hotSearches}</div></section>`;
     const facets = (k, t, n) => {
-      if (!isRemote) return filter(k, t, unique(scope.map((i) => i[k])), n);
-      const options = filterData?.filters[k] || [];
+      if (!isRemote && !useCommercialDirectory) return filter(k, t, unique(scope.map((i) => i[k])), n);
+      const options = useCommercialDirectory ? commercialResult?.data && commercialOptions[k] || [] : filterData?.filters[k] || [];
       const values = ["", ...unique([...options, state[k]])];
-      const label = (value) => k === "region" && value ? /^\d+$/.test(value) ? `来源 ID ${value}` : places[value] || value : value || "全部";
+      const label = (value) => {
+        if (!value) return "全部";
+        if (useCommercialDirectory) return k === "source" ? commercialSource(value) : k === "facet" ? commercialTypes[value] || value : value;
+        return k === "region" ? /^\d+$/.test(value) ? `来源 ID ${value}` : places[value] || value : value;
+      };
       return `<div class="filter"><strong>${t}</strong><div>${values.map((value, index) => (more[k] || index <= n || value === state[k] ? button(k, value, esc(label(value)), state[k] === value ? "active" : "") : "")).join("")}</div>${options.length > n ? button("more", k, (more[k] ? "收起" : "更多") + I.ChevronDown, "more") : ""}</div>`;
     };
-    const filters = `<section class="panel filters"><div class="filter kinds"><strong>数据分类</strong><div>${categories}</div></div>${facets("region", state.kind === "jointEducation" ? "所在省市" : state.kind ? "国家/地区" : "国家/省市", 8)}${facets("source", "数据来源", 7)}${state.kind ? facets("facet", { institution: "院校类型", ranking: "榜单年份", program: "开设院校", jointEducation: "办学类别" }[state.kind], 5) : ""}${button("screset", 1, I.RotateCcw + "重置筛选", "reset")}</section>`;
+    const regionLabel = useCommercialDirectory ? "国家/省州/城市" : state.kind === "jointEducation"
+      ? "所在省市"
+      : state.kind === "serviceProvider"
+        ? "城市"
+        : state.kind
+          ? "国家/地区"
+          : "国家/省市";
+    const facetLabels = {
+      institution: "院校类型",
+      ranking: "榜单年份",
+      program: "开设院校",
+      jointEducation: "办学类别",
+      serviceProvider: "服务类型",
+      commercialInstitution: "机构类型",
+    };
+    const filters = `<section class="panel filters"><div class="filter kinds"><strong>数据分类</strong><div>${categories}</div></div>${facets("region", regionLabel, 8)}${facets("source", "数据来源", 7)}${state.kind ? facets("facet", facetLabels[state.kind], 5) : ""}${button("screset", 1, I.RotateCcw + "重置筛选", "reset")}</section>`;
     const pageRecords = isRemote ? (remote?.records ?? []).map((row) => adapt(row, remote.scope !== "sample")) : matches.slice((page - 1) * pageSize, page * pageSize);
     const list = pageRecords
       .map(
         (i) =>
-          `<article>${button("schoolitem", i.r.id, thumb(i) + `<span class="body"><strong>${esc(i.name)}</strong><small>${esc(i.extra)}</small>${badgeRow(i)}<span class="meta">${I.MapPin}${esc([i.region, i.city].filter(Boolean).join(" · ") || "未标注")}<u></u>${esc(i.source)}</span></span>`, "entry")}${fave(i)}${button("schoolitem", i.r.id, "查看详情" + I.ChevronRight, "view")}</article>`,
+          `<article>${button("schoolitem", i.r.id, thumb(i) + `<span class="body"><strong>${nameHeading(i)}</strong><small>${nameSubtitle(i)}</small>${badgeRow(i)}<span class="meta">${I.MapPin}${esc(unique([i.region, i.city]).join(" · ") || "未标注")}<u></u>${esc(i.source)}</span></span>`, "entry")}${fave(i)}${button("schoolitem", i.r.id, "查看详情" + I.ChevronRight, "view")}</article>`,
       )
       .join("");
     const paging =
@@ -657,42 +994,80 @@ const schoolModule = (() => {
               "",
             )}${page < pages ? button("scpage", page + 1, I.ChevronRight) : ""}</div>`
         : "";
-    const total = isRemote ? remote?.total : matches.length;
-    const emptyList = `<div class="blank"><p>${state.saved && !ids.length ? "还没有收藏记录" : "没有匹配的信源记录"}</p>${button("schools", 1, "浏览全部数据", "blue")}</div>`;
-    const remoteNotice = isRemote && !remote ? catalogStatus(full, "正在查询公开信源目录…") : "";
-    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> 条</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + ids.length, "blue")}</div>${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${remoteNotice || list || emptyList}${paging}</section>`;
-    const recentIds = read("schoolRecent", []).slice(0, 5);
-    const recentResult = isRemote && recentIds.length ? catalogList("recent", { ids: recentIds.join(",") })?.data : null;
-    const recent = recentResult ? recentResult.records.map((row) => adapt(row, recentResult.scope !== "sample")) : records;
+    const total = isRemote ? remote?.total : isLocalKind(state.kind) && !localResult?.data ? undefined : matches.length;
+    const emptyAction = state.saved
+      ? button("schoolbook", 1, "退出收藏", "blue")
+      : isLocalKind(state.kind) ? button("screset", 1, "重置筛选", "blue") : button("schools", 1, "浏览全部数据", "blue");
+    const emptyList = `<div class="blank"><p>${state.saved && !ids.length ? "还没有收藏记录" : "没有匹配的信源记录"}</p>${emptyAction}</div>`;
+    const status = isLocalKind(state.kind) && !localResult?.data
+      ? catalogStatus(localResult, useCommercialDirectory ? "正在读取机构名称索引…" : "正在读取机构地址清单…")
+      : isRemote && !remote ? catalogStatus(full, "正在查询公开信源目录…") : "";
+    const favoriteCount = isLocalKind(state.kind) ? ids.filter((id) => providerKind(id) === state.kind).length : ids.length;
+    const body = `<section class="panel results" id="schoolresults"><div class="heading"><h2>${state.saved ? "记录收藏" : "查询结果"}</h2>${total == null ? "" : `<small>共 <b>${formatCount(total)}</b> ${useCommercialDirectory ? "个名称" : "条"}</small>`}${button("schoolbook", 1, state.saved ? "查看全部" : I.Star + "收藏 " + favoriteCount, "blue")}</div>${state.q ? button("scq", "", esc(state.q) + I.X, "query") : ""}${status || list || emptyList}${paging}</section>`;
     const publicScope = remote?.scope || filterData?.scope || data?.scope;
     const scopeName = publicScope ? catalogScopeLabel(publicScope) : "公开目录";
-    const currentQuery = isRemote ? `${catalogApi}?${new URLSearchParams({
-      type: state.kind || "all", q: state.q, region: state.region, source: state.source,
-      facet: state.facet, page: String(page), ...(state.saved ? { ids: ids.slice(0, 100).join(",") } : {}),
-    })}` : dataFile("catalog-preview.json");
+    const currentQuery = useCommercialDirectory ? commercialUrl.href : useStaticProviders
+      ? staticProviderUrl.href
+      : isRemote ? catalogListUrl({ ...listParams, page }) : dataFile("catalog-preview.json");
     const manifest = publicScope === "published" ? "catalog-public-manifest.json" : "manifest.json";
     const schema = publicScope === "published" ? "catalog-public.schema.json" : "catalog.schema.json";
-    const dataSourceInfo = filterData ? `${scopeName}共 ${formatCount(filterData.counts?.all ?? filterData.total)} 条。` : data ? `${scopeName}共 ${formatCount(records.length)} 条。` : "";
-    const preparedInfo = filterData ? `<p>整理日期　${esc(filterData.preparedOn)}</p>` : data ? `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>` : "";
+    const dataSourceInfo = useStaticProviders && providerResult?.data
+      ? `教育宝地址清单共 ${formatCount(staticProviderRecords.length)} 条。`
+      : filterData ? `${scopeName}共 ${formatCount(filterData.counts?.all ?? filterData.total)} 条。` : data ? `${scopeName}共 ${formatCount(records.length)} 条。` : "";
+    const preparedInfo = useStaticProviders && providerResult?.data
+      ? `<p>整理日期　${esc(providerResult.data.preparedOn)}</p>`
+      : filterData ? `<p>整理日期　${esc(filterData.preparedOn)}</p>` : data ? `<p>${esc(data.preparedOn)}<br>${esc(origin)}</p>` : "";
     const refresh = isRemote ? button("screload", 1, I.RotateCcw + "重新查询", "blue") : typeof offlineSchools === "undefined" ? button("screload", 1, loading ? "正在更新…" : I.RotateCcw + "更新数据", "blue") : "";
-    const catalogLink = isRemote ? (publicScope ? `当前${scopeName} JSON` : "目录查询 JSON") : "演示样本 JSON";
-    const dataInfo = `<p>${dataSourceInfo}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${preparedInfo}${refresh}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${catalogLink}</a>${publicScope || !isRemote ? `<a href="${esc(dataFile(manifest))}" target="_blank" rel="noopener">数据清单</a><a href="${esc(dataFile(schema))}" target="_blank" rel="noopener">JSON Schema</a>` : ""}</nav>`;
+    const catalogLink = useStaticProviders
+      ? "服务机构地址 JSON"
+      : isRemote ? (publicScope ? `当前${scopeName} JSON` : "目录查询 JSON") : "演示样本 JSON";
+    const manifestLink = useStaticProviders ? "" : `<a href="${esc(dataFile(manifest))}" target="_blank" rel="noopener">数据清单</a>`;
+    const schemaUrl = useStaticProviders
+      ? serviceProviderFile("service-providers.schema.json")
+      : dataFile(schema);
+    const index = commercialResult?.data;
+    const dataInfo = useCommercialDirectory
+      ? `<p>${index ? `${formatCount(index.sourceCount)} 个来源 · ${formatCount(index.sourceRecordCount)} 条来源记录 · ${formatCount(index.exactNameCount)} 个名称分组` : ""}</p><p>按来源名称原文精确分组。同名可能对应不同主体，当前经营、资质及授权状态以原始出处为准。</p><nav class="data-links" aria-label="机器可读数据">
+        <a href="${esc(currentQuery)}" target="_blank" rel="noopener">名称索引 JSON</a>
+        <a href="${esc(commercialFile("commercial-institutions-manifest.json"))}" target="_blank" rel="noopener">数据清单</a>
+        <a href="${esc(commercialFile("commercial-institutions-source-records.jsonl.gz"))}" download>下载全量来源记录</a>
+        <a href="${esc(commercialFile("commercial-institutions-source-record.schema.json"))}" target="_blank" rel="noopener">来源记录 Schema</a>
+      </nav>`
+      : `<p>${dataSourceInfo}分类、名称、来源与原文链接均保留在机器可读数据中。</p>${preparedInfo}${refresh}<nav class="data-links" aria-label="机器可读数据"><a href="${esc(currentQuery)}" target="_blank" rel="noopener">${catalogLink}</a>${manifestLink}${useStaticProviders || publicScope || !isRemote ? `<a href="${esc(schemaUrl)}" target="_blank" rel="noopener">JSON Schema</a>` : ""}</nav>`;
+    const sourceReminder = useCommercialDirectory ? "" : "<p>更新时间、排名与项目条件请以原始信源页面为准。</p>";
     box.innerHTML =
       hero +
-      `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2>${dataInfo}<p>更新时间、排名与项目条件请以原始信源页面为准。</p></section><section class="panel info"><h2>最近浏览</h2>${
-        recentIds
-          .map((id) => recent.find((i) => i.r.id === id))
-          .filter(Boolean)
-          .slice(0, 5)
-          .map((i) =>
-            button("schoolitem", i.r.id, esc(i.name) + I.ChevronRight),
-          )
-          .join("") || "<p>打开记录后会显示在这里。</p>"
-      }</section></div></div></div>`;
+      `<div class="wrap schoolbody">${filters}<div class="columns">${body}<div><section class="panel info"><h2>${I.BookOpen} 数据说明</h2>${dataInfo}${sourceReminder}</section><section class="panel info"><h2>最近浏览</h2><div id="schoolrecent"><p>打开记录后会显示在这里。</p></div></section></div></div></div>`;
+    if (!isRemote || remote) renderRecent();
     $("#schoolfind").onsubmit = (e) => {
       e.preventDefault();
-      change({ q: $("#schoolfind input").value.trim() });
+      search($("#schoolfind input").value.trim());
     };
+  }
+
+  function renderRecent() {
+    const panel = $("#schoolrecent");
+    const ids = read("schoolRecent", []).slice(0, 5);
+    if (!panel || !ids.length) return;
+    const hostedIds = ids.filter((id) => !isCommercialId(id) && (!staticProviderUrl || !isServiceProviderId(id)));
+    const hasLocal = Boolean(staticProviderUrl && ids.some(isServiceProviderId));
+    const hasCommercial = Boolean(commercialUrl && ids.some(isCommercialId));
+    const local = hasLocal ? getStaticProviders() : null;
+    const commercial = hasCommercial ? getCommercialDirectory() : null;
+    const hasRemote = isOnlineCatalog() && hostedIds.length > 0;
+    const result = hasRemote ? catalogResult("recent", catalogListUrl({ ids: hostedIds.join(",") }), renderRecent) : null;
+    const known = result?.data ? result.data.records.map((row) => adapt(row, result.data.scope !== "sample")) : records;
+    const recent = [...known, ...(local?.data ? staticProviderRecords : [])];
+    panel.innerHTML = ids
+      .map((id) => isCommercialId(id) && commercial?.data ? commercialById.get(id) : recent.find((row) => row.r.id === id))
+      .filter(Boolean)
+      .map((row) => button("schoolitem", row.r.id, esc(row.name) + I.ChevronRight))
+      .join("") || (result?.status || local?.status || commercial?.status ? "<p>暂时无法读取最近浏览。</p>" :
+        (hasRemote && !result?.data) || (hasLocal && !local?.data) || (hasCommercial && !commercial?.data) ? "<p>正在读取最近浏览…</p>" : "<p>暂无可显示的浏览记录。</p>");
+  }
+
+  function search(q) {
+    change(q && !isLocalKind(state.kind) ? { q, region: "", source: "", facet: "" } : { q });
   }
 
   function change(patch) {
@@ -709,14 +1084,13 @@ const schoolModule = (() => {
         {
           view: "schools",
           saved: state.view === "schools" && state.saved ? "" : "1",
+          ...(isLocalKind(state.kind) ? { kind: state.kind } : {}),
         },
         true,
       );
       return true;
     }
     if (state.view !== "schools") return false;
-    const publicDetail = catalogResults.get("detail")?.data?.record;
-    const row = publicDetail?.id === v ? publicDetail : records.find((i) => i.r.id === v)?.r;
     switch (k) {
       case "sckind":
         more = {};
@@ -731,7 +1105,7 @@ const schoolModule = (() => {
         change({ q: "" });
         break;
       case "screset":
-        update({ view: "schools", saved: state.saved }, true);
+        update({ view: "schools", saved: state.saved, kind: isLocalKind(state.kind) ? state.kind : "" }, true);
         break;
       case "scpage":
         update({ page: +v });
@@ -742,8 +1116,7 @@ const schoolModule = (() => {
         render();
         break;
       case "schot":
-        update({ view: "schools", q: v }, true);
-        $("#schoolresults")?.scrollIntoView();
+        search(v);
         break;
       case "schoolitem":
         save(
@@ -752,10 +1125,13 @@ const schoolModule = (() => {
         );
         update({ record: v, page: state.page });
         break;
-      case "schoolback":
-        update({ record: "", page: state.page });
+      case "schoolback": {
+        const kind = providerKind(state.record);
+        const directory = !state.kind && isLocalKind(kind) ? { kind } : {};
+        update({ record: "", page: state.page, ...directory });
         $("#schoolresults")?.scrollIntoView();
         break;
+      }
       case "schoolstar": {
         const ids = saved();
         if (!ids.includes(v) && ids.length >= 100) {
@@ -767,17 +1143,20 @@ const schoolModule = (() => {
           ids.includes(v) ? ids.filter((id) => id !== v) : [v, ...ids],
         );
         render();
-        notice(ids.includes(v) ? "已取消收藏" : "已加入学校收藏");
+        notice(ids.includes(v) ? "已取消收藏" : "已加入收藏");
         break;
       }
-      case "schoolcopy":
+      case "schoolcopy": {
+        const row = recordForAction(v);
         if (!row) break;
         navigator.clipboard
           ?.writeText(JSON.stringify(row, null, 2))
           .then(() => notice("已复制 JSON"))
           .catch(() => notice("请选中原始字段手动复制"));
         break;
+      }
       case "schooljson": {
+        const row = recordForAction(v);
         if (v === "all" ? !data || isOnlineCatalog() : !row) break;
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
@@ -796,7 +1175,7 @@ const schoolModule = (() => {
           invalidateCatalog();
           refreshLocalReferences();
           references.focus({ preventScroll: true });
-        } else if (isOnlineCatalog()) {
+        } else if (isOnlineCatalog() || isProviderView(state)) {
           invalidateCatalog();
           render();
         } else if (!loading) {
@@ -810,6 +1189,18 @@ const schoolModule = (() => {
     }
     return true;
   }
-  return { act, render };
+
+  function recordForAction(id) {
+    if (isCommercialId(id)) {
+      const sourceRecords = catalogResults.get("commercialDetail")?.data?.[id];
+      const group = commercialById.get(id)?.group;
+      return group && sourceRecords ? sourceRecords : null;
+    }
+    const detail = catalogResults.get("detail")?.data?.record;
+    if (detail?.id === id) return detail;
+    return (staticProviderUrl && isServiceProviderId(id) ? staticProviderRecords : records).find((row) => row.r.id === id)?.r;
+  }
+
+  return { act, render, publishedProviderKind };
 })();
 window.overeduSchools = schoolModule;

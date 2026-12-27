@@ -2685,6 +2685,27 @@ nav {
 #sch .schoolbody .body strong {
   font-size: 19px;
 }
+#sch .name-reference {
+  display: inline-block;
+  margin-inline-start: 0.35em;
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  background: #edf1f7;
+  color: #415574;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+#sch .commercial-record h2 {
+  font-size: 20px;
+}
+#sch .commercial-record summary {
+  cursor: pointer;
+}
+#sch .commercial-record dd a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 1000px) {
   nav {
     gap: 12px;

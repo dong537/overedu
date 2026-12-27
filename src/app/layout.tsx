@@ -7,9 +7,9 @@ const canonicalUrl = indexable && siteUrl ? new URL("/", siteUrl) : undefined;
 
 export const metadata: Metadata = {
   metadataBase: canonicalUrl,
-  title: "国际教育数据目录｜院校、排名、专业项目与合作办学",
+  title: "国际教育数据目录｜院校、排名、项目与服务机构",
   description:
-    "按来源浏览国际院校与考点、大学排名、专业项目及中外合作办学信息。演示样本保留来源链接，并提供 JSON 与字段 Schema。",
+    "按来源浏览国际院校与考点、大学排名、专业项目、中外合作办学及留学服务机构。提供来源链接、机构地址清单、JSON 数据与字段 Schema。",
   applicationName: "国际教育数据目录",
   alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
   robots: indexable
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "zh_CN",
     title: "国际教育数据目录",
-    description: "浏览带来源链接的国际教育数据演示样本，并直接读取 JSON。",
+    description: "浏览带来源链接的国际教育目录，查找院校、项目与留学服务机构地址，并直接读取 JSON。",
   },
 };
 

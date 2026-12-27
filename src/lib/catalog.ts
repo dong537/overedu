@@ -1,12 +1,23 @@
 import catalogJson from "@/data/catalog-preview.json";
+import serviceProviderJson from "../../public/data/service-providers.json";
 
-export type CatalogType = "all" | "institution" | "ranking" | "program" | "jointEducation";
+export type CatalogType = "all" | "institution" | "ranking" | "program" | "jointEducation" | "serviceProvider";
+export type PageCatalogType = CatalogType;
 
 export type InstitutionRecord = {
   recordType: "institution";
   id: string;
   name: string | null;
   nameEnRaw: string | null;
+  nameEn?: string | null;
+  nameZh?: string | null;
+  nameEnStatus?: "source" | "reference" | null;
+  nameZhStatus?: "source" | "reference" | null;
+  nameEnMethod?: string | null;
+  nameZhMethod?: string | null;
+  nameEnSourceUrl?: string | null;
+  nameZhSourceUrl?: string | null;
+  aliases?: string;
   entityType: string | null;
   country: string | null;
   region: string | null;
@@ -107,11 +118,34 @@ export type JointEducationRecord = {
   sourceUrl: string;
 };
 
+export type ServiceProviderRecord = {
+  recordType: "serviceProvider";
+  id: string;
+  name: string;
+  sourceCategory: "studyAbroad" | "examTraining";
+  sourceCategoryName: string;
+  city: string;
+  citySub: string;
+  addressRaw: string;
+  campusName: string | null;
+  source: string;
+  sourceRecordId: string;
+  sourceUrl: string;
+  sourceCatalogUrl: string;
+  sourceFile: string;
+  verificationStatus: "unverified";
+  sourceObservedAt: null;
+  addressSemanticStatus: "unverified";
+};
+
 export type CatalogRecord =
   | InstitutionRecord
   | RankingRecord
   | ProgramRecord
-  | JointEducationRecord;
+  | JointEducationRecord
+  | ServiceProviderRecord;
+
+export type PageCatalogRecord = CatalogRecord | ServiceProviderRecord;
 
 export type CatalogQuery = {
   type: CatalogType;
@@ -120,6 +154,14 @@ export type CatalogQuery = {
   region: string;
   page: number;
   record: string;
+};
+
+export type PageCatalogQuery = Omit<CatalogQuery, "type"> & { type: PageCatalogType };
+
+type ServiceProviderDataset = {
+  preparedOn: string;
+  sourceRecordCounts: { studyAbroad: number; examTraining: number; total: number };
+  records: ServiceProviderRecord[];
 };
 
 type TableCount = { table: string; count: number };
@@ -139,33 +181,40 @@ type CatalogPreview = {
 };
 
 export const catalog = catalogJson as unknown as CatalogPreview;
-export const records = catalog.records;
+const serviceProviderCatalog = serviceProviderJson as unknown as ServiceProviderDataset;
+export const records: PageCatalogRecord[] = [...catalog.records, ...serviceProviderCatalog.records];
+export const pagePreparedOn = serviceProviderCatalog.preparedOn > catalog.preparedOn
+  ? serviceProviderCatalog.preparedOn
+  : catalog.preparedOn;
 export const pageSize = 10;
 
 export const categoryDefinitions: Array<{
-  value: CatalogType;
+  value: PageCatalogType;
   label: string;
   description: string;
 }> = [
-  { value: "all", label: "全部数据", description: "全部演示样本" },
+  { value: "all", label: "全部数据", description: "跨类别浏览目录记录" },
   { value: "institution", label: "院校与考点", description: "学校与考试中心" },
   { value: "ranking", label: "大学排名", description: "保留原榜单口径" },
   { value: "program", label: "专业项目", description: "申请与语言要求" },
   { value: "jointEducation", label: "中外合作办学", description: "许可与办学信息" },
+  { value: "serviceProvider", label: "服务机构", description: "留学申请与考试培训机构" },
 ];
 
-const categoryCounts: Record<Exclude<CatalogType, "all">, number> = {
+const categoryCounts: Record<Exclude<PageCatalogType, "all">, number> = {
   institution: catalog.sourceRecordCounts.institutions.count,
   ranking: catalog.sourceRecordCounts.rankings.count,
   program: catalog.sourceRecordCounts.programs.count,
   jointEducation: catalog.sourceRecordCounts.jointEducation.count,
+  serviceProvider: serviceProviderCatalog.sourceRecordCounts.total,
 };
 
-const categorySampleCounts: Record<Exclude<CatalogType, "all">, number> = {
+const categorySampleCounts: Record<Exclude<PageCatalogType, "all">, number> = {
   institution: catalog.demoSampleCounts.institution ?? 0,
   ranking: catalog.demoSampleCounts.ranking ?? 0,
   program: catalog.demoSampleCounts.program ?? 0,
   jointEducation: catalog.demoSampleCounts.jointEducation ?? 0,
+  serviceProvider: serviceProviderCatalog.records.length,
 };
 
 export function parseQueryValue(value: string | string[] | undefined): string {
@@ -173,13 +222,13 @@ export function parseQueryValue(value: string | string[] | undefined): string {
   return value ?? "";
 }
 
-export function normalizeQuery(raw: Record<string, string | string[] | undefined>): CatalogQuery {
+export function normalizeQuery(raw: Record<string, string | string[] | undefined>): PageCatalogQuery {
   const requestedType = parseQueryValue(raw.type);
-  const allowedTypes: CatalogType[] = ["all", "institution", "ranking", "program", "jointEducation"];
+  const allowedTypes: PageCatalogType[] = ["all", "institution", "ranking", "program", "jointEducation", "serviceProvider"];
   const requestedPage = Number.parseInt(parseQueryValue(raw.page), 10);
 
   return {
-    type: allowedTypes.includes(requestedType as CatalogType) ? requestedType as CatalogType : "all",
+    type: allowedTypes.includes(requestedType as PageCatalogType) ? requestedType as PageCatalogType : "all",
     q: parseQueryValue(raw.q).trim(),
     source: parseQueryValue(raw.source),
     region: parseQueryValue(raw.region),
@@ -188,51 +237,54 @@ export function normalizeQuery(raw: Record<string, string | string[] | undefined
   };
 }
 
-export function categoryLabel(type: CatalogType): string {
+export function categoryLabel(type: PageCatalogType): string {
   return categoryDefinitions.find((category) => category.value === type)?.label ?? "全部数据";
 }
 
-export function sourceRecordCount(type: CatalogType): number {
+export function sourceRecordCount(type: PageCatalogType): number {
   if (type === "all") return Object.values(categoryCounts).reduce((total, count) => total + count, 0);
   return categoryCounts[type];
 }
 
-export function sampleRecordCount(type: CatalogType): number {
+export function sampleRecordCount(type: PageCatalogType): number {
   if (type === "all") return records.length;
   return categorySampleCounts[type];
 }
 
-export function recordTypeLabel(record: CatalogRecord): string {
+export function recordTypeLabel(record: PageCatalogRecord): string {
   if (record.recordType === "institution") return record.entityType ?? "院校或考点";
   if (record.recordType === "ranking") return `${record.source ?? "榜单"} · ${record.board ?? "排名"}`;
   if (record.recordType === "program") return "专业项目";
-  return record.kind ?? "合作办学";
+  if (record.recordType === "jointEducation") return record.kind ?? "合作办学";
+  return record.sourceCategoryName;
 }
 
-export function regionFilterLabel(type: CatalogType): string {
+export function regionFilterLabel(type: PageCatalogType): string {
+  if (type === "serviceProvider") return "城市";
   if (type === "jointEducation") return "所在省份";
   if (type === "program") return "目的地 ID（来源值）";
   if (type === "all") return "国家 / 省份 / 来源 ID";
   return "国家或地区";
 }
 
-export function regionValue(record: CatalogRecord): string {
+export function regionValue(record: PageCatalogRecord): string {
   if (record.recordType === "institution") return record.country ?? record.region ?? "";
   if (record.recordType === "ranking") return record.country ?? record.region ?? "";
   if (record.recordType === "program") return record.countryId === null ? "" : String(record.countryId);
-  return record.province ?? "";
+  if (record.recordType === "jointEducation") return record.province ?? "";
+  return record.city;
 }
 
-export function regionOptionLabel(record: CatalogRecord): string {
+export function regionOptionLabel(record: PageCatalogRecord): string {
   if (record.recordType === "program") return `来源 ID ${record.countryId}`;
   return regionValue(record);
 }
 
-export function recordTypeMatches(record: CatalogRecord, type: CatalogType): boolean {
+export function recordTypeMatches(record: PageCatalogRecord, type: PageCatalogType): boolean {
   return type === "all" || record.recordType === type;
 }
 
-function searchableValues(record: CatalogRecord): string[] {
+function searchableValues(record: PageCatalogRecord): string[] {
   if (record.recordType === "institution") {
     return [record.name, record.nameEnRaw, record.entityType, record.country, record.region, record.city, record.address, record.phone, record.email, record.source]
       .filter((value): value is string => Boolean(value));
@@ -245,12 +297,16 @@ function searchableValues(record: CatalogRecord): string[] {
     return [record.name, record.slug, record.title, record.keywords, record.institutionName, record.source, record.programProfileRaw, record.languageRequirementRaw]
       .filter((value): value is string => Boolean(value));
   }
-  return [record.name, record.source, record.province, record.address, record.legalRepresentative, record.principal, record.partnersRaw, record.educationLevelRaw, record.majorsRaw,
-    record.projectIntakePerCohortRaw, record.approvalDocumentNumber]
+  if (record.recordType === "jointEducation") {
+    return [record.name, record.source, record.province, record.address, record.legalRepresentative, record.principal, record.partnersRaw, record.educationLevelRaw, record.majorsRaw,
+      record.projectIntakePerCohortRaw, record.approvalDocumentNumber]
+      .filter((value): value is string => Boolean(value));
+  }
+  return [record.name, record.sourceCategoryName, record.city, record.citySub, record.addressRaw, record.campusName, record.source, record.sourceCategory, record.sourceRecordId]
     .filter((value): value is string => Boolean(value));
 }
 
-export function filterRecords(query: CatalogQuery): CatalogRecord[] {
+export function filterRecords(query: PageCatalogQuery): PageCatalogRecord[] {
   const normalizedSearch = query.q.toLocaleLowerCase("zh-CN");
 
   return records.filter((record) => {
@@ -262,12 +318,12 @@ export function filterRecords(query: CatalogQuery): CatalogRecord[] {
   });
 }
 
-export function filterOptions(type: CatalogType): { sources: string[]; regions: Array<{ value: string; label: string }> } {
+export function filterOptions(type: PageCatalogType): { sources: string[]; regions: Array<{ value: string; label: string }> } {
   const eligible = records.filter((record) => recordTypeMatches(record, type));
   const sources = Array.from(new Set(eligible.map((record) => record.source).filter((source): source is string => Boolean(source))))
     .sort((a, b) => a.localeCompare(b, "zh-CN"));
 
-  const regionRecords = new Map<string, CatalogRecord>();
+  const regionRecords = new Map<string, PageCatalogRecord>();
   for (const record of eligible) {
     const value = regionValue(record);
     if (value && !regionRecords.has(value)) regionRecords.set(value, record);
@@ -284,16 +340,17 @@ export function formatCount(value: number): string {
   return new Intl.NumberFormat("zh-CN").format(value);
 }
 
-export function recordDisplayLocation(record: CatalogRecord): string {
+export function recordDisplayLocation(record: PageCatalogRecord): string {
   if (record.recordType === "institution") {
     return [record.country, record.region, record.city].filter(Boolean).join("，") || "地点未收录";
   }
   if (record.recordType === "ranking") return [record.country, record.region].filter(Boolean).join("，") || "地点未收录";
   if (record.recordType === "program") return record.countryId === null ? "来源未提供目的地 ID" : `来源国家/地区 ID ${record.countryId}`;
-  return record.province ?? "省份未收录";
+  if (record.recordType === "jointEducation") return record.province ?? "省份未收录";
+  return record.city || "城市未收录";
 }
 
-export function recordPrimaryDetail(record: CatalogRecord): string {
+export function recordPrimaryDetail(record: PageCatalogRecord): string {
   if (record.recordType === "institution") return record.entityType ?? "院校或考点";
   if (record.recordType === "ranking") {
     const board = [record.source, record.board, record.year].filter((value) => value !== null && value !== undefined && value !== "").join(" · ");
@@ -301,7 +358,8 @@ export function recordPrimaryDetail(record: CatalogRecord): string {
     return board ? `${board} · ${position}` : position;
   }
   if (record.recordType === "program") return record.institutionName ?? "开设院校未收录";
-  return record.educationLevelRaw ?? record.kind ?? "办学层次未收录";
+  if (record.recordType === "jointEducation") return record.educationLevelRaw ?? record.kind ?? "办学层次未收录";
+  return record.sourceCategoryName;
 }
 
 export function rankingPositionLabel(record: RankingRecord): string {
@@ -310,13 +368,13 @@ export function rankingPositionLabel(record: RankingRecord): string {
   return `#${formatCount(record.rank)}`;
 }
 
-export function recordMainTitle(record: CatalogRecord): string {
+export function recordMainTitle(record: PageCatalogRecord): string {
   return record.name ?? `名称未收录 · ${record.id}`;
 }
 
-export function getTableCountEntries(): Array<{ type: Exclude<CatalogType, "all">; label: string; count: number; sample: number }> {
+export function getTableCountEntries(): Array<{ type: Exclude<PageCatalogType, "all">; label: string; count: number; sample: number }> {
   return categoryDefinitions
-    .filter((category): category is typeof category & { value: Exclude<CatalogType, "all"> } => category.value !== "all")
+    .filter((category): category is typeof category & { value: Exclude<PageCatalogType, "all"> } => category.value !== "all")
     .map((category) => ({
       type: category.value,
       label: category.label,

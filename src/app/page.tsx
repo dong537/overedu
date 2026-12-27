@@ -5,7 +5,6 @@ import { CopyJsonButton } from "@/components/copy-json-button";
 import { recordReferences } from "@/lib/reference-data";
 import { evidenceLabels } from "@/lib/source-index.mjs";
 import {
-  catalog,
   categoryDefinitions,
   categoryLabel,
   filterOptions,
@@ -13,6 +12,7 @@ import {
   formatCount,
   getTableCountEntries,
   normalizeQuery,
+  pagePreparedOn,
   pageSize,
   parseQueryValue,
   recordDisplayLocation,
@@ -24,8 +24,8 @@ import {
   regionFilterLabel,
   sampleRecordCount,
   sourceRecordCount,
-  type CatalogRecord,
-  type CatalogQuery,
+  type PageCatalogRecord,
+  type PageCatalogQuery,
 } from "@/lib/catalog";
 
 type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -36,18 +36,24 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
   const datasetSchema = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "国际教育数据目录演示样本",
-    description: "按来源组织的院校与考点、大学排名、专业项目和中外合作办学记录。筛选范围仅限已公开的演示样本。",
+    name: "国际教育数据目录",
+    description: "按来源组织的院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构记录。",
     inLanguage: "zh-CN",
-    keywords: ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "数据目录"],
+    keywords: ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "留学服务机构", "留学考试培训", "数据目录"],
     ...(indexable && baseUrl
       ? {
           url: new URL("/", baseUrl).toString(),
           distribution: [
             {
               "@type": "DataDownload",
-              name: "演示样本 JSON",
+              name: "国际教育数据演示样本 JSON",
               contentUrl: new URL("/data/catalog-preview.json", baseUrl).toString(),
+              encodingFormat: "application/json",
+            },
+            {
+              "@type": "DataDownload",
+              name: "教育宝国际教育服务机构地址记录",
+              contentUrl: new URL("/data/service-providers.json", baseUrl).toString(),
               encodingFormat: "application/json",
             },
           ],
@@ -67,15 +73,15 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
             <p className="eyebrow">按来源整理的国际教育信息</p>
             <h1 id="page-title">国际教育数据目录</h1>
             <p className="intro-description">
-              按类别检索院校与考点、大学排名、专业项目和中外合作办学记录。打开记录后，可核对来源页面与原始字段。
+              按类别检索院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构。打开记录后，可核对来源页面与字段原文。
             </p>
           </div>
-          <div className="intro-note" aria-label="演示样本范围">
+          <div className="intro-note" aria-label="数据范围">
             <dl className="intro-facts">
-              <div><dt>可筛选样本</dt><dd>{formatCount(records.length)} 条</dd></div>
-              <div><dt>数据生成日期</dt><dd>{catalog.preparedOn}</dd></div>
+              <div><dt>可筛选记录</dt><dd>{formatCount(records.length)} 条</dd></div>
+              <div><dt>数据生成日期</dt><dd>{pagePreparedOn}</dd></div>
             </dl>
-            <p>搜索范围仅限当前演示样本，具体公开范围见记录的来源链接。</p>
+            <p>院校等类别展示演示样本，服务机构类别展示已整理的教育宝地址条目。记录保留各自来源范围。</p>
           </div>
         </section>
 
@@ -86,14 +92,14 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
         <section className="coverage content-width" aria-labelledby="coverage-title">
           <div className="section-heading">
             <h2 id="coverage-title">数据覆盖范围</h2>
-            <p>清洗主表记录数，数据生成于 {catalog.preparedOn}</p>
+            <p>清洗主表与地址清单条目，数据生成于 {pagePreparedOn}</p>
           </div>
           <div className="coverage-list">
             {getTableCountEntries().map((entry) => (
               <a className="coverage-item" href={categoryHref(entry.type)} key={entry.type}>
                 <span className="coverage-label">{entry.label}</span>
                 <strong>{formatCount(entry.count)}</strong>
-                <span className="coverage-sample">演示样本 {formatCount(entry.sample)} 条</span>
+                <span className="coverage-sample">{entry.type === "serviceProvider" ? "地址清单" : "演示样本"} {formatCount(entry.sample)} 条</span>
               </a>
             ))}
           </div>
@@ -154,11 +160,11 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
     <section id="data-directory" className="directory content-width" aria-labelledby="directory-title">
       <div className="directory-heading">
         <div>
-          <p className="eyebrow">浏览演示样本</p>
+          <p className="eyebrow">检索数据目录</p>
           <h2 id="directory-title">搜索与筛选</h2>
         </div>
-        <a className="download-link" href="/data/catalog-preview.json" download>
-          下载演示样本 <span aria-hidden="true">↓</span>
+        <a className="download-link" href={query.type === "serviceProvider" ? "/data/service-providers.json" : "/data/catalog-preview.json"} download>
+          下载{query.type === "serviceProvider" ? "机构数据" : "演示样本"} <span aria-hidden="true">↓</span>
         </a>
       </div>
 
@@ -169,7 +175,7 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
             className={query.type === category.value ? "category-link is-current" : "category-link"}
             href={categoryHref(category.value, query)}
             key={category.value}
-            aria-label={`${category.label}，${formatCount(sampleRecordCount(category.value))} 条样本`}
+            aria-label={`${category.label}，${formatCount(sampleRecordCount(category.value))} 条${category.value === "serviceProvider" ? "记录" : "样本"}`}
           >
             <span>{category.label}</span>
             <span className="category-count" aria-hidden="true">{formatCount(sampleRecordCount(category.value))}</span>
@@ -177,7 +183,7 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
         ))}
       </nav>
 
-      <form className="filter-form" action="/" method="get" aria-label="筛选演示记录">
+      <form className="filter-form" action="/" method="get" aria-label="筛选目录记录">
         <input type="hidden" name="type" value={query.type} />
         <div className="search-field">
           <label htmlFor="query-search">搜索名称或来源</label>
@@ -186,7 +192,7 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
             name="q"
             type="search"
             autoComplete="off"
-            placeholder="例如 Cambridge、Harvard、计算机"
+            placeholder={query.type === "serviceProvider" ? "输入机构名、城市或地址" : "例如 Cambridge、Harvard、计算机"}
             defaultValue={query.q}
           />
         </div>
@@ -229,14 +235,14 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
       <div className="result-heading">
         <div>
           <h3>{categoryLabel(query.type)}结果</h3>
-          <p className="result-summary">显示 {firstVisibleResult}–{lastVisibleResult} 条，共 {formatCount(filteredRecords.length)} 条匹配样本</p>
-          <p className="result-scope">对应清洗主表 {formatCount(sourceRecordCount(query.type))} 条，当前类别演示样本 {formatCount(sampleRecordCount(query.type))} 条</p>
+          <p className="result-summary">显示 {firstVisibleResult}–{lastVisibleResult} 条，共 {formatCount(filteredRecords.length)} 条匹配记录</p>
+          <p className="result-scope">{query.type === "serviceProvider" ? "当前地址清单" : "对应来源记录"} {formatCount(sourceRecordCount(query.type))} 条，当前可筛选 {formatCount(sampleRecordCount(query.type))} 条</p>
         </div>
         <span className="result-page">{totalPages ? `第 ${safePage} / ${totalPages} 页` : "没有匹配结果"}</span>
       </div>
 
       <div className="workspace-grid">
-        <section className="records-column" aria-label="演示样本列表">
+        <section className="records-column" aria-label="目录记录列表">
           {filteredRecords.length > 0 ? (
             <RecordsTable records={pageRecords} type={query.type} query={query} />
           ) : (
@@ -250,7 +256,7 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
           {currentRecord ? (
             <RecordInspector record={currentRecord} query={query} />
           ) : (
-            <ProvenancePanel resultCount={filteredRecords.length} />
+            <ProvenancePanel resultCount={filteredRecords.length} type={query.type} />
           )}
         </aside>
       </div>
@@ -258,13 +264,13 @@ async function CatalogWorkspace({ searchParams }: { searchParams: PageSearchPara
   );
 }
 
-function RecordsTable({ records: pageRecords, type, query }: { records: CatalogRecord[]; type: CatalogQuery["type"]; query: CatalogQuery }) {
+function RecordsTable({ records: pageRecords, type, query }: { records: PageCatalogRecord[]; type: PageCatalogQuery["type"]; query: PageCatalogQuery }) {
   const columns = tableColumns(type);
 
   return (
     <div className="table-wrap" role="region" aria-label={`${categoryLabel(type)}结果表格，可横向滚动查看`} tabIndex={0}>
       <table className="records-table">
-        <caption className="sr-only">{categoryLabel(type)}演示样本，共 {pageRecords.length} 条</caption>
+        <caption className="sr-only">{categoryLabel(type)}记录，共 {pageRecords.length} 条</caption>
         <thead>
           <tr>{columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
         </thead>
@@ -280,15 +286,16 @@ function RecordsTable({ records: pageRecords, type, query }: { records: CatalogR
   );
 }
 
-function tableColumns(type: CatalogQuery["type"]): string[] {
+function tableColumns(type: PageCatalogQuery["type"]): string[] {
   if (type === "ranking") return ["名次", "大学", "榜单与年份", "国家或地区", "来源"];
   if (type === "program") return ["专业项目", "开设院校", "申请信息", "来源"];
   if (type === "jointEducation") return ["办学单位", "类型", "办学层次", "省份", "来源"];
   if (type === "institution") return ["院校 / 考点", "类型", "国家或地区", "来源"];
+  if (type === "serviceProvider") return ["服务机构", "服务类型", "城市", "校区与地址原文", "来源"];
   return ["名称", "数据类别", "国家 / 地区", "来源"];
 }
 
-function renderCells(record: CatalogRecord, type: CatalogQuery["type"], query: CatalogQuery) {
+function renderCells(record: PageCatalogRecord, type: PageCatalogQuery["type"], query: PageCatalogQuery) {
   const recordUrl = buildHref(query, { record: record.id }) + "#record-inspector";
   const title = <a className="record-title" href={recordUrl}>{recordMainTitle(record)}</a>;
   const source = <span className="source-name">{record.source ?? "来源未收录"}</span>;
@@ -331,6 +338,16 @@ function renderCells(record: CatalogRecord, type: CatalogQuery["type"], query: C
     </>;
   }
 
+  if (type === "serviceProvider" && record.recordType === "serviceProvider") {
+    return <>
+      <td data-label="服务机构"><div className="primary-cell">{title}<span>教育宝来源编号：{record.sourceRecordId}</span></div></td>
+      <td data-label="服务类型">{record.sourceCategoryName}</td>
+      <td data-label="城市">{record.city}</td>
+      <td data-label="校区与地址原文"><div className="primary-cell"><span>{record.campusName ?? "校区名称未收录"}</span><span>{record.addressRaw}</span></div></td>
+      <td data-label="来源">{source}</td>
+    </>;
+  }
+
   return <>
     <td data-label="名称"><div className="primary-cell">{title}<span>{recordPrimaryDetail(record)}</span></div></td>
     <td data-label="数据类别">{recordTypeLabel(record)}</td>
@@ -339,7 +356,7 @@ function renderCells(record: CatalogRecord, type: CatalogQuery["type"], query: C
   </>;
 }
 
-function Pagination({ query, page, totalPages }: { query: CatalogQuery; page: number; totalPages: number }) {
+function Pagination({ query, page, totalPages }: { query: PageCatalogQuery; page: number; totalPages: number }) {
   const previousUrl = buildHref(query, { page: page - 1, record: "" });
   const nextUrl = buildHref(query, { page: page + 1, record: "" });
 
@@ -352,26 +369,27 @@ function Pagination({ query, page, totalPages }: { query: CatalogQuery; page: nu
   );
 }
 
-function EmptyResults({ query }: { query: CatalogQuery }) {
+function EmptyResults({ query }: { query: PageCatalogQuery }) {
   return (
     <div className="empty-results">
       <div className="empty-mark" aria-hidden="true">⌕</div>
-      <h3>本地样本中没有匹配记录</h3>
-      <p>完整清洗表可能包含更多记录。移除来源、范围或搜索条件后再试。</p>
+      <h3>{query.type === "serviceProvider" ? "当前地址清单中没有匹配机构" : "本地样本中没有匹配记录"}</h3>
+      <p>{query.type === "serviceProvider" ? "移除来源、城市或搜索条件后再试。" : "完整清洗表可能包含更多记录。移除来源、范围或搜索条件后再试。"}</p>
       <a className="button button-secondary" href={categoryHref(query.type)}>清除筛选条件</a>
     </div>
   );
 }
 
-function ProvenancePanel({ resultCount }: { resultCount: number }) {
+function ProvenancePanel({ resultCount, type }: { resultCount: number; type: PageCatalogQuery["type"] }) {
+  const providerDirectory = type === "serviceProvider";
   return (
     <div className="provenance-panel">
-      <div className="panel-kicker"><span className="source-dot" aria-hidden="true" /> 可追溯样本</div>
+      <div className="panel-kicker"><span className="source-dot" aria-hidden="true" /> 可追溯记录</div>
       <h3 id="inspector-title">打开一条记录查看来源</h3>
-      <p>每条演示记录保留数据来源页链接。排名、申请日期和办学信息按各自来源展示，不跨来源合并口径。</p>
+      <p>{providerDirectory ? "服务机构保留教育宝详情页、分类入口、来源编号和字段原文。" : "每条演示记录保留数据来源页链接。排名、申请日期和办学信息按各自来源展示，不跨来源合并口径。"}</p>
       <div className="panel-rule" />
       <dl className="panel-stats">
-        <div><dt>样本生成日期</dt><dd>{catalog.preparedOn}</dd></div>
+        <div><dt>数据生成日期</dt><dd>{pagePreparedOn}</dd></div>
         <div><dt>当前筛选结果</dt><dd>{formatCount(resultCount)} 条记录</dd></div>
         <div><dt>字段空值</dt><dd>保留为 null</dd></div>
       </dl>
@@ -380,7 +398,7 @@ function ProvenancePanel({ resultCount }: { resultCount: number }) {
   );
 }
 
-function RecordInspector({ record, query }: { record: CatalogRecord; query: CatalogQuery }) {
+function RecordInspector({ record, query }: { record: PageCatalogRecord; query: PageCatalogQuery }) {
   const json = JSON.stringify(record, null, 2);
   const fields = detailFields(record);
   const { evidence, rankingMethod } = recordReferences(record);
@@ -458,7 +476,10 @@ const fieldLabels: Record<string, string> = {
   country: "国家或地区",
   region: "省 / 州 / 地区",
   city: "城市",
+  citySub: "来源城市标识",
   address: "地址",
+  addressRaw: "地址（来源原文）",
+  campusName: "校区名称（来源原文）",
   phone: "联系电话",
   email: "联系邮箱",
   sourceFile: "来源文件标识（本地追溯）",
@@ -473,6 +494,12 @@ const fieldLabels: Record<string, string> = {
   sourceCountryCode: "来源国家代码",
   reviewStatus: "数据复核状态",
   sourceUrl: "来源页面",
+  sourceCategory: "来源分类代码",
+  sourceCategoryName: "来源分类",
+  sourceRecordId: "来源记录编号",
+  verificationStatus: "机构核验状态",
+  sourceObservedAt: "来源观察时间",
+  addressSemanticStatus: "地址字段语义核验状态",
   board: "榜单标识",
   year: "年份",
   rank: "名次",
@@ -525,14 +552,16 @@ const fieldLabels: Record<string, string> = {
   sourceFieldsRaw: "来源原始字段（JSON）",
 };
 
-function detailFields(record: CatalogRecord): Array<[string, unknown]> {
+function detailFields(record: PageCatalogRecord): Array<[string, unknown]> {
   const nameLabel = record.recordType === "institution"
     ? "院校或考点"
     : record.recordType === "ranking"
       ? "大学名称"
       : record.recordType === "program"
         ? "专业名称"
-        : "办学单位";
+        : record.recordType === "jointEducation"
+          ? "办学单位"
+          : "服务机构名称";
 
   return Object.entries(record).map(([key, value]) => [fieldLabels[key] ?? (key === "name" ? nameLabel : key), value]);
 }
@@ -557,13 +586,23 @@ function MachineReadableSection() {
       <div className="machine-copy">
         <p className="eyebrow">机器读取</p>
         <h2 id="machine-title">记录也可以直接作为 JSON 使用</h2>
-        <p>演示文件含版本号、稳定记录 ID、来源链接、明确的数据类型和 JSON Schema。未收录的值写成 null，未标准化的来源字段保留原文。</p>
+        <p>结构化文件含版本号、稳定记录 ID、来源链接、明确的数据类型和 JSON Schema。未收录的值写成 null，未标准化的来源字段保留原文。</p>
       </div>
       <div className="machine-files">
         <a href="/data/catalog-preview.json" download>
           <span className="file-type">JSON</span>
           <span><strong>演示样本</strong><small>/data/catalog-preview.json</small></span>
           <span className="file-arrow" aria-hidden="true">↓</span>
+        </a>
+        <a href="/data/service-providers.json" download>
+          <span className="file-type">JSON</span>
+          <span><strong>服务机构地址记录</strong><small>/data/service-providers.json · 893 条</small></span>
+          <span className="file-arrow" aria-hidden="true">↓</span>
+        </a>
+        <a href="/data/service-providers.schema.json" target="_blank" rel="noopener noreferrer">
+          <span className="file-type">Schema</span>
+          <span><strong>服务机构字段结构</strong><small>/data/service-providers.schema.json</small></span>
+          <span className="file-arrow" aria-hidden="true">↗</span>
         </a>
         <a href="/data/catalog.schema.json" target="_blank" rel="noopener noreferrer">
           <span className="file-type">Schema</span>
@@ -595,11 +634,11 @@ function MethodologySection() {
       <div className="methodology-grid">
         <article>
           <h3>来源分别保留</h3>
-          <p>院校、考点、大学排名、专业项目和中外合作办学记录来自不同清洗表。榜单的名次与分数沿用各自来源口径，不跨榜比较。</p>
+          <p>院校、考点、大学排名、专业项目和中外合作办学来自演示样本。服务机构单独使用教育宝的出国留学与考试培训地址清单，不并入院校实体。</p>
         </article>
         <article>
           <h3>演示样本不是全量</h3>
-          <p>完整清洗表记录数用于说明源表规模。本页只打包 88 条样本，搜索、来源筛选和范围筛选仅覆盖这批样本。</p>
+          <p>院校、排名、专业项目与合作办学当前共 88 条演示记录。服务机构另外展示 722 条出国留学机构和 171 条留学考试培训记录，范围仅限两份已提供地址清单。</p>
         </article>
         <article>
           <h3>原始字段明确标注</h3>
@@ -607,7 +646,7 @@ function MethodologySection() {
         </article>
         <article>
           <h3>发布权利待逐源核对</h3>
-          <p>每条记录均保留来源页面。来源条款和再发布许可尚未逐项核查，当前文件用于本地 Demo。</p>
+          <p>机构记录保留教育宝详情页和分类入口。城市、校区与地址均是来源原值，尚未独立核验；来源记录日期和再发布许可尚未逐项确认。</p>
         </article>
       </div>
     </section>
@@ -619,7 +658,7 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-inner content-width">
         <span>国际教育数据目录</span>
-        <span>清洗产物生成于 {catalog.preparedOn}</span>
+        <span>数据生成于 {pagePreparedOn}</span>
         <a href="#main-content">返回页面顶部 ↑</a>
       </div>
     </footer>
@@ -635,7 +674,7 @@ function WorkspaceFallback() {
   );
 }
 
-function categoryHref(type: CatalogQuery["type"], query?: CatalogQuery): string {
+function categoryHref(type: PageCatalogQuery["type"], query?: PageCatalogQuery): string {
   return buildHref(query ?? { type, q: "", source: "", region: "", page: 1, record: "" }, {
     type,
     source: "",
@@ -645,15 +684,15 @@ function categoryHref(type: CatalogQuery["type"], query?: CatalogQuery): string 
   });
 }
 
-function getActiveFilters(query: CatalogQuery): Array<{ key: string; label: string; clear: Partial<CatalogQuery> }> {
-  const filters: Array<{ key: string; label: string; clear: Partial<CatalogQuery> }> = [];
+function getActiveFilters(query: PageCatalogQuery): Array<{ key: string; label: string; clear: Partial<PageCatalogQuery> }> {
+  const filters: Array<{ key: string; label: string; clear: Partial<PageCatalogQuery> }> = [];
   if (query.q) filters.push({ key: "q", label: `关键词：${query.q}`, clear: { q: "" } });
   if (query.source) filters.push({ key: "source", label: `来源：${query.source}`, clear: { source: "" } });
   if (query.region) filters.push({ key: "region", label: `${regionFilterLabel(query.type)}：${query.region}`, clear: { region: "" } });
   return filters;
 }
 
-function buildHref(query: CatalogQuery, changes: Partial<CatalogQuery>): string {
+function buildHref(query: PageCatalogQuery, changes: Partial<PageCatalogQuery>): string {
   const nextQuery = { ...query, ...changes };
   const params = new URLSearchParams();
   if (nextQuery.type !== "all") params.set("type", nextQuery.type);

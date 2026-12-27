@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "国际教育机构中英文名称映射",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "datasetId", "recordType", "mappingCount", "records"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date" },
+    "datasetId": { "const": "international-education-public-catalog" },
+    "recordType": { "const": "institution" },
+    "mappingCount": { "type": "integer", "minimum": 1 },
+    "records": {
+      "type": "object",
+      "propertyNames": { "pattern": "^institution-[0-9a-f]{24}$" },
+      "additionalProperties": { "$ref": "#/$defs/name" }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "object",
+      "required": ["originalName", "nameZh", "nameZhStatus", "nameEn", "nameEnStatus"],
+      "properties": {
+        "originalName": { "type": "string", "minLength": 1 },
+        "nameZh": { "type": "string", "minLength": 1 },
+        "nameEn": { "type": "string", "minLength": 1 },
+        "nameZhStatus": { "enum": ["source", "reference"] },
+        "nameEnStatus": { "enum": ["source", "reference"] },
+        "nameZhMethod": { "type": "string", "minLength": 1 },
+        "nameEnMethod": { "type": "string", "minLength": 1 },
+        "nameZhSourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "nameEnSourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
