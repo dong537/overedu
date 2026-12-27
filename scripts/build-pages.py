@@ -23,6 +23,7 @@ for name in (
     "policies.json", "policies.schema.json", "catalog-evidence.json", "catalog-evidence.schema.json",
     "ranking-methods.json", "ranking-methods.schema.json", "source-index.schema.json",
     "open-education.json", "open-education.schema.json", "collections.json", "collections.schema.json",
+    "commercial-source-discovery.json", "commercial-source-discovery.schema.json",
 ):
     copyfile(data / name, out / "data" / name)
 copytree(data / "collections", out / "data" / "collections", dirs_exist_ok=True)

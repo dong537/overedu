@@ -18,7 +18,7 @@ const sourceTypes = {
 };
 
 /** @param {{datasets: Array<{ publisher: string, sourceUrl: string, title: string }>}} [openEducation] */
-export function getSourceIndex(catalog, policies, evidence, methods, openEducation) {
+export function getSourceIndex(catalog, policies, evidence, methods, openEducation, commercialDiscovery) {
   const entries = new Map();
   function add(name, type, url, use, verifiedOn, updateStatus, fieldReviewStatus) {
     const parsedUrl = url && URL.parse(url);
@@ -59,6 +59,17 @@ export function getSourceIndex(catalog, policies, evidence, methods, openEducati
   }
   for (const dataset of openEducation?.datasets ?? []) {
     add(dataset.publisher, "官方开放数据", dataset.sourceUrl, dataset.title, null, "notAssessed", "notReviewed");
+  }
+  for (const source of commercialDiscovery?.sources ?? []) {
+    add(
+      source.sourceId,
+      "国际教育机构目录来源",
+      source.sourceUrl,
+      `本地采集记录数（未公开：${source.localRowCount} 条）`,
+      source.lastCheckedOn,
+      "statusRecorded",
+      "notReviewed",
+    );
   }
 
   const records = Array.from(entries.values(), ({ references, ...entry }) => {

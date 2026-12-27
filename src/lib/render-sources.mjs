@@ -34,6 +34,10 @@ function dataLinks(dataBase, file) {
   return `<div class="source-actions"><a href="${dataBase}${file}.json">查看 JSON</a><a href="${dataBase}${file}.schema.json">字段 Schema</a></div>`;
 }
 
+function sourceIndexLinks(dataBase) {
+  return `<div class="source-actions"><a href="${dataBase}source-index.json">来源索引 JSON</a><a href="${dataBase}source-index.schema.json">来源索引 Schema</a><a href="${dataBase}commercial-source-discovery.json">商业来源采集概览</a><a href="${dataBase}commercial-source-discovery.schema.json">采集概览 Schema</a></div>`;
+}
+
 function policyCard(policy) {
   const changes = policy.changes.map((change) => `<li><time datetime="${escape(change.date)}">${escape(change.date)}</time> <strong>${escape(change.kind)}</strong><p>${escape(change.description)}</p>${officialLink(change.officialUrl, "查看变更依据")}${change.verifiedOn ? `<p>核验日期　<time datetime="${escape(change.verifiedOn)}">${escape(change.verifiedOn)}</time></p>` : ""}</li>`).join("");
   return `<article class="source-card" id="${escape(policy.id)}">
@@ -159,7 +163,7 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
     <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a>${openDatasets.length ? '<a href="#open-education">开放教育数据</a>' : ""}${sourceCollections.length ? '<a href="#source-collections">可下载数据集</a>' : ""}</nav>
     <section id="policies" aria-labelledby="policy-title"><div class="source-section-head"><h2 id="policy-title">政策原文与变更</h2>${dataLinks(dataBase, "policies")}</div><div class="source-grid">${policies.records.map(policyCard).join("")}</div></section>
     <section id="evidence" aria-labelledby="evidence-title"><div class="source-section-head"><h2 id="evidence-title">院校与项目字段核验</h2>${dataLinks(dataBase, "catalog-evidence")}</div><div class="source-grid">${evidenceCards(evidence.records, catalogHref)}</div></section>
-    <section id="sources" aria-labelledby="sources-title"><div class="source-section-head"><h2 id="sources-title">来源索引与核验记录</h2>${dataLinks(dataBase, "source-index")}</div><p>收录随站公开样本和本页引用的来源。最近核验日期只覆盖标注日期的链接，网页更新情况以原站为准。</p><div class="source-grid">${sources.records.map(sourceCard).join("")}</div></section>
+    <section id="sources" aria-labelledby="sources-title"><div class="source-section-head"><h2 id="sources-title">来源索引与核验记录</h2>${sourceIndexLinks(dataBase)}</div><p>收录随站样本、页面引用来源及商业机构来源采集概览。商业来源记录数反映本地采集批次，机构明细未随站发布。最近核验日期只覆盖标注日期的链接，网页更新情况以原站为准。</p><div class="source-grid">${sources.records.map(sourceCard).join("")}</div></section>
     <section id="ranking-methods" aria-labelledby="ranking-title"><div class="source-section-head"><h2 id="ranking-title">排名来源与方法</h2>${dataLinks(dataBase, "ranking-methods")}</div><div class="source-grid">${methods.records.map((method) => rankingCard(method, rankingSamples.get(method.id) ?? [])).join("")}</div></section>
     ${openDatasets.length ? `<section id="open-education" aria-labelledby="open-education-title"><div class="source-section-head"><h2 id="open-education-title">开放教育数据</h2>${dataLinks(dataBase, "open-education")}</div><div class="source-grid">${openDatasets.map(openDatasetCard).join("")}</div></section>` : ""}
     ${sourceCollections.length ? `<section id="source-collections" aria-labelledby="source-collections-title"><div class="source-section-head"><h2 id="source-collections-title">可下载数据集</h2><div class="source-actions"><a href="${dataBase}collections.json">数据集清单 JSON</a><a href="${dataBase}collections.schema.json">清单 Schema</a></div></div><p>每份快照都标注来源、许可证、覆盖范围、观测时间和文件校验值。状态可能晚于原站，使用前请查看官方来源。</p><div class="source-grid">${sourceCollections.map(collectionCard).join("")}</div></section>` : ""}

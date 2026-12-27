@@ -20,6 +20,7 @@
 - [政策原文与变更 JSON](/data/policies.json) · [Schema](/data/policies.schema.json)
 - [逐字段证据 JSON](/data/catalog-evidence.json) · [Schema](/data/catalog-evidence.schema.json)
 - [来源索引 JSON](/data/source-index.json) · [Schema](/data/source-index.schema.json)
+- [商业机构来源采集概览 JSON](/data/commercial-source-discovery.json) · [Schema](/data/commercial-source-discovery.schema.json)
 - [排名方法 JSON](/data/ranking-methods.json) · [Schema](/data/ranking-methods.schema.json)
 - [开放教育数据 JSON](/data/open-education.json) · [Schema](/data/open-education.schema.json)
 - [可下载数据集清单 JSON](/data/collections.json) · [Schema](/data/collections.schema.json)

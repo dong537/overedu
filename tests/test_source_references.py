@@ -22,8 +22,9 @@ const policies = read('policies');
 const evidence = read('catalog-evidence');
 const methods = read('ranking-methods');
 const openEducation = read('open-education');
+const commercialDiscovery = read('commercial-source-discovery');
 const collections = read('collections');
-const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation);
+const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation, commercialDiscovery);
 const options = { catalogHref: '/zhidu/index.html', dataBase: '/data/', assetBase: '/zhidu/' };
 const html = renderSourcesPage({ catalog, policies, evidence, methods, sources, openEducation, collections }, options);
 const affiliations = catalog.records.map((record) => [record.id, rankingMethodFor(record, methods)?.id ?? null]);
@@ -64,6 +65,7 @@ class SourceReferencesTests(unittest.TestCase):
         cls.evidence = load_data("catalog-evidence")["records"]
         cls.methods = load_data("ranking-methods")["records"]
         cls.open_datasets = load_data("open-education")["datasets"]
+        cls.commercial_discovery = load_data("commercial-source-discovery")
         result = subprocess.run(
             ["node", "--input-type=module", "-"], cwd=ROOT, input=RENDER_SCRIPT,
             encoding="utf-8", capture_output=True,
@@ -152,7 +154,17 @@ class SourceReferencesTests(unittest.TestCase):
                 expected.add((method["methodologyUrl"], "榜单方法", method["verifiedOn"], "checkedSnapshot", "methodology"))
         for dataset in self.open_datasets:
             expected.add((dataset["sourceUrl"], dataset["title"], None, "notAssessed", "notReviewed"))
+        for source in self.commercial_discovery["sources"]:
+            expected.add((source["sourceUrl"],
+                          f"本地采集记录数（未公开：{source['localRowCount']} 条）",
+                          source["lastCheckedOn"], "statusRecorded", "notReviewed"))
         self.assertEqual(references, expected)
+
+        self.assertEqual(len(self.commercial_discovery["sources"]), 27)
+        self.assertEqual(sum(source["localRowCount"] for source in self.commercial_discovery["sources"]),
+                         self.commercial_discovery["localRecordCount"])
+        self.assertTrue(all(source["reuseStatus"] == "not_reviewed"
+                            for source in self.commercial_discovery["sources"]))
 
         entries = self.rendered["testSources"]["records"]
         self.assertEqual(len(entries), 1)
@@ -215,6 +227,8 @@ class SourceReferencesTests(unittest.TestCase):
                 self.assertIn(f'href="/data/{data}.json"', section[1])
                 self.assertIn(f'href="/data/{data}.schema.json"', section[1])
                 self.assertIn("<article ", section[1])
+        self.assertIn("/data/commercial-source-discovery.json", html)
+        self.assertIn("/data/commercial-source-discovery.schema.json", html)
         visible_html = unescape(html)
         for item in self.evidence:
             self.assertIn(item["valueRaw"], visible_html)

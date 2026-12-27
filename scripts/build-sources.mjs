@@ -10,8 +10,9 @@ const policies = read("policies.json");
 const evidence = read("catalog-evidence.json");
 const methods = read("ranking-methods.json");
 const openEducation = read("open-education.json");
+const commercialDiscovery = read("commercial-source-discovery.json");
 const collections = read("collections.json");
-const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation);
+const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation, commercialDiscovery);
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const canonical = process.env.SITE_INDEXABLE === "true" && siteUrl
   ? `${siteUrl.replace(/\/+$/, "")}/sources.html`

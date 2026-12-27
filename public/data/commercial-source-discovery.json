@@ -1,0 +1,226 @@
+{
+  "$schema": "/data/commercial-source-discovery.schema.json",
+  "schemaVersion": 1,
+  "scope": "source-reference-metadata-only",
+  "preparedOn": "2026-12-27",
+  "localRecordCount": 10973,
+  "scopeNote": "仅包含来源网址、采集批次状态与本地记录行数，不包含机构明细。来源网页内容的许可及再发布依据尚未逐源核实。",
+  "sources": [
+    {
+      "sourceId": "P03",
+      "sourceUrl": "https://www.liuxue315.cn/agency/",
+      "localRowCount": 60,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "completed_list_pages",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P04",
+      "sourceUrl": "https://www.eol.cn/news/yaowen/202608/t20260817_2765600.shtml",
+      "localRowCount": 169,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "historical_list_transcribed",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P05",
+      "sourceUrl": "https://www.icef.com/ias-directory/",
+      "localRowCount": 47,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_records_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P06",
+      "sourceUrl": "https://www.airc-education.org/agency-by-country/6",
+      "localRowCount": 8,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_records_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P07",
+      "sourceUrl": "https://www.jiaoyubao.cn/list/bjts/",
+      "localRowCount": 59,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "category_sample_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P08",
+      "sourceUrl": "https://www.jiaoyubao.cn/baike/16395.html",
+      "localRowCount": 98,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "category_and_article_sample_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P09",
+      "sourceUrl": "https://study.tas.gov.au/study/education-agents/find-an-agent/",
+      "localRowCount": 46,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_rows_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P10",
+      "sourceUrl": "https://www.act.gov.au/education-and-training/international-students-and-temporary-visa-holders/registered-education-agents",
+      "localRowCount": 215,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P11",
+      "sourceUrl": "https://www.monash.edu/study/how-to-apply/application-process/international-students/agent-database",
+      "localRowCount": 278,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P12",
+      "sourceUrl": "https://www.canterbury.ac.nz/study/getting-started/getting-started-for-international-students/who-can-help-me",
+      "localRowCount": 23,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P13",
+      "sourceUrl": "https://www.op.ac.nz/international/apply-and-enrol/find-an-agent",
+      "localRowCount": 31,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P14",
+      "sourceUrl": "https://www.otago.ac.nz/international/agents/university-of-otago-approved-education-representatives-and-sending-institutions-for-study-abroad",
+      "localRowCount": 26,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P15",
+      "sourceUrl": "https://www.plymouth.ac.uk/international/study/international-students-country-guides/china",
+      "localRowCount": 15,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P16",
+      "sourceUrl": "https://www.ncl.ac.uk/international/country/china/",
+      "localRowCount": 23,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P17",
+      "sourceUrl": "https://www.st-andrews.ac.uk/subjects/entry/china/agents/",
+      "localRowCount": 6,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P18",
+      "sourceUrl": "https://le.ac.uk/study/international-students/countries/asia/china/agents",
+      "localRowCount": 151,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P19",
+      "sourceUrl": "https://www.rrc.ca/international/agents/",
+      "localRowCount": 27,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "china_recruitment_region_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P20",
+      "sourceUrl": "https://www.royalroads.ca/sites/default/files/2026-11/RRU_Authorized_Recruitment_Agents_2026.pdf",
+      "localRowCount": 31,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P21",
+      "sourceUrl": "https://connect.viu.ca/international-agents",
+      "localRowCount": 17,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P22",
+      "sourceUrl": "https://www.englishuk.com/en/students/your-study-options/find-an-educational-agent/english-uk-partner-agency-directory",
+      "localRowCount": 8,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "complete",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P23",
+      "sourceUrl": "https://web.archive.org/web/20191220053135id_/http://www.moe.gov.cn/jyb_sjzl/moe_364/moe_258/moe_442/tnull_5553.html",
+      "localRowCount": 1319,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P24",
+      "sourceUrl": "https://www.britishcouncil.cn/en/study-uk/education-uk-certificate-agents",
+      "localRowCount": 8216,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P25",
+      "sourceUrl": "https://www.gooverseas.com/study-abroad/summer",
+      "localRowCount": 17,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P26",
+      "sourceUrl": "https://chinaeducationexpo.com/chinese/exhibition/list.php",
+      "localRowCount": 26,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P27",
+      "sourceUrl": "https://web.archive.org/web/20260515083319id_/https://www.fobisia.org/our-members/affiliate-members/school-suppliers",
+      "localRowCount": 28,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "historical_directory_collected",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P28",
+      "sourceUrl": "https://www.ieo.cn/schoollist",
+      "localRowCount": 19,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "partial",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "sourceId": "P29",
+      "sourceUrl": "https://www.bossa-cossa.org/schools-agents",
+      "localRowCount": 10,
+      "lastCheckedOn": "2026-12-26",
+      "collectionStatus": "historical_partial",
+      "reuseStatus": "not_reviewed"
+    }
+  ]
+}
