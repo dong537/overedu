@@ -83,6 +83,9 @@ jobs:
       - name: Run frontend lint
         run: npm run lint
 
+      - name: Generate Next.js route types
+        run: npx --no-install next typegen
+
       - name: Check TypeScript
         run: npx --no-install tsc --noEmit --incremental false
 
