@@ -292,6 +292,7 @@ const schoolModule = (() => {
   let staticProviderDataset, staticProviderRecords = [];
   const commercialMeta = document.querySelector('meta[name="overedu-commercial-directory"]');
   const commercialUrl = commercialMeta?.content && location.protocol !== "file:" ? new URL(commercialMeta.content, location.href) : null;
+  const articleIndexUrl = location.protocol === "file:" ? null : new URL("institution-articles/index.json", document.baseURI);
   const isCommercialId = (id) => /^commercial-name-[a-f0-9]{24}$/.test(id);
   const publishedProviderKind = commercialUrl ? "commercialInstitution" : staticProviderUrl ? "serviceProvider" : "";
   let commercialDataset, commercialRecords = [], commercialById = new Map(), commercialOptions;
@@ -740,6 +741,42 @@ const schoolModule = (() => {
     ) });
   }
 
+  function articleList(recordIds, headingLevel, index) {
+    if (index?.schemaVersion !== 1 || !index.institutions) return "";
+    const items = [];
+    for (const id of recordIds) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(id) || !Object.hasOwn(index.institutions, id) || !Array.isArray(index.institutions[id])) continue;
+      for (const entry of index.institutions[id]) {
+        if (typeof entry?.path !== "string" || !entry.path.startsWith(`${id}/`) ||
+            typeof entry.title !== "string" || typeof entry.author !== "string" ||
+            typeof entry.publishedAt !== "string") continue;
+        const slug = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/index\.html$/.exec(entry.path.slice(id.length + 1))?.[1];
+        if (!slug || slug.length > 80) continue;
+        const href = new URL(entry.path, articleIndexUrl).href;
+        const date = entry.publishedAt.slice(0, 10);
+        items.push(`<li><a href="${esc(href)}">${esc(entry.title)}</a><span><time datetime="${esc(entry.publishedAt)}">${esc(date)}</time> · ${esc(entry.author)}</span></li>`);
+      }
+    }
+    if (!items.length) return "";
+    return `<section class="institution-articles"><h${headingLevel}>机构文章</h${headingLevel}><ul>${items.join("")}</ul></section>`;
+  }
+
+  function refreshInstitutionArticles() {
+    const index = catalogResults.get("institutionArticles")?.data;
+    for (const mount of document.querySelectorAll("#sch [data-article-records]")) {
+      const recordIds = mount.dataset.articleRecords.split(" ");
+      const headingLevel = mount.closest(".commercial-record") ? 3 : 2;
+      mount.innerHTML = articleList(recordIds, headingLevel, index);
+    }
+  }
+
+  function institutionArticleMount(ids, headingLevel) {
+    const recordIds = unique(ids);
+    if (!articleIndexUrl || !recordIds.length) return "";
+    const index = catalogResult("institutionArticles", articleIndexUrl.href, refreshInstitutionArticles)?.data;
+    return `<div data-article-records="${esc(recordIds.join(" "))}">${articleList(recordIds, headingLevel, index)}</div>`;
+  }
+
   function showDetails(x, preparedOn = data?.preparedOn, scope = data?.scope || "sample", references) {
     const r = x.r;
     const isProvider = r.recordType === "serviceProvider";
@@ -773,7 +810,10 @@ const schoolModule = (() => {
         return `<div><dt>${esc(label)}</dt><dd${missing ? ' class="missing-value"' : ""}>${display}</dd></div>`;
       })
       .join("");
-    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${nameHeading(x)}</h1><p>${nameSubtitle(x)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div><p class="field-count">已展示 ${Object.keys(r).length} 个字段，空值标记为“当前记录未收录”</p><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
+    const articles = r.recordType === "institution"
+      ? institutionArticleMount([r.id, references?.sampleId, state.record], 2)
+      : isProvider ? institutionArticleMount([r.id], 2) : "";
+    const main = `<section class="panel block"><div class="rowline">${badgeRow(x)}${fave(x)}</div><h1>${nameHeading(x)}</h1><p>${nameSubtitle(x)}</p>${x.photo ? thumb(x) : ""}<div class="ops">${r.sourceUrl ? urlLink(r.sourceUrl, "查看原始出处") : ""}${button("schooljson", r.id, "下载记录", "outline")}</div>${articles}<p class="field-count">已展示 ${Object.keys(r).length} 个字段，空值标记为“当前记录未收录”</p><dl>${rows}</dl><details><summary>全部收录字段（JSON）</summary>${button("schoolcopy", r.id, "复制 JSON", "blue")}<pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`;
     const sidebar =
       panel(
         "数据来源",
@@ -817,6 +857,7 @@ const schoolModule = (() => {
       return `<section class="panel block commercial-record"><h2>${esc(commercialSource(record.sourceId))}</h2>
         <p>${esc(commercialTypes[record.entityType] || record.entityType)} · ${esc(record.recordStatus)}</p>
         <div class="ops">${urlLink(record.sourceUrl, "查看原始出处")}</div>
+        ${institutionArticleMount([record.recordId], 3)}
         <details><summary>查看全部公开字段（${Object.keys(record).length} 项）</summary><dl>${fieldsList}</dl></details></section>`;
     }).join("");
     const sidebar = panel("收录口径", `<p>目录按来源名称原文精确分组，同名条目可能来自不同主体、品牌、分支或历史名录。</p><p>经营、资质及授权的有效状态请回查对应来源。</p><a href="${esc(commercialFile("commercial-institutions-manifest.json"))}">查看公开数据清单</a>`);

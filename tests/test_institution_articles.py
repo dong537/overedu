@@ -1,0 +1,189 @@
+import json
+import shutil
+import struct
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+
+from scripts import institution_articles as articles
+
+
+def png_chunk(kind, data):
+    body = kind + data
+    return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+
+def one_pixel_png(scanline=b"\x00\xff\x00\x00\xff"):
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+        + png_chunk(b"IDAT", zlib.compress(scanline))
+        + png_chunk(b"IEND", b"")
+    )
+
+
+def png_with_compressed_data(compressed_data):
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+        + png_chunk(b"IDAT", compressed_data)
+        + png_chunk(b"IEND", b"")
+    )
+
+
+class InstitutionArticleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = articles.load_directory(articles.ROOT)
+
+    def test_exact_institution_name_and_region_use_authoritative_id(self):
+        institution = articles.match_institution(
+            self.directory, "Massachusetts Institute of Technology", ["美国"]
+        )
+        self.assertEqual(institution.id, "institution-e49d1f6d100ab44c0ae95536")
+
+    def test_json_schema_matches_runtime_article_fields(self):
+        schema_path = articles.ROOT / "public/data/institution-article.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertEqual(set(schema["required"]), articles.ARTICLE_FIELDS)
+        self.assertEqual(set(schema["properties"]), articles.ARTICLE_FIELDS)
+        self.assertEqual(
+            schema["$defs"]["institution"]["properties"]["regions"]["$ref"],
+            "#/$defs/snapshotRegions",
+        )
+
+    def test_multiple_matching_institutions_require_stable_id(self):
+        directory = {
+            "institution-one": articles.Institution(
+                "institution-one", ("Example College",), ("Canada", "Ontario"),
+                "institution", "institution-one", "official catalog"
+            ),
+            "institution-two": articles.Institution(
+                "institution-two", ("Example College",), ("Canada", "Ontario"),
+                "institution", "institution-two", "official catalog"
+            ),
+        }
+        with self.assertRaises(articles.MatchError) as error:
+            articles.match_institution(directory, "Example College", ["Canada", "Ontario"])
+        self.assertIn("institution-one", str(error.exception))
+        self.assertIn("institution-two", str(error.exception))
+        matched = articles.match_institution(
+            directory, "Example College", ["Canada", "Ontario"], "institution-two"
+        )
+        self.assertEqual(matched.id, "institution-two")
+
+    def test_no_match_does_not_invent_an_institution(self):
+        with self.assertRaises(articles.MatchError):
+            articles.match_institution(self.directory, "Imaginary College", ["Ontario"])
+
+    def test_name_and_region_both_must_match_even_with_id(self):
+        with self.assertRaises(articles.MatchError):
+            articles.match_institution(
+                self.directory, "Massachusetts Institute of Technology", ["United Kingdom"],
+                "institution-e49d1f6d100ab44c0ae95536"
+            )
+
+    def test_png_content_is_decoded_and_corruption_is_rejected(self):
+        self.assertTrue(articles.png_image(one_pixel_png()))
+        self.assertFalse(articles.png_image(one_pixel_png(b"invalid image scanline")))
+        self.assertFalse(articles.png_image(one_pixel_png()[:-1]))
+
+        valid_pixels = zlib.compress(b"\x00\xff\x00\x00\xff")
+        self.assertFalse(articles.png_image(png_with_compressed_data(valid_pixels[:-1])))
+        self.assertFalse(articles.png_image(png_with_compressed_data(valid_pixels + b"trailing data")))
+
+        invalid_filter = zlib.compress(b"\xff\xff\x00\x00\xff")
+        self.assertFalse(articles.png_image(png_with_compressed_data(invalid_filter)))
+
+    def test_safe_draft_creates_one_article_and_matching_image(self):
+        institution = articles.match_institution(
+            self.directory, "Massachusetts Institute of Technology", ["美国"]
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "portrait.png").write_bytes(one_pixel_png())
+            draft = {
+                "title": "Introduction to research",
+                "body": "First paragraph.\n\nSecond paragraph <script>alert(1)</script>.",
+                "author": "Editorial team",
+                "institutionName": "Massachusetts Institute of Technology",
+                "region": "美国",
+                "images": [{"file": "portrait.png", "alt": "Campus portrait"}],
+            }
+            draft_path = root / "draft.json"
+            draft_path.write_text(json.dumps(draft), encoding="utf-8")
+            article, files = articles.prepare_article(draft_path, self.directory)
+            self.assertEqual(article["institutionId"], institution.id)
+            article_files = [path for path in files if path.endswith(".json")]
+            image_files = [path for path in files if path.endswith(".png")]
+            self.assertEqual(article_files, [articles.article_path(article)])
+            self.assertEqual(image_files, [
+                f"{articles.media_directory(article)}/01.png"
+            ])
+            self.assertEqual(files[image_files[0]], one_pixel_png())
+            self.assertIn(article["title"], files[article_files[0]].decode())
+
+    def test_image_path_traversal_is_rejected_before_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            draft_path = root / "draft.json"
+            draft_path.write_text(json.dumps({
+                "title": "Article",
+                "body": "Body",
+                "author": "Author",
+                "institutionName": "Massachusetts Institute of Technology",
+                "region": ["美国"],
+                "images": [{"file": "../outside.png", "alt": "Campus"}],
+            }), encoding="utf-8")
+            with self.assertRaises(articles.ArticleError):
+                articles.prepare_article(draft_path, self.directory)
+
+    def test_static_export_keeps_binding_and_escapes_article_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for relative in articles.CATALOG_FILES:
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(articles.ROOT / relative, destination)
+            article = {
+                "schemaVersion": 1,
+                "institutionId": "institution-e49d1f6d100ab44c0ae95536",
+                "institutionName": "Massachusetts Institute of Technology",
+                "region": ["美国"],
+                "institution": {
+                    "id": "institution-e49d1f6d100ab44c0ae95536",
+                    "name": "Massachusetts Institute of Technology",
+                    "names": ["Massachusetts Institute of Technology", "麻省理工学院", "MIT", "麻省理工"],
+                    "regions": ["美国", "剑桥（马萨诸塞州）"],
+                    "source": "院校官网",
+                    "sourceUrl": "https://web.mit.edu/",
+                    "address": None,
+                    "kind": "institution",
+                },
+                "slug": "research-at-mit",
+                "title": "Research <script>alert(1)</script>",
+                "body": "Paragraph <script>alert(2)</script>.",
+                "author": "Editorial team",
+                "publishedAt": "2026-12-20T10:15:00Z",
+                "images": [],
+            }
+            path = root / articles.article_path(article)
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(article, ensure_ascii=False), encoding="utf-8")
+            target = root / "out"
+            articles.export_articles(root, [target])
+            index = json.loads(
+                (target / "institution-articles" / "index.json").read_text(encoding="utf-8")
+            )
+            [entry] = index["institutions"][article["institutionId"]]
+            self.assertEqual(entry["path"], f'{article["institutionId"]}/{article["slug"]}/index.html')
+            page = target / "institution-articles" / entry["path"]
+            document = page.read_text(encoding="utf-8")
+            self.assertIn(f'<meta name="overedu:institution-id" content="{article["institutionId"]}">', document)
+            self.assertIn("&lt;script&gt;", document)
+            self.assertNotIn("<script>alert(1)", document)
+
+
+if __name__ == "__main__":
+    unittest.main()

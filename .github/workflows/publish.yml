@@ -1,0 +1,214 @@
+name: publish
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/publish.yml"
+      - "content/institution-articles/**"
+      - "public/zhidu/images/institution-articles/**"
+      - "public/data/**"
+      - "public/zhidu/**"
+      - "public/llms.txt"
+      - "src/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/publish.yml"
+      - "content/institution-articles/**"
+      - "public/zhidu/images/institution-articles/**"
+      - "public/data/**"
+      - "public/zhidu/**"
+      - "public/llms.txt"
+      - "src/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: overedu-production
+  cancel-in-progress: false
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_SITE_URL: https://guojijiaoyu.cn/overedu
+      SITE_INDEXABLE: "true"
+      OVEREDU_CATALOG_API: https://124.223.86.157/overedu/api/catalog
+      PUBLIC_SITE_IP: https://124.223.86.157/overedu/
+      PUBLIC_SITE_DOMAIN: https://guojijiaoyu.cn/overedu/
+      DEPLOY_HOST: 124.223.86.157
+      DEPLOY_USER: ubuntu
+      DEPLOY_PORT: "22"
+
+    steps:
+      - name: Check out published branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Python tests
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Run frontend lint
+        run: npm run lint
+
+      - name: Check TypeScript
+        run: npx --no-install tsc --noEmit --incremental false
+
+      - name: Build the Next.js application
+        run: npm run build
+
+      - name: Validate article institution snapshots against their authority
+        run: python -B scripts/validate-institution-article-snapshots.py
+
+      - name: Export static site pages
+        run: python -B scripts/build-pages.py
+
+      - name: Stamp and validate the release locally
+        run: |
+          python -B scripts/verify-overedu-release.py mark --root out --commit "$GITHUB_SHA"
+          python -B scripts/verify-overedu-release.py check --root out --commit "$GITHUB_SHA"
+
+      - name: Add release summary
+        if: always()
+        run: |
+          {
+            echo "## Overedu publication"
+            echo
+            echo "- Branch: `$GITHUB_REF_NAME`"
+            echo "- Commit: `$GITHUB_SHA`"
+            echo "- Formal site: $PUBLIC_SITE_DOMAIN"
+            echo "- IP health-check origin: $PUBLIC_SITE_IP"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy the validated static release through the restricted SSH helper
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+        env:
+          OVEREDU_DEPLOY_KEY: ${{ secrets.OVEREDU_DEPLOY_KEY }}
+          OVEREDU_DEPLOY_KNOWN_HOSTS: ${{ secrets.OVEREDU_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$OVEREDU_DEPLOY_KEY" ] || [ -z "$OVEREDU_DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::error::Configure Actions secrets OVEREDU_DEPLOY_KEY and OVEREDU_DEPLOY_KNOWN_HOSTS before publishing."
+            exit 1
+          fi
+
+          ssh_dir="$RUNNER_TEMP/overedu-ssh"
+          archive="$RUNNER_TEMP/overedu-$GITHUB_SHA.tar.gz"
+          release_dir="$RUNNER_TEMP/overedu-release"
+          mkdir -m 700 -p "$ssh_dir" "$release_dir/overedu"
+          umask 077
+          printf '%s\n' "$OVEREDU_DEPLOY_KEY" > "$ssh_dir/id_ed25519"
+          printf '%s\n' "$OVEREDU_DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh-keygen -y -f "$ssh_dir/id_ed25519" >/dev/null
+          cp -a out/. "$release_dir/overedu/"
+          tar -C "$release_dir" -czf "$archive" overedu
+
+          ssh_args=(
+            -i "$ssh_dir/id_ed25519"
+            -p "$DEPLOY_PORT"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$ssh_dir/known_hosts"
+            -o ConnectTimeout=15
+          )
+          set +e
+          ssh "${ssh_args[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA" < "$archive"
+          deploy_status=$?
+          set -e
+          if [ "$deploy_status" -ne 0 ]; then
+            echo "::error::Restricted deployment helper failed. The helper keeps the previous release active unless its atomic activation completed."
+            exit "$deploy_status"
+          fi
+          echo "Static release $GITHUB_SHA was activated on the server." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the active release through the server IP
+        id: verify_ip
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+        continue-on-error: true
+        run: python -B scripts/verify-overedu-release.py check --base-url "$PUBLIC_SITE_IP" --commit "$GITHUB_SHA"
+
+      - name: Roll back if IP release verification fails
+        if: steps.verify_ip.outcome == 'failure'
+        env:
+          OVEREDU_DEPLOY_KEY: ${{ secrets.OVEREDU_DEPLOY_KEY }}
+          OVEREDU_DEPLOY_KNOWN_HOSTS: ${{ secrets.OVEREDU_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          ssh_dir="$RUNNER_TEMP/overedu-rollback-ssh"
+          mkdir -m 700 -p "$ssh_dir"
+          umask 077
+          printf '%s\n' "$OVEREDU_DEPLOY_KEY" > "$ssh_dir/id_ed25519"
+          printf '%s\n' "$OVEREDU_DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh-keygen -y -f "$ssh_dir/id_ed25519" >/dev/null
+          if ssh -i "$ssh_dir/id_ed25519" -p "$DEPLOY_PORT" \
+              -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$ssh_dir/known_hosts" -o ConnectTimeout=15 \
+              "$DEPLOY_USER@$DEPLOY_HOST" "rollback $GITHUB_SHA"; then
+            echo "IP validation failed. The server helper restored the previous active release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::IP validation failed and the server helper could not restore the previous release."
+            echo "IP validation failed and rollback also failed. Inspect the restricted server helper before retrying." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail publication when IP verification fails
+        if: steps.verify_ip.outcome == 'failure'
+        run: |
+          echo "::error::The deployed release did not pass IP-based article, institution-binding, image, or release-marker verification."
+          exit 1
+
+      - name: Check the formal domain separately
+        id: verify_domain
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+        continue-on-error: true
+        run: python -B scripts/verify-overedu-release.py check --base-url "$PUBLIC_SITE_DOMAIN" --commit "$GITHUB_SHA"
+
+      - name: Report formal-domain verification status
+        if: always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'))
+        run: |
+          if [ "${{ steps.verify_ip.outcome }}" != "success" ]; then
+            echo "::warning::The IP release was not verified. No publication success is reported."
+            echo "The workflow stopped before a successful IP release check. No formal-domain publication is claimed." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.verify_domain.outcome }}" = "success" ]; then
+            echo "Formal domain verification passed for $PUBLIC_SITE_DOMAIN at $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::The IP static release passed verification, but the formal domain could not be verified. Do not report the custom domain as published."
+            {
+              echo
+              echo "### Formal domain remains unverified"
+              echo
+              echo "The static release was activated and passed the IP endpoint check at `$PUBLIC_SITE_IP`. The formal domain `$PUBLIC_SITE_DOMAIN` did not pass TLS or article validation. This workflow reports IP publication only and does not claim that the formal domain is live."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

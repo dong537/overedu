@@ -2,6 +2,7 @@
 import json
 from hashlib import sha256
 import os
+import sys
 from html import escape
 from pathlib import Path
 from shutil import copyfile, copytree
@@ -29,6 +30,7 @@ for name in (
     "commercial-source-discovery.json", "commercial-source-discovery.schema.json",
     "commercial-institutions-manifest.json", "commercial-institutions-manifest.schema.json",
     "commercial-institutions-source-record.schema.json", "commercial-institutions-name-index.schema.json",
+    "institution-article.schema.json",
 ):
     copyfile(data / name, out / "data" / name)
 for name in ("commercial-institutions-source-records.jsonl.gz", "commercial-institutions-name-index.jsonl.gz"):
@@ -74,3 +76,5 @@ llms = llms.replace("/api/sources", "data/source-index.json").replace("/sources#
 llms = "\n".join(line for line in llms.splitlines() if "(/api/" not in line)
 (out / "llms.txt").write_text(llms + "\n", encoding="utf-8")
 (out / ".nojekyll").touch()
+run([sys.executable, str(root / "scripts" / "institution_articles.py"),
+     "--output", str(out), "--output", str(zhidu_out)], check=True)

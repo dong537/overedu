@@ -2706,6 +2706,37 @@ nav {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+#sch .institution-articles {
+  margin-block: 18px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+}
+#sch .institution-articles :is(h2, h3) {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+#sch .institution-articles ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#sch .institution-articles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-block: 5px;
+}
+#sch .institution-articles a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+#sch .institution-articles li span {
+  color: #415574;
+  font-size: 13px;
+}
 @media (max-width: 1000px) {
   nav {
     gap: 12px;
