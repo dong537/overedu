@@ -148,7 +148,8 @@ jobs:
             -o ConnectTimeout=15
           )
           set +e
-          ssh "${ssh_args[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA" < "$archive"
+          ssh "${ssh_args[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "SSH_ORIGINAL_COMMAND='deploy $GITHUB_SHA' sudo -n /usr/bin/python3 /usr/local/lib/overedu/deploy-overedu.py" < "$archive"
           deploy_status=$?
           set -e
           if [ "$deploy_status" -ne 0 ]; then
@@ -179,7 +180,8 @@ jobs:
           if ssh -i "$ssh_dir/id_ed25519" -p "$DEPLOY_PORT" \
               -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
               -o UserKnownHostsFile="$ssh_dir/known_hosts" -o ConnectTimeout=15 \
-              "$DEPLOY_USER@$DEPLOY_HOST" "rollback $GITHUB_SHA"; then
+              "$DEPLOY_USER@$DEPLOY_HOST" \
+              "SSH_ORIGINAL_COMMAND='rollback $GITHUB_SHA' sudo -n /usr/bin/python3 /usr/local/lib/overedu/deploy-overedu.py"; then
             echo "IP validation failed. The server helper restored the previous active release." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::error::IP validation failed and the server helper could not restore the previous release."
