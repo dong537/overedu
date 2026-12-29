@@ -743,18 +743,24 @@ const schoolModule = (() => {
 
   function articleList(recordIds, headingLevel, index) {
     if (index?.schemaVersion !== 1 || !index.institutions) return "";
+    const categoryLabels = { merchant: "商家文章", science: "科普文章", consultation: "咨询文章" };
     const items = [];
     for (const id of recordIds) {
       if (!/^[a-zA-Z0-9_-]+$/.test(id) || !Object.hasOwn(index.institutions, id) || !Array.isArray(index.institutions[id])) continue;
       for (const entry of index.institutions[id]) {
-        if (typeof entry?.path !== "string" || !entry.path.startsWith(`${id}/`) ||
+        const category = categoryLabels[entry?.category] ? entry.category : "institution";
+        if (typeof entry?.path !== "string" ||
             typeof entry.title !== "string" || typeof entry.author !== "string" ||
             typeof entry.publishedAt !== "string") continue;
-        const slug = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/index\.html$/.exec(entry.path.slice(id.length + 1))?.[1];
+        const expectedPath = category === "institution"
+          ? new RegExp(`^${id}/([a-z0-9]+(?:-[a-z0-9]+)*)/index\\.html$`)
+          : new RegExp(`^${category}/${id}/([a-z0-9]+(?:-[a-z0-9]+)*)/index\\.html$`);
+        const slug = expectedPath.exec(entry.path)?.[1];
         if (!slug || slug.length > 80) continue;
         const href = new URL(entry.path, articleIndexUrl).href;
         const date = entry.publishedAt.slice(0, 10);
-        items.push(`<li><a href="${esc(href)}">${esc(entry.title)}</a><span><time datetime="${esc(entry.publishedAt)}">${esc(date)}</time> · ${esc(entry.author)}</span></li>`);
+        const label = categoryLabels[category] || "机构文章";
+        items.push(`<li><a href="${esc(href)}">${esc(entry.title)}</a><span>${esc(label)} · <time datetime="${esc(entry.publishedAt)}">${esc(date)}</time> · ${esc(entry.author)}</span></li>`);
       }
     }
     if (!items.length) return "";

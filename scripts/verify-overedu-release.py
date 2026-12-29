@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 
 SAFE_COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,159}\Z")
 SAFE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+ARTICLE_CATEGORIES = {"merchant", "science", "consultation"}
 COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_BYTES = 32 * 1024 * 1024
@@ -84,8 +85,21 @@ def parse_article(root, institution_id, article):
         fail(f"article for {institution_id} has an invalid publishedAt")
 
     relative = safe_relative_path(article.get("path"))
-    if (len(relative.parts) != 3 or relative.parts[0] != institution_id
-            or not SAFE_SLUG.fullmatch(relative.parts[1]) or relative.parts[2] != "index.html"):
+    category = article.get("category")
+    classified = isinstance(category, str) and category in ARTICLE_CATEGORIES
+    if classified:
+        valid_path = (
+            len(relative.parts) == 4 and relative.parts[0] == category
+            and relative.parts[1] == institution_id
+            and SAFE_SLUG.fullmatch(relative.parts[2]) and relative.parts[3] == "index.html"
+        )
+    else:
+        valid_path = (
+            category in (None, "institution") and len(relative.parts) == 3
+            and relative.parts[0] == institution_id
+            and SAFE_SLUG.fullmatch(relative.parts[1]) and relative.parts[2] == "index.html"
+        )
+    if not valid_path:
         fail(f"article path does not match its stable institution ID: {article.get('path')}")
     if not is_regular_file(root, relative):
         fail(f"article file is missing or unsafe: {relative.as_posix()}")
@@ -106,9 +120,18 @@ def parse_article(root, institution_id, article):
     normalized_images = []
     for image in images:
         image_path = safe_relative_path(image)
-        if (len(image_path.parts) != 5 or image_path.parts[:2] != ("images", "institution-articles")
-                or image_path.parts[2] != institution_id
-                or image_path.parts[3] != relative.parts[1]
+        if classified:
+            valid_image_path = (
+                len(image_path.parts) == 6 and image_path.parts[:2] == ("images", "articles")
+                and image_path.parts[2] == category and image_path.parts[3] == institution_id
+                and image_path.parts[4] == relative.parts[2]
+            )
+        else:
+            valid_image_path = (
+                len(image_path.parts) == 5 and image_path.parts[:2] == ("images", "institution-articles")
+                and image_path.parts[2] == institution_id and image_path.parts[3] == relative.parts[1]
+            )
+        if (not valid_image_path
                 or image_path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif")):
             fail(f"image path does not match its article: {image}")
         if not is_regular_file(root, image_path):
@@ -192,8 +215,16 @@ def validate_online(base_url, commit, institution_id=None, article_path=None):
         if institution_id is None:
             fail("an institution ID is required when checking one article")
         requested = safe_relative_path(article_path)
-        if (len(requested.parts) != 3 or requested.parts[0] != institution_id
-                or not SAFE_SLUG.fullmatch(requested.parts[1]) or requested.parts[2] != "index.html"):
+        legacy_path = (
+            len(requested.parts) == 3 and requested.parts[0] == institution_id
+            and SAFE_SLUG.fullmatch(requested.parts[1]) and requested.parts[2] == "index.html"
+        )
+        classified_path = (
+            len(requested.parts) == 4 and requested.parts[0] in ARTICLE_CATEGORIES
+            and requested.parts[1] == institution_id
+            and SAFE_SLUG.fullmatch(requested.parts[2]) and requested.parts[3] == "index.html"
+        )
+        if not (legacy_path or classified_path):
             fail("article path must be {institutionId}/{slug}/index.html for the requested institution")
         requested_path = requested.as_posix()
     marker_payload, _ = fetch(base, "release.json")
@@ -270,8 +301,21 @@ def parse_remote_article_shape(institution_id, article):
     if not SAFE_COMPONENT.fullmatch(institution_id) or not isinstance(article, dict):
         fail("live article index has an invalid institution or article")
     relative = safe_relative_path(article.get("path"))
-    if (len(relative.parts) != 3 or relative.parts[0] != institution_id
-            or not SAFE_SLUG.fullmatch(relative.parts[1]) or relative.parts[2] != "index.html"):
+    category = article.get("category")
+    classified = isinstance(category, str) and category in ARTICLE_CATEGORIES
+    if classified:
+        valid_path = (
+            len(relative.parts) == 4 and relative.parts[0] == category
+            and relative.parts[1] == institution_id and SAFE_SLUG.fullmatch(relative.parts[2])
+            and relative.parts[3] == "index.html"
+        )
+    else:
+        valid_path = (
+            category in (None, "institution") and len(relative.parts) == 3
+            and relative.parts[0] == institution_id and SAFE_SLUG.fullmatch(relative.parts[1])
+            and relative.parts[2] == "index.html"
+        )
+    if not valid_path:
         fail(f"live article path does not match its stable institution ID: {article.get('path')}")
     image_values = article.get("images")
     if not isinstance(image_values, list) or any(not isinstance(image, str) for image in image_values):
@@ -281,8 +325,18 @@ def parse_remote_article_shape(institution_id, article):
     images = []
     for image in image_values:
         image_path = safe_relative_path(image)
-        if (len(image_path.parts) != 5 or image_path.parts[:2] != ("images", "institution-articles")
-                or image_path.parts[2] != institution_id or image_path.parts[3] != relative.parts[1]
+        if classified:
+            valid_image_path = (
+                len(image_path.parts) == 6 and image_path.parts[:2] == ("images", "articles")
+                and image_path.parts[2] == category and image_path.parts[3] == institution_id
+                and image_path.parts[4] == relative.parts[2]
+            )
+        else:
+            valid_image_path = (
+                len(image_path.parts) == 5 and image_path.parts[:2] == ("images", "institution-articles")
+                and image_path.parts[2] == institution_id and image_path.parts[3] == relative.parts[1]
+            )
+        if (not valid_image_path
                 or image_path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif")):
             fail(f"live image path does not match its article: {image}")
         images.append(image_path.as_posix())

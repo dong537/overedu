@@ -18,8 +18,16 @@ from typing import Dict
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTICLE_DIR = "content/institution-articles"
-MEDIA_DIR = "public/zhidu/images/institution-articles"
+ARTICLE_DIR = "content/articles"
+LEGACY_ARTICLE_DIR = "content/institution-articles"
+MEDIA_DIR = "public/zhidu/images/articles"
+LEGACY_MEDIA_DIR = "public/zhidu/images/institution-articles"
+ARTICLE_CATEGORIES = {"merchant", "science", "consultation"}
+ARTICLE_CATEGORY_LABELS = {
+    "merchant": "商家文章",
+    "science": "科普文章",
+    "consultation": "咨询文章",
+}
 CATALOG_FILES = tuple("public/data/" + name for name in (
     "verified-institutions.json",
     "service-providers.json",
@@ -41,6 +49,7 @@ ARTICLE_FIELDS = {
     "schemaVersion", "institutionId", "institutionName", "region", "slug",
     "institution", "title", "body", "author", "publishedAt", "images",
 }
+CLASSIFIED_ARTICLE_FIELDS = ARTICLE_FIELDS | {"category"}
 
 
 class ArticleError(ValueError):
@@ -251,7 +260,10 @@ def checked_time(value):
 
 
 def article_path(article):
-    return f'{ARTICLE_DIR}/{article["institutionId"]}/{article["slug"]}.json'
+    if article.get("schemaVersion") == 2:
+        category = checked_category(article.get("category"))
+        return f'{ARTICLE_DIR}/{category}/{article["institutionId"]}/{article["slug"]}.json'
+    return f'{LEGACY_ARTICLE_DIR}/{article["institutionId"]}/{article["slug"]}.json'
 
 
 def article_fingerprint(article):
@@ -260,7 +272,24 @@ def article_fingerprint(article):
 
 
 def media_directory(article):
-    return f'{MEDIA_DIR}/{article["institutionId"]}/{article["slug"]}'
+    if article.get("schemaVersion") == 2:
+        category = checked_category(article.get("category"))
+        return f'{MEDIA_DIR}/{category}/{article["institutionId"]}/{article["slug"]}'
+    return f'{LEGACY_MEDIA_DIR}/{article["institutionId"]}/{article["slug"]}'
+
+
+def checked_category(value):
+    if not isinstance(value, str) or value not in ARTICLE_CATEGORIES:
+        raise ArticleError("category 必须是 merchant、science 或 consultation。")
+    return value
+
+
+def content_roots(root):
+    return (repo_path(root, ARTICLE_DIR), repo_path(root, LEGACY_ARTICLE_DIR))
+
+
+def media_roots(root):
+    return (repo_path(root, MEDIA_DIR), repo_path(root, LEGACY_MEDIA_DIR))
 
 
 def validate_institution_snapshot(article, directory):
@@ -313,15 +342,22 @@ def validate_institution_snapshot(article, directory):
 
 
 def validate_article(article, directory):
-    if not isinstance(article, dict) or set(article) != ARTICLE_FIELDS:
+    if (not isinstance(article, dict) or type(article.get("schemaVersion")) is not int
+            or article.get("schemaVersion") not in {1, 2}):
         raise ArticleError("文章字段不符合 schema。")
-    if type(article["schemaVersion"]) is not int or article["schemaVersion"] != 1:
-        raise ArticleError("文章 schemaVersion 必须为 1。")
+    expected_fields = ARTICLE_FIELDS if article["schemaVersion"] == 1 else CLASSIFIED_ARTICLE_FIELDS
+    if set(article) != expected_fields:
+        raise ArticleError("文章字段不符合 schema。")
+    if article["schemaVersion"] == 2:
+        checked_category(article["category"])
     if not isinstance(article["institutionId"], str):
         raise ArticleError("文章缺少稳定机构 ID。")
     institution = validate_institution_snapshot(article, directory)
     if institution.id in directory:
         institution = match_institution(directory, article["institutionName"], article["region"], article["institutionId"])
+    if (article.get("category") == "merchant"
+            and institution.kind not in {"commercialInstitution", "serviceProvider"}):
+        raise ArticleError("商家文章必须绑定到权威目录中的商业机构或服务机构。")
     canonical = {
         "institutionName": checked_text(article["institutionName"], "institutionName", 350),
         "region": checked_region(article["region"]),
@@ -513,9 +549,12 @@ def bounded_file(path, limit, label):
 def read_draft(draft_path):
     draft = read_json(bounded_file(draft_path, MAX_DRAFT_BYTES, "草稿"))
     required = {"title", "body", "author", "institutionName", "region"}
-    allowed = required | {"institutionId", "slug", "publishedAt", "images"}
+    allowed = required | {"category", "institutionId", "slug", "publishedAt", "images"}
     if not isinstance(draft, dict) or not required <= draft.keys() or not draft.keys() <= allowed:
         raise ArticleError("草稿缺少必填字段或包含未知字段。")
+    if "category" not in draft:
+        raise ArticleError("草稿缺少 category。AI 需先按内容分类为 merchant、science 或 consultation。")
+    checked_category(draft["category"])
     return draft
 
 
@@ -524,10 +563,14 @@ def prepare_article(draft_path: Path, directory: Directory):
     name = checked_text(draft["institutionName"], "institutionName", 350)
     region = checked_region(draft["region"])
     institution = match_institution(directory, name, region, draft.get("institutionId"))
+    category = checked_category(draft["category"])
+    if category == "merchant" and institution.kind not in {"commercialInstitution", "serviceProvider"}:
+        raise ArticleError("商家文章必须绑定到权威目录中的商业机构或服务机构。")
     title = checked_text(draft["title"], "title", 180)
     title_hash = hashlib.sha256(normalized(title).encode()).hexdigest()[:20]
     article = {
-        "schemaVersion": 1, "institutionId": institution.id, "institutionName": name,
+        "schemaVersion": 2, "category": category,
+        "institutionId": institution.id, "institutionName": name,
         "region": region,
         "institution": {
             "id": institution.id, "name": institution.names[0], "names": list(institution.names),
@@ -584,13 +627,13 @@ def tracked_files(path):
 
 
 def load_articles(root: Path, directory: Directory):
-    content = repo_path(root, ARTICLE_DIR)
-    media = repo_path(root, MEDIA_DIR)
-    actual_media = tracked_files(media)
+    contents = content_roots(root)
+    media_directories = media_roots(root)
+    actual_media = set().union(*(tracked_files(path) for path in media_directories))
     entries = []
     required_media = set()
     fingerprints = set()
-    for path in sorted(tracked_files(content)):
+    for path in sorted(set().union(*(tracked_files(path) for path in contents))):
         article = read_json(bounded_file(path, MAX_DRAFT_BYTES, "文章"))
         institution = validate_article(article, directory)
         if path.relative_to(root).as_posix() != article_path(article):
@@ -616,13 +659,16 @@ def render_page(article, institution, images):
     identity = html.escape(institution.id)
     route = f"#kind={institution.kind}&amp;record={institution.route_id}&amp;view=schools"
     organization = html.escape(institution.names[0])
+    category = ARTICLE_CATEGORY_LABELS.get(article.get("category"), "机构文章")
+    category_label = html.escape(category)
+    root_prefix = "../" * (4 if article.get("schemaVersion") == 2 else 3)
     body = "".join(
         "<p>" + html.escape(paragraph).replace("\n", "<br>\n") + "</p>\n"
         for paragraph in re.split(r"\n[ \t]*\n+", article["body"])
     )
     for image_path, image in zip(images, article["images"]):
         alt = html.escape(image["alt"])
-        body += f'<figure><img src="../../../{image_path}" alt="{alt}" loading="lazy"><figcaption>{alt}</figcaption></figure>\n'
+        body += f'<figure><img src="{root_prefix}{image_path}" alt="{alt}" loading="lazy"><figcaption>{alt}</figcaption></figure>\n'
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -630,13 +676,13 @@ def render_page(article, institution, images):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="overedu:institution-id" content="{identity}">
 <title>{title} | {organization}</title>
-<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="{root_prefix}style.css">
 </head>
 <body>
 <main class="institution-article-page">
-<nav><a href="../../../index.html{route}">返回 {organization}</a></nav>
+<nav><a href="{root_prefix}index.html{route}">返回 {organization}</a></nav>
 <article>
-<header><h1>{title}</h1><p>{author} · <time datetime="{published}">{published}</time></p></header>
+<header><p>{category_label}</p><h1>{title}</h1><p>{author} · <time datetime="{published}">{published}</time></p></header>
 {body}</article>
 </main>
 </body>
@@ -651,9 +697,14 @@ def export_articles(root: Path, targets):
         expected = {output / "index.json"}
         index = {"schemaVersion": 1, "institutions": {}}
         for article, institution in entries:
-            relative = f'{institution.id}/{article["slug"]}/index.html'
+            if article.get("schemaVersion") == 2:
+                relative = f'{article["category"]}/{institution.id}/{article["slug"]}/index.html'
+            else:
+                relative = f'{institution.id}/{article["slug"]}/index.html'
             page = repo_path(output, relative)
-            images = [f'images/institution-articles/{institution.id}/{article["slug"]}/{item["file"]}'
+            image_root = "images/articles" if article.get("schemaVersion") == 2 else "images/institution-articles"
+            category_prefix = f'{article["category"]}/' if article.get("schemaVersion") == 2 else ""
+            images = [f'{image_root}/{category_prefix}{institution.id}/{article["slug"]}/{item["file"]}'
                       for item in article["images"]]
             expected.add(page)
             page.parent.mkdir(parents=True, exist_ok=True)
@@ -661,6 +712,7 @@ def export_articles(root: Path, targets):
             index["institutions"].setdefault(institution.id, []).append({
                 "title": article["title"], "author": article["author"],
                 "publishedAt": article["publishedAt"], "path": relative, "images": images,
+                "category": article.get("category", "institution"),
             })
         for group in index["institutions"].values():
             group.sort(key=lambda item: (item["publishedAt"], item["path"]), reverse=True)

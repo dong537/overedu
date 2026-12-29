@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -397,16 +398,21 @@ def get_blob(client, entry):
 
 
 def check_existing_articles(client, tree, directory, target_article):
-    content_prefix = articles.ARTICLE_DIR + "/"
-    media_prefix = articles.MEDIA_DIR + "/"
     paths = set(tree)
     fingerprints = set()
     target_path = articles.article_path(target_article)
     if target_path in paths:
         raise PublishError(f"文章路径已存在：{target_path}。请更换草稿 slug。")
 
-    institution_prefix = content_prefix + target_article["institutionId"] + "/"
-    for path in sorted(item for item in paths if item.startswith(institution_prefix) and item.endswith(".json")):
+    def belongs_to_target(path):
+        parts = Path(path).parts
+        if parts[:2] == Path(articles.ARTICLE_DIR).parts:
+            return len(parts) == 5 and parts[2] in articles.ARTICLE_CATEGORIES and parts[3] == target_article["institutionId"]
+        if parts[:2] == Path(articles.LEGACY_ARTICLE_DIR).parts:
+            return len(parts) == 4 and parts[2] == target_article["institutionId"]
+        return False
+
+    for path in sorted(item for item in paths if item.endswith(".json") and belongs_to_target(item)):
         article_document = articles.read_json(get_blob(client, tree[path]))
         institution = articles.validate_article(article_document, directory)
         if path != articles.article_path(article_document):
@@ -416,7 +422,7 @@ def check_existing_articles(client, tree, directory, target_article):
             raise PublishError("master 上已有重复文章，提交已停止。")
         fingerprints.add(fingerprint)
         for image in article_document["images"]:
-            image_path = f"{media_prefix}{institution.id}/{article_document['slug']}/{image['file']}"
+            image_path = f"{articles.media_directory(article_document)}/{image['file']}"
             image_entry = tree.get(image_path)
             if not image_entry or image_entry.get("type") != "blob":
                 raise PublishError(f"master 上现有文章引用了缺失图片：{image_path}。请先修复仓库文章。")
@@ -485,6 +491,7 @@ def create_commit(client, head, institution, article, files):
 
 def display_match(article):
     print(json.dumps({
+        "category": article.get("category"),
         "institutionId": article["institutionId"],
         "institutionName": article["institutionName"],
         "region": article["region"],
@@ -510,7 +517,9 @@ def attach_institution_snapshot(article, institution, files):
     files[articles.article_path(article)] = article_content
 
 
-def confirm_publication(article):
+def confirm_publication(article, explicitly_confirmed=False):
+    if explicitly_confirmed:
+        return
     display_match(article)
     print("请核对上方机构 ID、地区和文章路径。确认后输入 PUBLISH 才会访问 GitHub 并写入仓库。")
     try:
@@ -521,7 +530,13 @@ def confirm_publication(article):
         raise PublishError("未输入 PUBLISH，未访问 GitHub，也未写入仓库。")
 
 
-def publish(draft_path):
+def publish(
+    draft_path,
+    *,
+    explicitly_confirmed=False,
+    wait_for_deployment=False,
+    deployment_timeout=900,
+):
     draft_path = Path(draft_path).resolve()
     draft = articles.read_draft(draft_path)
     directory = authoritative_directory(draft["institutionName"], draft["region"])
@@ -530,7 +545,7 @@ def publish(draft_path):
     attach_institution_snapshot(article, institution, files)
     articles.validate_article(article, directory)
 
-    confirm_publication(article)
+    confirm_publication(article, explicitly_confirmed=explicitly_confirmed)
     token = require_personal_fine_grained_token()
     client = GitHubClient(token)
     login, _ = verify_actor_and_repository(client)
@@ -541,7 +556,7 @@ def publish(draft_path):
     check_paths(tree, files)
     check_existing_articles(client, tree, directory, article)
     commit = create_commit(client, head, institution, article, files)
-    print(json.dumps({
+    result = {
         "status": "committed_deployment_pending",
         "account": login,
         "repository": REPOSITORY_NAME,
@@ -549,9 +564,33 @@ def publish(draft_path):
         "commit": commit["oid"],
         "commitUrl": commit.get("url"),
         "articlePath": articles.article_path(article),
+        "category": article.get("category"),
         "institutionId": institution.id,
         "deploymentStatus": "query with: py scripts/publish-institution-article.py status " + commit["oid"],
-    }, ensure_ascii=False, indent=2))
+    }
+    if wait_for_deployment:
+        try:
+            deployment = wait_for_workflow(commit["oid"], deployment_timeout)
+        except (GitHubError, PublishError, OSError, urllib.error.URLError, TimeoutError) as error:
+            detail = explain_github_error(error) if isinstance(error, GitHubError) else str(error)
+            deployment = {
+                "status": "deployment_status_unavailable",
+                "commit": commit["oid"],
+                "error": detail,
+            }
+        result["deployment"] = deployment
+        if deployment["status"] == "published_online":
+            result["status"] = "published_online"
+        elif deployment["status"] == "deployment_timeout":
+            result["status"] = "deployment_timeout"
+        else:
+            result["status"] = deployment["status"]
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result["status"] == "deployment_timeout":
+        return 3
+    if wait_for_deployment and result["status"] != "published_online":
+        return 2
+    return 0
 
 
 def match_draft(draft_path):
@@ -561,12 +600,13 @@ def match_draft(draft_path):
     article, _ = articles.prepare_article(draft_path, directory)
     institution = articles.validate_article(article, directory)
     result = dict(institution.candidate())
+    result["category"] = article.get("category")
     result["routeId"] = institution.route_id
     result["articlePath"] = articles.article_path(article)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
-def workflow_status(commit_sha):
+def workflow_status_result(commit_sha):
     if not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
         raise PublishError("commit 必须是 GitHub 返回的完整 40 位 SHA。")
     client = GitHubClient()
@@ -579,13 +619,11 @@ def workflow_status(commit_sha):
         raise
     matches = [run for run in runs.get("workflow_runs", []) if run.get("head_sha") == commit_sha]
     if not matches:
-        print(json.dumps({"status": "queued_or_not_found", "commit": commit_sha}, ensure_ascii=False, indent=2))
-        return
+        return {"status": "queued_or_not_found", "commit": commit_sha}
     run = matches[0]
     result = {"commit": commit_sha, "runUrl": run.get("html_url"), "status": run.get("status")}
     if run.get("status") != "completed":
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
+        return result
     result["conclusion"] = run.get("conclusion")
     if run.get("conclusion") != "success":
         result["status"] = "deployment_failed"
@@ -598,8 +636,7 @@ def workflow_status(commit_sha):
             ]
         except GitHubError:
             result["failedSteps"] = []
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
+        return result
 
     try:
         response = urllib.request.urlopen(PUBLIC_SITE + "release.json", timeout=20)
@@ -609,54 +646,103 @@ def workflow_status(commit_sha):
     except (GitHubError, urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError):
         result["status"] = "deployment_succeeded_online_unverified"
         result["releaseUrl"] = PUBLIC_SITE + "release.json"
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
+        return result
     result["release"] = marker.get("commit")
     result["site"] = PUBLIC_SITE
-    article_paths = [
-        file.get("filename", "") for file in commit.get("files", [])
-        if file.get("filename", "").startswith(articles.ARTICLE_DIR + "/")
-        and file.get("filename", "").endswith(".json")
-    ]
+    article_paths = []
+    for file in commit.get("files", []):
+        filename = file.get("filename", "")
+        if filename.endswith(".json") and (
+            filename.startswith(articles.ARTICLE_DIR + "/")
+            or filename.startswith(articles.LEGACY_ARTICLE_DIR + "/")
+        ):
+            article_paths.append(filename)
     if len(article_paths) != 1:
         result["status"] = "deployment_succeeded_online_unverified"
         result["reason"] = "The GitHub commit did not identify exactly one article file."
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
+        return result
     relative_parts = Path(article_paths[0]).parts
-    if len(relative_parts) != 4:
+    if relative_parts[:2] == Path(articles.ARTICLE_DIR).parts and len(relative_parts) == 5:
+        institution_id = relative_parts[3]
+        verify_path = f"{relative_parts[2]}/{institution_id}/{relative_parts[4][:-5]}/index.html"
+    elif relative_parts[:2] == Path(articles.LEGACY_ARTICLE_DIR).parts and len(relative_parts) == 4:
+        institution_id = relative_parts[2]
+        verify_path = f"{institution_id}/{relative_parts[3][:-5]}/index.html"
+    else:
         result["status"] = "deployment_succeeded_online_unverified"
         result["reason"] = "The article file path does not match the repository schema."
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
-    verify_path = f"{relative_parts[2]}/{relative_parts[3][:-5]}/index.html"
+        return result
     verifier_path = Path(__file__).resolve().parent / "verify-overedu-release.py"
     if not verifier_path.exists():
         result["status"] = "deployment_succeeded_online_unverified"
         result["reason"] = "Online article verifier is unavailable."
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
+        return result
     spec = importlib.util.spec_from_file_location("overedu_release_verifier", verifier_path)
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
     verification_errors = verifier.verify_online(
-        PUBLIC_SITE, marker.get("commit", ""), relative_parts[2], verify_path
+        PUBLIC_SITE, marker.get("commit", ""), institution_id, verify_path
     )
     result["onlineVerificationErrors"] = verification_errors
     if marker.get("commit") != commit_sha:
         result["status"] = "deployed_but_not_current_release" if not verification_errors else "deployment_succeeded_online_unverified"
     else:
         result["status"] = "published_online" if not verification_errors else "deployment_succeeded_online_unverified"
+    return result
+
+
+def workflow_status(commit_sha):
+    result = workflow_status_result(commit_sha)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    return result
+
+
+def wait_for_workflow(commit_sha, timeout_seconds, *, poll_interval_seconds=10):
+    started_at = time.monotonic()
+    terminal_statuses = {
+        "published_online",
+        "deployment_failed",
+        "deployment_succeeded_online_unverified",
+        "deployed_but_not_current_release",
+    }
+    while True:
+        result = workflow_status_result(commit_sha)
+        if result.get("status") in terminal_statuses:
+            return result
+        remaining = timeout_seconds - (time.monotonic() - started_at)
+        if remaining <= 0:
+            return {
+                "status": "deployment_timeout",
+                "commit": commit_sha,
+                "lastObserved": result,
+                "timeoutSeconds": timeout_seconds,
+            }
+        time.sleep(min(poll_interval_seconds, remaining))
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="校验机构文章并用个人 fine-grained PAT 原子提交至 overedu/master。")
+    parser = argparse.ArgumentParser(description="校验分类文章并用个人 fine-grained PAT 原子提交至 overedu/master。")
     commands = parser.add_subparsers(dest="command", required=True)
     match_command = commands.add_parser("match", help="只在本机目录中匹配机构，不访问 GitHub。")
     match_command.add_argument("draft", help="UTF-8 JSON 草稿路径。图片放在草稿同目录。")
     publish_command = commands.add_parser("publish", help="预校验后原子提交文章和图片。")
     publish_command.add_argument("draft", help="UTF-8 JSON 草稿路径。图片放在草稿同目录。")
+    publish_command.add_argument(
+        "--confirm-publish",
+        action="store_true",
+        help="明确授权本次发布并跳过终端输入，适用于 AI 或自动化调用。",
+    )
+    publish_command.add_argument(
+        "--wait-for-deployment",
+        action="store_true",
+        help="提交后等待 GitHub Actions 部署及线上文章校验结束。",
+    )
+    publish_command.add_argument(
+        "--deployment-timeout",
+        type=int,
+        default=None,
+        help="等待部署的最长秒数，范围为 1 到 3600，默认 900。",
+    )
     status_command = commands.add_parser("status", help="匿名查询指定 SHA 的 CI 部署和线上发布标记。")
     status_command.add_argument("commit", help="publish 输出的完整 Git commit SHA。")
     args = parser.parse_args(argv)
@@ -664,9 +750,25 @@ def main(argv=None):
         if args.command == "match":
             match_draft(args.draft)
         elif args.command == "publish":
-            publish(args.draft)
+            if args.deployment_timeout is not None and not args.wait_for_deployment:
+                raise PublishError("使用 --deployment-timeout 时也必须指定 --wait-for-deployment。")
+            deployment_timeout = args.deployment_timeout if args.deployment_timeout is not None else 900
+            if not 1 <= deployment_timeout <= 3600:
+                raise PublishError("--deployment-timeout 必须在 1 到 3600 秒之间。")
+            return publish(
+                args.draft,
+                explicitly_confirmed=args.confirm_publish,
+                wait_for_deployment=args.wait_for_deployment,
+                deployment_timeout=deployment_timeout,
+            )
         else:
-            workflow_status(args.commit)
+            result = workflow_status(args.commit)
+            if result.get("status") in {
+                "deployment_failed",
+                "deployment_succeeded_online_unverified",
+                "deployed_but_not_current_release",
+            }:
+                return 2
     except GitHubError as error:
         print(explain_github_error(error), file=sys.stderr)
         return 2

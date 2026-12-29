@@ -19,7 +19,10 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "enum": [1, 2]
+    },
+    "category": {
+      "enum": ["merchant", "science", "consultation"]
     },
     "institutionId": {
       "type": "string",
@@ -83,6 +86,30 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": { "const": 2 }
+        },
+        "required": ["schemaVersion"]
+      },
+      "then": {
+        "required": ["category"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": { "const": 1 }
+        },
+        "required": ["schemaVersion"]
+      },
+      "then": {
+        "not": { "required": ["category"] }
+      }
+    }
+  ],
   "$defs": {
     "snapshotRegions": {
       "type": "array",

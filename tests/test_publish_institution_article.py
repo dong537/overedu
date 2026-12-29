@@ -67,6 +67,89 @@ class PublishInstitutionArticleTests(unittest.TestCase):
         with patch("builtins.input", side_effect=EOFError), patch("sys.stdout", io.StringIO()):
             with self.assertRaisesRegex(publisher.PublishError, "无法确认发布"):
                 publisher.confirm_publication(article)
+        with patch("builtins.input", side_effect=AssertionError("non-interactive publish prompted")):
+            publisher.confirm_publication(article, explicitly_confirmed=True)
+
+    def test_ai_publish_flags_require_explicit_confirmation_and_wait_flag_for_timeout(self):
+        with patch.object(publisher, "publish", return_value=0) as publish_call:
+            self.assertEqual(publisher.main([
+                "publish", "draft.json", "--confirm-publish", "--wait-for-deployment",
+                "--deployment-timeout", "45",
+            ]), 0)
+        publish_call.assert_called_once_with(
+            "draft.json", explicitly_confirmed=True, wait_for_deployment=True, deployment_timeout=45
+        )
+        with patch("sys.stderr", io.StringIO()):
+            self.assertEqual(publisher.main(["publish", "draft.json", "--deployment-timeout", "45"]), 2)
+
+    def test_wait_for_workflow_returns_only_after_verified_online_release(self):
+        queued = {"status": "in_progress", "commit": "d" * 40}
+        online = {"status": "published_online", "commit": "d" * 40}
+        with patch.object(publisher, "workflow_status_result", side_effect=[queued, online]), \
+                patch.object(publisher.time, "monotonic", side_effect=[0, 1]), \
+                patch.object(publisher.time, "sleep") as sleep:
+            result = publisher.wait_for_workflow("d" * 40, 30)
+        self.assertEqual(result, online)
+        sleep.assert_called_once_with(10)
+
+    def test_wait_for_workflow_preserves_commit_and_last_status_on_timeout(self):
+        pending = {"status": "queued_or_not_found", "commit": "e" * 40}
+        with patch.object(publisher, "workflow_status_result", return_value=pending), \
+                patch.object(publisher.time, "monotonic", side_effect=[0, 6]), \
+                patch.object(publisher.time, "sleep") as sleep:
+            result = publisher.wait_for_workflow("e" * 40, 5)
+        self.assertEqual(result, {
+            "status": "deployment_timeout", "commit": "e" * 40,
+            "lastObserved": pending, "timeoutSeconds": 5,
+        })
+        sleep.assert_not_called()
+
+    def test_wait_for_workflow_stops_on_failed_deployment(self):
+        failed = {"status": "deployment_failed", "commit": "f" * 40}
+        with patch.object(publisher, "workflow_status_result", return_value=failed):
+            result = publisher.wait_for_workflow("f" * 40, 30)
+        self.assertEqual(result, failed)
+
+    def test_publish_keeps_commit_sha_when_deployment_status_lookup_fails(self):
+        institution = SimpleNamespace(id="institution-1234567890abcdef12345678")
+        article = {
+            "institutionId": institution.id,
+            "institutionName": "Example University",
+            "region": ["Canada"],
+            "slug": "example-news",
+            "images": [],
+        }
+        commit_sha = "a" * 40
+        client = FakeClient({})
+        output = io.StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(publisher.articles, "read_draft", return_value={
+                "institutionName": "Example University", "region": ["Canada"],
+            }))
+            stack.enter_context(patch.object(publisher, "authoritative_directory", return_value={}))
+            stack.enter_context(patch.object(publisher.articles, "prepare_article", return_value=(article, {})))
+            stack.enter_context(patch.object(publisher.articles, "validate_article", return_value=institution))
+            stack.enter_context(patch.object(publisher, "attach_institution_snapshot"))
+            stack.enter_context(patch.object(publisher, "confirm_publication"))
+            stack.enter_context(patch.object(publisher, "require_personal_fine_grained_token", return_value="github_pat_" + "x" * 30))
+            stack.enter_context(patch.object(publisher, "GitHubClient", return_value=client))
+            stack.enter_context(patch.object(publisher, "verify_actor_and_repository", return_value=("writer", {})))
+            stack.enter_context(patch.object(publisher, "reject_credentials"))
+            stack.enter_context(patch.object(publisher, "read_branch_tree", return_value=("b" * 40, {})))
+            stack.enter_context(patch.object(publisher, "verify_authority_snapshot"))
+            stack.enter_context(patch.object(publisher, "check_paths"))
+            stack.enter_context(patch.object(publisher, "check_existing_articles"))
+            stack.enter_context(patch.object(publisher, "create_commit", return_value={"oid": commit_sha}))
+            stack.enter_context(patch.object(
+                publisher, "wait_for_workflow", side_effect=publisher.PublishError("temporary status error")
+            ))
+            stack.enter_context(patch("sys.stdout", output))
+            exit_code = publisher.publish("draft.json", explicitly_confirmed=True, wait_for_deployment=True)
+
+        result = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(result["commit"], commit_sha)
+        self.assertEqual(result["status"], "deployment_status_unavailable")
 
     def run_status(self, commit_sha, client, *, release_payload=None, verifier_errors=None):
         output = io.StringIO()
@@ -185,6 +268,34 @@ class PublishInstitutionArticleTests(unittest.TestCase):
             f"{institution_id}/campus-life/index.html",
         )])
         self.assertEqual(urlopen.call_args.args[0], publisher.PUBLIC_SITE + "release.json")
+
+    def test_status_verifies_classified_article_path_from_commit(self):
+        commit_sha = "9" * 40
+        institution_id = "institution-1234567890abcdef12345678"
+        article_path = f"content/articles/consultation/{institution_id}/application-planning.json"
+        run_path = (
+            f"/repos/dong537/overedu/actions/workflows/publish.yml/runs"
+            f"?head_sha={commit_sha}&branch=master&per_page=20"
+        )
+        client = FakeClient({
+            ("GET", run_path): {"workflow_runs": [{
+                "id": 44, "head_sha": commit_sha, "status": "completed", "conclusion": "success",
+                "html_url": "https://github.com/run/44",
+            }]},
+            ("GET", f"/repos/dong537/overedu/commits/{commit_sha}"): {
+                "files": [{"filename": article_path}],
+            },
+        })
+        result, verifier_calls, _urlopen = self.run_status(
+            commit_sha, client, release_payload={"commit": commit_sha},
+        )
+        self.assertEqual(result["status"], "published_online")
+        self.assertEqual(verifier_calls, [(
+            publisher.PUBLIC_SITE,
+            commit_sha,
+            institution_id,
+            f"consultation/{institution_id}/application-planning/index.html",
+        )])
 
     def test_repository_verified_institution_matches_without_public_api_fallback(self):
         with patch.object(publisher, "query_public_institutions", side_effect=AssertionError("unexpected API search")):

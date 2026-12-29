@@ -17,9 +17,14 @@ ARTICLE_PATH = f"{INSTITUTION}/school-intro/index.html"
 IMAGE_PATH = f"images/institution-articles/{INSTITUTION}/school-intro/01.png"
 
 
-def published_documents(article_path=ARTICLE_PATH):
-    slug = article_path.split("/")[1]
-    image_path = f"images/institution-articles/{INSTITUTION}/{slug}/01.png"
+def published_documents(article_path=ARTICLE_PATH, category=None):
+    parts = article_path.split("/")
+    if category:
+        slug = parts[2]
+        image_path = f"images/articles/{category}/{INSTITUTION}/{slug}/01.png"
+    else:
+        slug = parts[1]
+        image_path = f"images/institution-articles/{INSTITUTION}/{slug}/01.png"
     index = {
         "schemaVersion": 1,
         "institutions": {
@@ -29,6 +34,7 @@ def published_documents(article_path=ARTICLE_PATH):
                 "publishedAt": "2026-12-28T10:00:00Z",
                 "path": article_path,
                 "images": [image_path],
+                "category": category or "institution",
             }],
         },
     }
@@ -40,7 +46,7 @@ def published_documents(article_path=ARTICLE_PATH):
         "release.json": (json.dumps({"commit": COMMIT}).encode(), "application/json"),
         "institution-articles/index.json": (json.dumps(index).encode(), "application/json"),
         "zhidu/institution-articles/index.json": (json.dumps(index).encode(), "application/json"),
-        "institution-articles/" + ARTICLE_PATH: (page, "text/html"),
+        "institution-articles/" + article_path: (page, "text/html"),
         image_path: (b"image-bytes", "image/png"),
     }
     return resources
@@ -63,6 +69,20 @@ class VerifyOnlineTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertIn(("institution-articles/" + ARTICLE_PATH, None), calls)
         self.assertIn((IMAGE_PATH, "image"), calls)
+
+    def test_verifies_classified_article_path_and_category_media(self):
+        category = "consultation"
+        article_path = f"{category}/{INSTITUTION}/application-planning/index.html"
+        resources = published_documents(article_path, category)
+        image_path = f"images/articles/{category}/{INSTITUTION}/application-planning/01.png"
+        with patch.object(
+            verify_release, "fetch",
+            side_effect=lambda _base, path, expected_type=None: resources[path],
+        ):
+            errors = verify_release.verify_online(
+                "https://example.org/", COMMIT, INSTITUTION, article_path,
+            )
+        self.assertEqual(errors, [])
 
     def test_reports_when_requested_article_is_not_listed(self):
         resources = published_documents(f"{INSTITUTION}/different-article/index.html")

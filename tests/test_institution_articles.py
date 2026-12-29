@@ -47,7 +47,9 @@ class InstitutionArticleTests(unittest.TestCase):
         schema_path = articles.ROOT / "public/data/institution-article.schema.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         self.assertEqual(set(schema["required"]), articles.ARTICLE_FIELDS)
-        self.assertEqual(set(schema["properties"]), articles.ARTICLE_FIELDS)
+        self.assertEqual(set(schema["properties"]), articles.CLASSIFIED_ARTICLE_FIELDS)
+        self.assertEqual(set(schema["properties"]["category"]["enum"]), articles.ARTICLE_CATEGORIES)
+        self.assertEqual(schema["allOf"][0]["then"]["required"], ["category"])
         self.assertEqual(
             schema["$defs"]["institution"]["properties"]["regions"]["$ref"],
             "#/$defs/snapshotRegions",
@@ -107,6 +109,7 @@ class InstitutionArticleTests(unittest.TestCase):
                 "title": "Introduction to research",
                 "body": "First paragraph.\n\nSecond paragraph <script>alert(1)</script>.",
                 "author": "Editorial team",
+                "category": "science",
                 "institutionName": "Massachusetts Institute of Technology",
                 "region": "美国",
                 "images": [{"file": "portrait.png", "alt": "Campus portrait"}],
@@ -115,11 +118,13 @@ class InstitutionArticleTests(unittest.TestCase):
             draft_path.write_text(json.dumps(draft), encoding="utf-8")
             article, files = articles.prepare_article(draft_path, self.directory)
             self.assertEqual(article["institutionId"], institution.id)
+            self.assertEqual(article["schemaVersion"], 2)
+            self.assertEqual(article["category"], "science")
             article_files = [path for path in files if path.endswith(".json")]
             image_files = [path for path in files if path.endswith(".png")]
             self.assertEqual(article_files, [articles.article_path(article)])
             self.assertEqual(image_files, [
-                f"{articles.media_directory(article)}/01.png"
+                f"public/zhidu/images/articles/science/{institution.id}/{article['slug']}/01.png"
             ])
             self.assertEqual(files[image_files[0]], one_pixel_png())
             self.assertIn(article["title"], files[article_files[0]].decode())
@@ -132,11 +137,44 @@ class InstitutionArticleTests(unittest.TestCase):
                 "title": "Article",
                 "body": "Body",
                 "author": "Author",
+                "category": "consultation",
                 "institutionName": "Massachusetts Institute of Technology",
                 "region": ["美国"],
                 "images": [{"file": "../outside.png", "alt": "Campus"}],
             }), encoding="utf-8")
             with self.assertRaises(articles.ArticleError):
+                articles.prepare_article(draft_path, self.directory)
+
+    def test_ai_category_is_required_and_rejects_unknown_values(self):
+        base = {
+            "title": "Education guidance",
+            "body": "A clear explanation.",
+            "author": "Editorial team",
+            "institutionName": "Massachusetts Institute of Technology",
+            "region": ["美国"],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            draft_path = Path(folder) / "draft.json"
+            draft_path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(articles.ArticleError, "缺少 category"):
+                articles.read_draft(draft_path)
+            base["category"] = "other"
+            draft_path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(articles.ArticleError, "category 必须"):
+                articles.read_draft(draft_path)
+
+    def test_merchant_article_requires_a_commercial_or_service_provider_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            draft_path = Path(folder) / "draft.json"
+            draft_path.write_text(json.dumps({
+                "title": "Service overview",
+                "body": "Description of a service.",
+                "author": "Editorial team",
+                "category": "merchant",
+                "institutionName": "Massachusetts Institute of Technology",
+                "region": ["美国"],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(articles.ArticleError, "商家文章必须绑定"):
                 articles.prepare_article(draft_path, self.directory)
 
     def test_static_export_keeps_binding_and_escapes_article_text(self):
@@ -183,6 +221,51 @@ class InstitutionArticleTests(unittest.TestCase):
             self.assertIn(f'<meta name="overedu:institution-id" content="{article["institutionId"]}">', document)
             self.assertIn("&lt;script&gt;", document)
             self.assertNotIn("<script>alert(1)", document)
+
+    def test_classified_article_exports_under_its_category_with_category_label(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for relative in articles.CATALOG_FILES:
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(articles.ROOT / relative, destination)
+            institution = articles.match_institution(
+                self.directory, "Massachusetts Institute of Technology", ["美国"]
+            )
+            article = {
+                "schemaVersion": 2,
+                "category": "science",
+                "institutionId": institution.id,
+                "institutionName": "Massachusetts Institute of Technology",
+                "region": ["美国"],
+                "institution": {
+                    "id": institution.id, "name": institution.names[0],
+                    "names": list(institution.names), "regions": list(institution.regions),
+                    "source": institution.source, "sourceUrl": institution.url,
+                    "address": institution.address, "kind": institution.kind,
+                },
+                "slug": "admissions-guide", "title": "Admissions guide", "body": "Guide body.",
+                "author": "Editorial team", "publishedAt": "2026-12-20T10:15:00Z",
+                "images": [{"file": "01.png", "alt": "Campus"}],
+            }
+            path = root / articles.article_path(article)
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(article, ensure_ascii=False), encoding="utf-8")
+            image = root / articles.media_directory(article) / "01.png"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(one_pixel_png())
+            target = root / "out"
+            articles.export_articles(root, [target])
+            index = json.loads((target / "institution-articles" / "index.json").read_text(encoding="utf-8"))
+            [entry] = index["institutions"][institution.id]
+            self.assertEqual(entry["category"], "science")
+            self.assertEqual(entry["path"], f"science/{institution.id}/admissions-guide/index.html")
+            expected_image = f"images/articles/science/{institution.id}/admissions-guide/01.png"
+            self.assertEqual(entry["images"], [expected_image])
+            page = target / "institution-articles" / entry["path"]
+            page_text = page.read_text(encoding="utf-8")
+            self.assertIn("科普文章", page_text)
+            self.assertIn(f"../../../../{expected_image}", page_text)
 
 
 if __name__ == "__main__":

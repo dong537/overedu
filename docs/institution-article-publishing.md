@@ -16,11 +16,20 @@ fine-grained token 只选择目标仓库，权限只需 `Contents: Read and writ
 
 每篇文章携带投稿时从目录读取的只读机构快照。CI 针对完整院校目录 ID 请求生产详情接口核对快照，并通过仓库版本核对其他机构目录。详情页按稳定机构 ID 展示文章。
 
-## 文件结构和正文格式
+## AI 内容分类、文件结构和正文格式
 
-文章以 UTF-8 JSON 存在 `content/institution-articles/<institutionId>/<slug>.json`。schema 位于 `public/data/institution-article.schema.json`。正文按段落纯文本解释，多行文本以空行分段；静态页面对正文、标题、作者、图片说明作 HTML 转义。HTML 和 Markdown 标记会按普通文本显示。
+执行发布任务的 AI 根据标题和正文主体目的完成分类，并将结果写入草稿 `category` 字段。发布 CLI 不调用外部模型，负责校验分类、绑定权威机构并将文章路由到 `content/articles/<category>/<institutionId>/<slug>.json`。分类规则如下。
 
-图片存入 `public/zhidu/images/institution-articles/<institutionId>/<slug>/<序号>.<扩展名>`。只支持 PNG、JPEG 和静态 WebP，单张最多 2 MiB，每篇最多三张。发布工具校验文件签名、尺寸、格式结构和 PNG 像素数据，并将图片引用和文章文件写入一个 GitHub commit。草稿图片必须与 JSON 草稿放在同一个文件夹，使用单层安全文件名。
+- `merchant`（商家文章）用于机构或服务商的业务介绍、服务范围、课程项目、价格、活动和客户案例。目标机构必须是权威目录中的商业机构或服务机构。
+- `science`（科普文章）用于解释国际教育概念、政策规则、升学路径、院校项目和数据知识，重点是提供可核验的信息。
+- `consultation`（咨询文章）用于申请规划、个案答疑、材料准备、选校建议和具体问题的解决步骤。
+- 文章同时包含多种内容时，按主要目的选择一类。机构类型不能替代文章分类。若标题和正文无法支持唯一判断，AI 应先向投稿人询问，不得猜测后发布。
+
+机构关联仍需由权威目录按名称和地区唯一匹配。CLI 会校验分类枚举，商家文章的机构类型，以及机构、文章和图片引用。分类目录中的文件路径由已校验的分类、稳定机构 ID 和安全 slug 生成。
+
+文章 schema 位于 `public/data/institution-article.schema.json`。正文按段落纯文本解释，多行文本以空行分段；静态页面对正文、标题、作者、图片说明作 HTML 转义。HTML 和 Markdown 标记会按普通文本显示。现有 schemaVersion 1 文章继续从 `content/institution-articles/<institutionId>/<slug>.json` 读取。
+
+新分类文章图片存入 `public/zhidu/images/articles/<category>/<institutionId>/<slug>/<序号>.<扩展名>`。旧文章继续使用 `public/zhidu/images/institution-articles/<institutionId>/<slug>/`。只支持 PNG、JPEG 和静态 WebP，单张最多 2 MiB，每篇最多三张。发布工具校验文件签名、尺寸、格式结构和 PNG 像素数据，并将图片引用和文章文件写入一个 GitHub commit。草稿图片必须与 JSON 草稿放在同一个文件夹，使用单层安全文件名。
 
 给发布工具的 JSON 草稿示例
 
@@ -29,6 +38,7 @@ fine-grained token 只选择目标仓库，权限只需 `Contents: Read and writ
   "title": "International admissions update",
   "body": "First paragraph.\n\nSecond paragraph.",
   "author": "Editorial desk",
+  "category": "science",
   "institutionName": "Massachusetts Institute of Technology",
   "region": ["美国"],
   "images": [
@@ -40,25 +50,33 @@ fine-grained token 只选择目标仓库，权限只需 `Contents: Read and writ
 }
 ```
 
-## 同事本机发布
+AI 依据文章内容填写分类：例如商家服务介绍选 `merchant`，国际教育知识解读选 `science`，申请规划或个案答疑选 `consultation`。用户可以明确指定分类。三类在机构详情页文章列表显示对应中文标签，静态文章页按分类目录导出。
 
-先将草稿和图片放在单独目录。把下面的命令保存成 PowerShell 脚本在 `site-demo` 工作目录运行。Token 通过 SecureString 读取，只在当前进程临时设置，不放进命令行参数、文件、浏览器或服务器。每位同事都自行创建、保管和撤销自己的 token。
+## AI 与同事本机发布
+
+AI 可以先根据正文、标题、机构名和地区生成 UTF-8 JSON 草稿，并把图片放在草稿同一目录。调用 `match` 检查机构后，用户明确要求发布时，AI 在本机调用 `publish --confirm-publish --wait-for-deployment`。该参数只跳过终端输入，不跳过机构唯一匹配、文章和图片校验、GitHub 当前账号和仓库 push 权限核验。缺少地区、机构重名或没有匹配结果时，CLI 会停止并返回候选信息，不会写入仓库。
+
+运行 AI 的工具进程必须能继承同事本机的 `GH_TOKEN`。可在启动 AI 工具的 PowerShell 进程中使用 SecureString 临时注入，然后让 AI 调用 CLI。Token 不放进 prompt、命令参数、草稿或文件，也不上传到服务器。每位同事自行创建、保管和撤销自己的 token。
 
 ```powershell
 $token = Read-Host 'GitHub fine-grained token' -AsSecureString
 $env:GH_TOKEN = [System.Net.NetworkCredential]::new('', $token).Password
 try {
-  py -3.13 scripts/publish-institution-article.py publish C:\path\to\draft.json
-  if ($LASTEXITCODE -ne 0) { throw '机构匹配、发布确认或 GitHub 发布失败' }
+  py -3.13 scripts/publish-institution-article.py match C:\path\to\draft.json
+  if ($LASTEXITCODE -ne 0) { throw '机构匹配失败' }
+  py -3.13 scripts/publish-institution-article.py publish C:\path\to\draft.json --confirm-publish --wait-for-deployment
+  if ($LASTEXITCODE -ne 0) { throw 'GitHub 写入、自动部署或线上校验失败。查看 CLI JSON 中的 commit 和 deployment 状态' }
 } finally {
   Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
   $token.Dispose()
 }
 ```
 
-`publish` 首先只读匹配权威目录，并打印唯一匹配机构的稳定 ID、来源、地区和生成的文章路径。发布 CLI 要求同事核对后在交互终端明确输入 `PUBLISH`，未输入时不会读取 token 或访问 GitHub。名称有多个匹配或地区不足时，工具显示候选并停止。补全精确地区或稳定 ID 后重新核对。确认后，GitHub API 根据 token 返回的当前登录账号和仓库 `push` 权限进行预检。
+`match` 只读匹配权威目录。没有传 `--confirm-publish` 时，`publish` 仍要求在终端输入 `PUBLISH`。AI 在得到用户发布授权后才传入 `--confirm-publish`。上传前 GitHub API 会根据 token 核对当前登录账号、固定仓库身份和 `push` 权限。文章与图片在一个原子提交内写入 `master`，随后由 GitHub Actions 校验和部署。
 
-发布提交成功后，Actions 会校验文章 schema、机构引用、图片资源和静态构建，再部署到腾讯云现有发布目录并通过原子符号链接切换。失败会保留上一个版本或执行回滚。通过发布 SHA 查看部署状态
+`--wait-for-deployment` 最多等待 900 秒，可用 `--deployment-timeout 1..3600` 调整。CLI 仅在 Actions 成功且线上发布标记、文章、机构绑定及图片检查全部通过时返回 `published_online`。部署失败或线上未验证会返回非零退出码及 commit SHA。超时会返回 `deployment_timeout` 和最后观察到的状态，文章提交仍留在仓库，可以用 SHA 继续查状态。提交成功后 Actions 会校验 schema、机构引用、图片资源和静态构建，再部署到腾讯云现有发布目录并通过原子符号链接切换。失败时工作流会保留或恢复上一个版本。
+
+不等待时，CLI 返回 commit SHA 和待部署状态。之后可以用发布 SHA 查看部署状态。
 
 ```powershell
 py -3.13 scripts/publish-institution-article.py status <40位GitHub提交SHA>

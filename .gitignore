@@ -18,10 +18,12 @@ __pycache__/
 # next.js
 /.next/
 /out/
+/public/data/commercial-directory/
 
 # production
 /build
 /.overedu/
+/data/acquisition/
 *.sqlite
 *.sqlite-*
 *.sqlite3
