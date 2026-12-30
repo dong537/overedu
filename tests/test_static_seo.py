@@ -30,6 +30,8 @@ class StaticSeoTests(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://guojijiaoyu.cn" />', html)
         self.assertIn('<meta property="og:url" content="https://guojijiaoyu.cn" />', html)
         self.assertIn('<meta name="description"', html)
+        self.assertIn('<meta property="og:image" content="https://guojijiaoyu.cn/zhidu/world.webp" />', html)
+        self.assertIn('"@type":"SearchAction"', html)
         self.assertIn('"@type":"Dataset"', html)
         self.assertNotIn('canonical" href="https://124.223.86.157', html)
 

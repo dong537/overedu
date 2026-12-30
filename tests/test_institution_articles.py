@@ -221,6 +221,9 @@ class InstitutionArticleTests(unittest.TestCase):
             self.assertIn(f'<meta name="overedu:institution-id" content="{article["institutionId"]}">', document)
             self.assertIn("&lt;script&gt;", document)
             self.assertNotIn("<script>alert(1)", document)
+            self.assertIn('<meta name="robots" content="noindex,follow">', document)
+            self.assertIn('"@type":"Article"', document)
+            self.assertIn('property="og:type" content="article"', document)
 
     def test_classified_article_exports_under_its_category_with_category_label(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -266,6 +269,9 @@ class InstitutionArticleTests(unittest.TestCase):
             page_text = page.read_text(encoding="utf-8")
             self.assertIn("科普文章", page_text)
             self.assertIn(f"../../../../{expected_image}", page_text)
+            self.assertIn('name="robots" content="noindex,follow"', page_text)
+            self.assertIn('"@type":"Article"', page_text)
+            self.assertIn('alt="Campus"', page_text)
 
 
 if __name__ == "__main__":

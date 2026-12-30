@@ -61,10 +61,29 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
         }
       : {}),
   };
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "国际教育数据目录",
+    description: "按来源浏览国际院校、排名、项目与服务机构，并核对原始来源。",
+    inLanguage: "zh-CN",
+    ...(indexable && baseUrl
+      ? {
+          url: baseUrl,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${baseUrl}/?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }
+      : {}),
+  };
   const safeSchema = JSON.stringify(datasetSchema).replaceAll("<", "\\u003c");
+  const safeWebsiteSchema = JSON.stringify(websiteSchema).replaceAll("<", "\\u003c");
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeWebsiteSchema }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeSchema }} />
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <SiteHeader />

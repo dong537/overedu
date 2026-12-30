@@ -211,6 +211,9 @@ class SourceReferencesTests(unittest.TestCase):
 
     def test_sources_page_links_to_machine_readable_datasets(self):
         html = self.rendered["html"]
+        self.assertIn('"@type":"CollectionPage"', html)
+        self.assertIn('property="og:title"', html)
+        self.assertIn('name="twitter:card"', html)
         for anchor, data, heading in (
             ("policies", "policies", "政策原文与变更"),
             ("evidence", "catalog-evidence", "院校与项目字段核验"),

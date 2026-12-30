@@ -69,6 +69,21 @@
         <p>每条记录都使用稳定 ID 关联来源，政策页面展示发布机关、文号、日期、生效状态和官方链接，字段核验页面保留原始值、适用范围、核验时间和原文位置。数据快照是公开来源的整理结果，未收录值以 null 表示，使用前请以官方来源页面的最新信息为准。</p>
       </section>
     </noscript>
+    <section class="seo-overview wrap" aria-labelledby="seo-overview-title">
+      <h2 id="seo-overview-title">国际教育数据目录</h2>
+      <p>知渡按公开来源整理院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构。目录记录保留来源名称、地区、原始链接和字段原文，适合核对信息与下载结构化数据。</p>
+      <nav class="seo-overview-links" aria-label="机器可读数据入口">
+        <a href="data/catalog-preview.json">院校、排名、项目与合作办学数据</a>
+        <a href="data/service-providers.json">留学服务机构地址数据</a>
+        <a href="sources.html">政策、字段核验与来源索引</a>
+        <a href="llms.txt">机器读取说明</a>
+      </nav>
+      <details class="seo-record-index">
+        <summary>查看演示目录记录索引</summary>
+        <p>以下名称、类别、地区和来源来自当前公开快照。页面交互加载后可继续搜索、筛选和查看完整字段。</p>
+        <ul id="seo-record-index-list"><!-- SEO_RECORD_INDEX --></ul>
+      </details>
+    </section>
     <script src="icons.js"></script>
     <script src="data.js"></script>
     <script src="editorial.js"></script>

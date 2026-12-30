@@ -4,5 +4,5 @@ export function siteUrlFor(path = ""): string | undefined {
     .replace(/\/+$/, "");
   if (!configured) return undefined;
   const suffix = path.replace(/^\/+/, "");
-  return suffix ? `${configured}/${suffix}` : `${configured}/`;
+  return suffix ? `${configured}/${suffix}` : configured;
 }

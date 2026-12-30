@@ -144,15 +144,39 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   const rankingSamples = Map.groupBy(catalog.records.filter((record) => record.recordType === "ranking"), (record) => rankingMethodFor(record, methods)?.id);
   const openDatasets = openEducation?.datasets ?? [];
   const sourceCollections = collections?.collections ?? [];
+  const pageTitle = "政策与来源｜知渡国际教育信源";
+  const pageDescription = "查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。";
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: pageTitle,
+    description: pageDescription,
+    inLanguage: "zh-CN",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "知渡国际教育信源",
+      ...(canonical ? { url: canonical.replace(/\/sources\.html$/, "") } : {}),
+    },
+    ...(canonical ? { url: canonical, mainEntityOfPage: canonical } : {}),
+  };
+  const pageSchemaJson = JSON.stringify(pageSchema).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>政策与来源｜知渡国际教育信源</title>
-  <meta name="description" content="查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。">
+  <title>${pageTitle}</title>
+  <meta name="description" content="${pageDescription}">
   <meta name="robots" content="${canonical ? "index,follow" : "noindex,follow"}">
-  ${canonical ? `<link rel="canonical" href="${escape(canonical)}">\n` : ""}  <link rel="icon" href="${assetBase}icon.svg">
+  ${canonical ? `<link rel="canonical" href="${escape(canonical)}">\n` : ""}  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="知渡国际教育信源">
+  <meta property="og:title" content="${pageTitle}">
+  <meta property="og:description" content="${pageDescription}">
+  ${canonical ? `<meta property="og:url" content="${escape(canonical)}">\n` : ""}  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${pageTitle}">
+  <meta name="twitter:description" content="${pageDescription}">
+  <script type="application/ld+json">${pageSchemaJson}</script>
+  <link rel="icon" href="${assetBase}icon.svg">
   <link rel="stylesheet" href="${assetBase}sources.css">
 </head>
 <body>

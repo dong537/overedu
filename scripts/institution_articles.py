@@ -664,6 +664,50 @@ def render_page(article, institution, images, canonical=None):
     category_label = html.escape(category)
     root_prefix = "../" * (4 if article.get("schemaVersion") == 2 else 3)
     canonical_tag = f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">\n' if canonical else ""
+    description = f'{article["title"]}｜{institution.names[0]}的{category}'
+    image_urls = []
+    if canonical:
+        site_root = canonical.split("/institution-articles/", 1)[0]
+        image_urls = [f"{site_root}/{path.lstrip('/')}" for path in images]
+    article_schema = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": article["title"],
+        "description": description,
+        "inLanguage": "zh-CN",
+        "articleSection": category,
+        "datePublished": article["publishedAt"],
+        "dateModified": article["publishedAt"],
+        "author": {"@type": "Person", "name": article["author"]},
+        "publisher": {"@type": "Organization", "name": "知渡国际教育信源"},
+        "about": {"@type": "EducationalOrganization", "name": institution.names[0]},
+    }
+    if canonical:
+        article_schema["publisher"]["url"] = canonical.split("/institution-articles/", 1)[0]
+        article_schema["mainEntityOfPage"] = {"@type": "WebPage", "@id": canonical}
+        article_schema["url"] = canonical
+    if image_urls:
+        article_schema["image"] = image_urls
+    schema = json.dumps(article_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    social_lines = [
+        '<meta property="og:type" content="article">',
+        '<meta property="og:site_name" content="知渡国际教育信源">',
+        f'<meta property="og:title" content="{html.escape(article["title"], quote=True)}">',
+        f'<meta property="og:description" content="{html.escape(description, quote=True)}">',
+        f'<meta property="article:published_time" content="{published}">',
+        f'<meta property="article:author" content="{author}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{html.escape(article["title"], quote=True)}">',
+        f'<meta name="twitter:description" content="{html.escape(description, quote=True)}">',
+    ]
+    if canonical:
+        social_lines.append(f'<meta property="og:url" content="{html.escape(canonical, quote=True)}">')
+    if image_urls:
+        social_lines.extend([
+            f'<meta property="og:image" content="{html.escape(image_urls[0], quote=True)}">',
+            f'<meta name="twitter:image" content="{html.escape(image_urls[0], quote=True)}">',
+        ])
+    social_meta = "\n".join(social_lines)
     body = "".join(
         "<p>" + html.escape(paragraph).replace("\n", "<br>\n") + "</p>\n"
         for paragraph in re.split(r"\n[ \t]*\n+", article["body"])
@@ -678,7 +722,9 @@ def render_page(article, institution, images, canonical=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="overedu:institution-id" content="{identity}">
 <title>{title} | {organization}</title>
-{canonical_tag}<meta name="description" content="{title}｜{organization}的{category_label}文章。">
+{canonical_tag}<meta name="description" content="{html.escape(description, quote=True)}">
+<meta name="robots" content="{"index,follow" if canonical else "noindex,follow"}">
+{social_meta}<script type="application/ld+json">{schema}</script>
 <link rel="stylesheet" href="{root_prefix}style.css">
 </head>
 <body>

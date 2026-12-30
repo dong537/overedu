@@ -56,6 +56,12 @@ canonical = f'<link rel="canonical" href="{escape(canonical_url, quote=True)}" /
 
 PAGE_TITLE = "知渡国际教育信源｜院校、排名、项目与服务机构目录"
 PAGE_DESCRIPTION = "按来源浏览国际院校与考点、大学排名、专业项目、中外合作办学及留学服务机构，并核对来源链接、字段原文和可下载数据。"
+RECORD_TYPE_LABELS = {
+    "institution": "院校与考点",
+    "ranking": "大学排名",
+    "program": "专业项目",
+    "jointEducation": "中外合作办学",
+}
 
 
 def homepage_metadata():
@@ -73,6 +79,11 @@ def homepage_metadata():
     ]
     if canonical_url:
         lines.append(f'<meta property="og:url" content="{escape(canonical_url, quote=True)}" />')
+        social_image = f"{canonical_base}/zhidu/world.webp"
+        lines.extend([
+            f'<meta property="og:image" content="{escape(social_image, quote=True)}" />',
+            f'<meta name="twitter:image" content="{escape(social_image, quote=True)}" />',
+        ])
     website_schema = {
         "@context": "https://schema.org",
         "@type": "WebSite",
@@ -82,6 +93,11 @@ def homepage_metadata():
     }
     if canonical_url:
         website_schema["url"] = canonical_url
+        website_schema["potentialAction"] = {
+            "@type": "SearchAction",
+            "target": f"{canonical_base}/?q={{search_term_string}}",
+            "query-input": "required name=search_term_string",
+        }
     schema = json.dumps(website_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     lines.append(f'<script type="application/ld+json">{schema}</script>')
     dataset_schema = {
@@ -116,9 +132,33 @@ def homepage_metadata():
     return "\n".join(lines)
 
 
+def static_record_index():
+    """Render the public catalog index for fetchers that do not run JavaScript."""
+    rows = []
+    for record in catalog["records"]:
+        name = escape(str(record.get("name") or record.get("institutionName") or record["id"]))
+        kind = escape(RECORD_TYPE_LABELS.get(record.get("recordType"), str(record.get("recordType") or "数据记录")))
+        location = " / ".join(
+            escape(str(record[field]))
+            for field in ("country", "region", "city")
+            if record.get(field)
+        ) or "地区未标注"
+        source = escape(str(record.get("source") or "来源未标注"))
+        source_url = record.get("sourceUrl")
+        source_link = ""
+        if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
+            source_link = f' <a href="{escape(source_url, quote=True)}" rel="noreferrer">查看来源</a>'
+        rows.append(
+            f'<li><span class="seo-record-name">{name}</span>'
+            f'<span class="seo-record-meta">{kind} · {location} · {source}{source_link}</span></li>'
+        )
+    return "\n".join(rows)
+
+
 def static_index(sources_path, data_path):
     html = index.replace(api_meta, f'<meta name="overedu-source" content="{catalog_api}">')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
+    html = html.replace("<!-- SEO_RECORD_INDEX -->", static_record_index())
     # Cache-bust changed scripts so a cached directory shell cannot mix with the portal.
     for asset in [*frontend.glob("*.js"), frontend / "style.css"]:
         version = sha256(asset.read_bytes()).hexdigest()[:12]

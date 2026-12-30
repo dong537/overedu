@@ -53,12 +53,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      NEXT_PUBLIC_SITE_URL: https://guojijiaoyu.cn/overedu
+      NEXT_PUBLIC_SITE_URL: https://guojijiaoyu.cn
       NEXT_PUBLIC_CANONICAL_URL: https://guojijiaoyu.cn
       SITE_INDEXABLE: "true"
       OVEREDU_CATALOG_API: https://124.223.86.157/overedu/api/catalog
       PUBLIC_SITE_IP: https://124.223.86.157/overedu/
-      PUBLIC_SITE_DOMAIN: https://guojijiaoyu.cn/overedu/
+      PUBLIC_SITE_DOMAIN: https://guojijiaoyu.cn/
       DEPLOY_HOST: 124.223.86.157
       DEPLOY_USER: ubuntu
       DEPLOY_PORT: "22"
