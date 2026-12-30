@@ -19,10 +19,11 @@ SPEC.loader.exec_module(publisher)
 
 
 class FakeClient:
-    def __init__(self, responses, token=None):
+    def __init__(self, responses, token=None, headers=None):
         self.responses = responses
         self.calls = []
         self.token = token
+        self.last_response_headers = headers or {}
 
     def request(self, method, path, payload=None):
         self.calls.append((method, path, payload))
@@ -51,6 +52,28 @@ def api_page(records, page=1, total=None, page_count=None, *, scope="published",
 
 
 class PublishInstitutionArticleTests(unittest.TestCase):
+    def test_github_client_keeps_oauth_scope_response_header(self):
+        class Response:
+            status = 200
+            headers = {"X-OAuth-Scopes": "public_repo"}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"login":"colleague"}'
+
+        class Opener:
+            def open(self, request, timeout):
+                return Response()
+
+        client = publisher.GitHubClient(token="ghp_" + "x" * 36, opener=Opener())
+        self.assertEqual(client.request("GET", "/user"), {"login": "colleague"})
+        self.assertEqual(publisher.oauth_scopes(client), {"public_repo"})
+
     def test_publication_requires_explicit_interactive_confirmation(self):
         article = {
             "institutionId": "institution-e49d1f6d100ab44c0ae95536",
@@ -131,7 +154,7 @@ class PublishInstitutionArticleTests(unittest.TestCase):
             stack.enter_context(patch.object(publisher.articles, "validate_article", return_value=institution))
             stack.enter_context(patch.object(publisher, "attach_institution_snapshot"))
             stack.enter_context(patch.object(publisher, "confirm_publication"))
-            stack.enter_context(patch.object(publisher, "require_personal_fine_grained_token", return_value="github_pat_" + "x" * 30))
+            stack.enter_context(patch.object(publisher, "require_personal_github_token", return_value="github_pat_" + "x" * 30))
             stack.enter_context(patch.object(publisher, "GitHubClient", return_value=client))
             stack.enter_context(patch.object(publisher, "verify_actor_and_repository", return_value=("writer", {})))
             stack.enter_context(patch.object(publisher, "reject_credentials"))
@@ -307,26 +330,54 @@ class PublishInstitutionArticleTests(unittest.TestCase):
         )
         self.assertEqual(institution.id, "institution-e49d1f6d100ab44c0ae95536")
 
-    def test_missing_or_non_fine_grained_token_stops_before_api_calls(self):
+    def test_missing_or_unsupported_token_stops_before_api_calls(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(publisher.PublishError, "GH_TOKEN"):
-                publisher.require_personal_fine_grained_token()
-        with patch.dict(os.environ, {"GH_TOKEN": "ghp_not-allowed"}, clear=True):
-            with self.assertRaisesRegex(publisher.PublishError, "fine-grained PAT"):
-                publisher.require_personal_fine_grained_token()
+                publisher.require_personal_github_token()
+        with patch.dict(os.environ, {"GH_TOKEN": "gho_not-supported"}, clear=True):
+            with self.assertRaisesRegex(publisher.PublishError, "格式不受支持"):
+                publisher.require_personal_github_token()
+        with patch.dict(os.environ, {"GH_TOKEN": "ghp_" + "x" * 36}, clear=True):
+            self.assertEqual(publisher.require_personal_github_token(), "ghp_" + "x" * 36)
 
-    def test_collaborator_token_is_rejected_for_current_personal_repository(self):
+    def test_collaborator_fine_grained_token_is_rejected_for_personal_repository(self):
         client = FakeClient({
             ("GET", "/user"): {"login": "colleague"},
             ("GET", "/repos/dong537/overedu"): {
                 "full_name": "dong537/overedu", "owner": {"type": "User", "login": "dong537"},
                 "permissions": {"push": True},
             },
-        })
-        with self.assertRaisesRegex(publisher.PublishError, "不能以个人仓库"):
+        }, token="github_pat_" + "x" * 30)
+        with self.assertRaisesRegex(publisher.PublishError, "fine-grained PAT 不能"):
             publisher.verify_actor_and_repository(client)
         self.assertEqual([call[1] for call in client.calls], ["/user", "/repos/dong537/overedu"])
         self.assertFalse(any("git/ref" in call[1] or call[1] == "/graphql" for call in client.calls))
+
+    def test_collaborator_classic_token_with_public_repo_scope_can_push(self):
+        client = FakeClient({
+            ("GET", "/user"): {"login": "colleague"},
+            ("GET", "/repos/dong537/overedu"): {
+                "full_name": "dong537/overedu", "owner": {"type": "User", "login": "dong537"},
+                "permissions": {"push": True},
+            },
+        }, token="ghp_" + "x" * 36, headers={"X-OAuth-Scopes": "public_repo"})
+        login, repository = publisher.verify_actor_and_repository(client)
+        self.assertEqual(login, "colleague")
+        self.assertEqual(repository["full_name"], "dong537/overedu")
+
+    def test_collaborator_classic_token_with_extra_or_missing_scope_is_rejected(self):
+        repository = {
+            "full_name": "dong537/overedu", "owner": {"type": "User", "login": "dong537"},
+            "permissions": {"push": True},
+        }
+        for scope in ("public_repo, repo", "repo", ""):
+            client = FakeClient({
+                ("GET", "/user"): {"login": "colleague"},
+                ("GET", "/repos/dong537/overedu"): repository,
+            }, token="ghp_" + "x" * 36, headers={"X-OAuth-Scopes": scope})
+            with self.subTest(scope=scope), self.assertRaisesRegex(publisher.PublishError, "scope 必须恰好为 public_repo"):
+                publisher.verify_actor_and_repository(client)
+            self.assertEqual([call[1] for call in client.calls], ["/user"])
 
     def test_owner_account_with_read_only_repository_stops_before_tree_read(self):
         client = FakeClient({

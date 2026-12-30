@@ -1,12 +1,14 @@
 # 机构文章发布流程
 
-发布工具通过每位同事当前进程的 fine-grained personal access token 使用 GitHub API，直接向 `dong537/overedu` 的 `master` 分支原子添加文章和图片。工具在写入前核验当前 GitHub 账号、仓库身份、推送权限、远端机构目录文件和发布分支。文章及图片作为同一 Git commit 的新增文件提交，服务端部署由公开的 GitHub Actions 工作流运行。
+发布工具通过每位同事当前进程的个人 GitHub 凭证使用 GitHub API，直接向 `dong537/overedu` 的 `master` 分支原子添加文章和图片。仓库所有者使用 fine-grained PAT，普通协作者使用 classic PAT。工具在写入前核验当前 GitHub 账号、仓库身份、推送权限、远端机构目录文件和发布分支。文章及图片作为同一 Git commit 的新增文件提交，服务端部署由公开的 GitHub Actions 工作流运行。
 
-## 当前仓库权限限制
+## 仓库所有者与普通协作者的凭证
 
-GitHub fine-grained personal access token 不能以个人仓库的普通 repository collaborator 或 outside collaborator 身份向该个人仓库贡献。发布工具会在提交前确认 GitHub API 身份和目标仓库权限。协作者 token 在当前仓库所有权结构下会被拒绝，并提示实际原因。要启用每位同事自带的 fine-grained token，仓库管理员需要先将仓库迁移到 GitHub Organization，并确保投稿同事是该组织成员，再更新 CLI 的固定目标仓库。仓库所有者不能读取、复制或代管同事 token。
+GitHub 不允许个人仓库的普通协作者用 fine-grained PAT 推送到仓库。仓库所有者继续使用只授权 `dong537/overedu`、权限为 `Contents: Read and write` 与 GitHub 固定要求的 `Metadata: Read` 的 fine-grained PAT。
 
-fine-grained token 只选择目标仓库，权限只需 `Contents: Read and write` 与 GitHub 固定要求的 `Metadata: Read`。投稿工具不调用 Issue、Actions、Administration 或其他写入权限。
+普通协作者先接受 `dong537/overedu` 的 GitHub collaborator 邀请，并确认账号拥有仓库 push 权限。然后在 GitHub 的 Developer settings 创建 classic PAT，只选择 `public_repo` scope。脚本会读取 GitHub 返回的 `X-OAuth-Scopes`，只接受 scope 恰好为 `public_repo` 的 token，并核实认证账号对 `dong537/overedu` 有 push 权限。classic PAT 的 GitHub 授权范围覆盖该账号能够写入的所有公开仓库，不能在 token 设置中仅限 `overedu`。发布工具自身只会向固定仓库 `dong537/overedu` 的 `master` 分支原子添加经过校验的文章与图片，不接受用户指定其他仓库或分支。
+
+每位同事在自己的电脑上创建、保管和轮换个人 token。不要把 token 发给仓库管理员、AI 或聊天，不要写入文章、命令参数、仓库、日志、数据库、服务器、Actions secrets 或浏览器存储。不要把 Actions 部署密钥交给同事。投稿工具仅使用当前进程的 `GH_TOKEN` 环境变量。
 
 ## 权威机构目录和绑定
 
@@ -56,7 +58,7 @@ AI 依据文章内容填写分类：例如商家服务介绍选 `merchant`，国
 
 AI 可以先根据正文、标题、机构名和地区生成 UTF-8 JSON 草稿，并把图片放在草稿同一目录。调用 `match` 检查机构后，用户明确要求发布时，AI 在本机调用 `publish --confirm-publish --wait-for-deployment`。该参数只跳过终端输入，不跳过机构唯一匹配、文章和图片校验、GitHub 当前账号和仓库 push 权限核验。缺少地区、机构重名或没有匹配结果时，CLI 会停止并返回候选信息，不会写入仓库。
 
-运行 AI 的工具进程必须能继承同事本机的 `GH_TOKEN`。可在启动 AI 工具的 PowerShell 进程中使用 SecureString 临时注入，然后让 AI 调用 CLI。Token 不放进 prompt、命令参数、草稿或文件，也不上传到服务器。每位同事自行创建、保管和撤销自己的 token。
+运行 AI 的工具进程必须能继承同事本机的 `GH_TOKEN`。仓库所有者输入 fine-grained PAT，普通协作者输入仅含 `public_repo` scope 的 classic PAT。可在启动 AI 工具的 PowerShell 进程中使用 SecureString 临时注入，然后让 AI 调用 CLI。Token 不放进 prompt、命令参数、草稿或文件，也不上传到服务器。每位同事自行创建、保管和撤销自己的 token。
 
 ```powershell
 $token = Read-Host 'GitHub fine-grained token' -AsSecureString
@@ -72,7 +74,7 @@ try {
 }
 ```
 
-`match` 只读匹配权威目录。没有传 `--confirm-publish` 时，`publish` 仍要求在终端输入 `PUBLISH`。AI 在得到用户发布授权后才传入 `--confirm-publish`。上传前 GitHub API 会根据 token 核对当前登录账号、固定仓库身份和 `push` 权限。文章与图片在一个原子提交内写入 `master`，随后由 GitHub Actions 校验和部署。
+`match` 只读匹配权威目录。没有传 `--confirm-publish` 时，`publish` 仍要求在终端输入 `PUBLISH`。AI 在得到用户发布授权后才传入 `--confirm-publish`。上传前 GitHub API 会根据 token 核对当前登录账号、固定仓库身份、classic PAT scope 和 `push` 权限。文章与图片在一个原子提交内写入 `master`，随后由 GitHub Actions 校验和部署。
 
 `--wait-for-deployment` 最多等待 900 秒，可用 `--deployment-timeout 1..3600` 调整。CLI 仅在 Actions 成功且线上发布标记、文章、机构绑定及图片检查全部通过时返回 `published_online`。部署失败或线上未验证会返回非零退出码及 commit SHA。超时会返回 `deployment_timeout` 和最后观察到的状态，文章提交仍留在仓库，可以用 SHA 继续查状态。提交成功后 Actions 会校验 schema、机构引用、图片资源和静态构建，再部署到腾讯云现有发布目录并通过原子符号链接切换。失败时工作流会保留或恢复上一个版本。
 

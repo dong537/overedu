@@ -63,6 +63,7 @@ class GitHubClient:
     def __init__(self, token=None, opener=None):
         self.token = token
         self.opener = opener or urllib.request.build_opener(NoRedirect())
+        self.last_response_headers = {}
 
     def request(self, method, path, payload=None):
         data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -90,6 +91,8 @@ class GitHubClient:
             detail = type(reason).__name__ if reason is not None else type(error).__name__
             raise PublishError(f"GitHub 网络请求失败（{detail}）。请检查网络后重试。") from None
 
+        self.last_response_headers = dict(response_headers.items())
+
         try:
             document = json.loads(raw) if raw else {}
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -104,17 +107,17 @@ class GitHubClient:
 
 def explain_github_error(error):
     if error.status == 401:
-        return "GitHub 认证失败。请确认当前进程 GH_TOKEN 是有效的 fine-grained PAT。"
+        return "GitHub 认证失败。请确认当前进程 GH_TOKEN 是有效的个人访问令牌。"
     if error.status == 403 and error.rate_limit_remaining == "0":
         return "GitHub API 限流。等待限流窗口恢复后再重试。"
     if error.status == 403:
         return (
-            "GitHub 拒绝写入。请核对 token 是否只授权 dong537/overedu、Contents 是否为 Read and write、"
-            "Metadata 是否为 Read，以及组织批准或 SSO 状态。GitHub 不允许外部协作者使用 fine-grained PAT "
-            "向其个人仓库协作仓库贡献代码，组织仓库需要使用组织成员账号。此次没有报告为成功。"
+            "GitHub 拒绝写入。仓库所有者可使用仅授权 dong537/overedu、Contents: Read and write 的 fine-grained PAT。"
+            "普通协作者需使用 scope 恰好为 public_repo 的 classic PAT，并已接受仓库邀请、拥有 push 权限。"
+            "请检查 token 类型、scope、邀请状态和仓库权限。此次没有报告为成功。"
         )
     if error.status == 404:
-        return "当前 token 无法访问目标仓库或其目标分支。确认 fine-grained PAT 已授权 dong537/overedu。"
+        return "当前 token 无法访问目标仓库或其目标分支。请确认账号已接受仓库邀请且 GH_TOKEN 可访问 dong537/overedu。"
     return f"GitHub API 失败（HTTP {error.status}）：{error}"
 
 
@@ -122,13 +125,24 @@ def git_blob_sha(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
 
 
-def require_personal_fine_grained_token():
+def require_personal_github_token():
     token = os.environ.get("GH_TOKEN", "")
     if not token:
         raise PublishError("未设置当前进程的 GH_TOKEN。请使用 Read-Host -AsSecureString 安全输入，不要把 token 放进命令行参数。")
-    if not token.startswith("github_pat_"):
-        raise PublishError("GH_TOKEN 不是 fine-grained PAT 格式。请改用以 github_pat_ 开头、仅授权目标仓库的个人 token。")
+    if not token.startswith(("github_pat_", "ghp_")):
+        raise PublishError("GH_TOKEN 格式不受支持。所有者使用 github_pat_ fine-grained PAT，普通协作者使用 ghp_ classic PAT。")
     return token
+
+
+def oauth_scopes(client):
+    headers = getattr(client, "last_response_headers", {})
+    value = next(
+        (header_value for name, header_value in headers.items() if name.casefold() == "x-oauth-scopes"),
+        None,
+    )
+    if not isinstance(value, str):
+        raise PublishError("GitHub 没有返回 classic PAT 的 OAuth scope，已停止写入。请确认使用 classic PAT。")
+    return {scope.strip() for scope in value.split(",") if scope.strip()}
 
 
 def verify_actor_and_repository(client):
@@ -136,6 +150,11 @@ def verify_actor_and_repository(client):
     login = actor.get("login") if isinstance(actor, dict) else None
     if not isinstance(login, str) or not login:
         raise PublishError("GitHub 没有返回当前认证账号身份，已停止。")
+
+    token = getattr(client, "token", None)
+    classic_token = isinstance(token, str) and token.startswith("ghp_")
+    if classic_token and oauth_scopes(client) != {"public_repo"}:
+        raise PublishError("协作者 classic PAT 的 scope 必须恰好为 public_repo。请撤销带其他 scope 的 token 并重建。")
 
     repository = client.request("GET", f"/repos/{OWNER}/{REPOSITORY}")
     if not isinstance(repository, dict):
@@ -155,12 +174,11 @@ def verify_actor_and_repository(client):
         raise PublishError("当前账号没有目标仓库的 push 权限，已停止写入。")
 
     if owner_type == "User" and login.casefold() != owner_login.casefold():
-        raise PublishError(
-            f"当前 GitHub 账号是 {login}，目标是个人仓库 {REPOSITORY_NAME}。GitHub 的 fine-grained PAT "
-            "目前不能以个人仓库的 repository/outside collaborator 身份向该仓库贡献。为保持每人只用自己的 "
-            "fine-grained PAT，管理员需将仓库迁移到同事具有组织成员身份的 GitHub Organization，"
-            "并更新发布工具中的固定仓库地址。未尝试写入。"
-        )
+        if not classic_token:
+            raise PublishError(
+                f"当前 GitHub 账号是 {login}，目标是个人仓库 {REPOSITORY_NAME}。普通协作者需使用 scope 恰好为 "
+                "public_repo 的 classic PAT。fine-grained PAT 不能向个人仓库协作者身份推送。未尝试写入。"
+            )
     return login, repository
 
 
@@ -546,7 +564,7 @@ def publish(
     articles.validate_article(article, directory)
 
     confirm_publication(article, explicitly_confirmed=explicitly_confirmed)
-    token = require_personal_fine_grained_token()
+    token = require_personal_github_token()
     client = GitHubClient(token)
     login, _ = verify_actor_and_repository(client)
     reject_credentials(files, token)
@@ -721,7 +739,7 @@ def wait_for_workflow(commit_sha, timeout_seconds, *, poll_interval_seconds=10):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="校验分类文章并用个人 fine-grained PAT 原子提交至 overedu/master。")
+    parser = argparse.ArgumentParser(description="校验分类文章并以当前个人 GitHub 凭证原子提交至 overedu/master。")
     commands = parser.add_subparsers(dest="command", required=True)
     match_command = commands.add_parser("match", help="只在本机目录中匹配机构，不访问 GitHub。")
     match_command.add_argument("draft", help="UTF-8 JSON 草稿路径。图片放在草稿同目录。")
