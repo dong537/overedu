@@ -48,9 +48,74 @@ providers_meta = '<meta name="overedu-service-providers" content="../data/servic
 commercial_meta = '<meta name="overedu-commercial-directory" content="../data/commercial-directory/index.json">'
 assert all(meta in index for meta in (api_meta, providers_meta, commercial_meta))
 site_url = os.environ.get("NEXT_PUBLIC_SITE_URL", "").rstrip("/")
-indexable = os.environ.get("SITE_INDEXABLE") == "true" and bool(site_url)
-robots = '<meta name="robots" content="index,follow" />' if indexable else '<meta name="robots" content="noindex,nofollow" />'
-canonical = f'<link rel="canonical" href="{escape(site_url + "/", quote=True)}" />' if indexable else ""
+canonical_base = (os.environ.get("NEXT_PUBLIC_CANONICAL_URL", "").rstrip("/") or site_url)
+indexable = os.environ.get("SITE_INDEXABLE") == "true" and bool(canonical_base)
+robots = '<meta name="robots" content="index,follow" />' if indexable else '<meta name="robots" content="noindex,follow" />'
+canonical_url = canonical_base if indexable else ""
+canonical = f'<link rel="canonical" href="{escape(canonical_url, quote=True)}" />' if canonical_url else ""
+
+PAGE_TITLE = "知渡国际教育信源｜院校、排名、项目与服务机构目录"
+PAGE_DESCRIPTION = "按来源浏览国际院校与考点、大学排名、专业项目、中外合作办学及留学服务机构，并核对来源链接、字段原文和可下载数据。"
+
+
+def homepage_metadata():
+    """Return metadata shared by both copies of the exported homepage."""
+    lines = [
+        f'<meta name="description" content="{escape(PAGE_DESCRIPTION, quote=True)}" />',
+        '<meta property="og:type" content="website" />',
+        '<meta property="og:locale" content="zh_CN" />',
+        '<meta property="og:site_name" content="知渡国际教育信源" />',
+        f'<meta property="og:title" content="{escape(PAGE_TITLE, quote=True)}" />',
+        f'<meta property="og:description" content="{escape(PAGE_DESCRIPTION, quote=True)}" />',
+        '<meta name="twitter:card" content="summary" />',
+        f'<meta name="twitter:title" content="{escape(PAGE_TITLE, quote=True)}" />',
+        f'<meta name="twitter:description" content="{escape(PAGE_DESCRIPTION, quote=True)}" />',
+    ]
+    if canonical_url:
+        lines.append(f'<meta property="og:url" content="{escape(canonical_url, quote=True)}" />')
+    website_schema = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "知渡国际教育信源",
+        "description": PAGE_DESCRIPTION,
+        "inLanguage": "zh-CN",
+    }
+    if canonical_url:
+        website_schema["url"] = canonical_url
+    schema = json.dumps(website_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    lines.append(f'<script type="application/ld+json">{schema}</script>')
+    dataset_schema = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "国际教育数据目录",
+        "description": "按来源组织国际院校、排名、专业项目、中外合作办学与留学服务机构记录。",
+        "inLanguage": "zh-CN",
+        "keywords": ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "留学服务机构"],
+        "isAccessibleForFree": True,
+        "numberOfItems": len(catalog["records"]),
+        "dateModified": catalog.get("preparedOn"),
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "name": "国际教育数据演示样本 JSON",
+                "contentUrl": f"{canonical_base}/data/catalog-preview.json" if canonical_base else "data/catalog-preview.json",
+                "encodingFormat": "application/json",
+            },
+            {
+                "@type": "DataDownload",
+                "name": "国际教育服务机构地址记录",
+                "contentUrl": f"{canonical_base}/data/service-providers.json" if canonical_base else "data/service-providers.json",
+                "encodingFormat": "application/json",
+            },
+        ],
+    }
+    if canonical_url:
+        dataset_schema["url"] = canonical_url
+    dataset = json.dumps(dataset_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    lines.append(f'<script type="application/ld+json">{dataset}</script>')
+    return "\n".join(lines)
+
+
 def static_index(sources_path, data_path):
     html = index.replace(api_meta, f'<meta name="overedu-source" content="{catalog_api}">')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
@@ -64,7 +129,7 @@ def static_index(sources_path, data_path):
         f'data-count="{commercial_index["exactNameCount"]}" data-record-count="{commercial_index["sourceRecordCount"]}" />'
     )
     html = html.replace(providers_meta, providers).replace(commercial_meta, commercial)
-    metadata = "\n".join(line for line in (robots, canonical) if line)
+    metadata = "\n".join(line for line in (homepage_metadata(), robots, canonical) if line)
     return html.replace("</head>", f"    {metadata}\n  </head>")
 
 
@@ -78,3 +143,33 @@ llms = "\n".join(line for line in llms.splitlines() if "(/api/" not in line)
 (out / ".nojekyll").touch()
 run([sys.executable, str(root / "scripts" / "institution_articles.py"),
      "--output", str(out), "--output", str(zhidu_out)], check=True)
+
+
+def write_discovery_files():
+    """Write the crawl entry points for the exported static site."""
+    if indexable:
+        robots_text = "User-agent: *\nAllow: /\nSitemap: " + canonical_base + "/sitemap.xml\n"
+    else:
+        robots_text = "User-agent: *\nDisallow: /\n"
+    (out / "robots.txt").write_text(robots_text, encoding="utf-8")
+
+    urls = [canonical_base, canonical_base + "/sources.html"] if indexable else []
+    article_index = out / "institution-articles" / "index.json"
+    if indexable and article_index.is_file():
+        document = json.loads(article_index.read_text(encoding="utf-8"))
+        for articles in document.get("institutions", {}).values():
+            for article in articles:
+                path = article.get("path")
+                if isinstance(path, str) and path and ".." not in path.split("/"):
+                    urls.append(canonical_base + "/institution-articles/" + path.lstrip("/"))
+    unique_urls = list(dict.fromkeys(urls))
+    sitemap = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    sitemap.extend(f"  <url><loc>{escape(url, quote=False)}</loc></url>" for url in unique_urls)
+    sitemap.append("</urlset>")
+    (out / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+
+
+write_discovery_files()

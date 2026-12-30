@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { CopyJsonButton } from "@/components/copy-json-button";
+import { siteUrlFor } from "@/lib/site-url";
 import { recordReferences } from "@/lib/reference-data";
 import { evidenceLabels } from "@/lib/source-index.mjs";
 import {
@@ -31,8 +32,8 @@ import {
 type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function Home({ searchParams }: { searchParams: PageSearchParams }) {
-  const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(process.env.NEXT_PUBLIC_SITE_URL);
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const baseUrl = siteUrlFor();
+  const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(baseUrl);
   const datasetSchema = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -42,18 +43,18 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
     keywords: ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "留学服务机构", "留学考试培训", "数据目录"],
     ...(indexable && baseUrl
       ? {
-          url: new URL("/", baseUrl).toString(),
+          url: baseUrl,
           distribution: [
             {
               "@type": "DataDownload",
               name: "国际教育数据演示样本 JSON",
-              contentUrl: new URL("/data/catalog-preview.json", baseUrl).toString(),
+              contentUrl: siteUrlFor("data/catalog-preview.json"),
               encodingFormat: "application/json",
             },
             {
               "@type": "DataDownload",
               name: "教育宝国际教育服务机构地址记录",
-              contentUrl: new URL("/data/service-providers.json", baseUrl).toString(),
+              contentUrl: siteUrlFor("data/service-providers.json"),
               encodingFormat: "application/json",
             },
           ],

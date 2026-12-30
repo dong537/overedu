@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { siteUrlFor } from "@/lib/site-url";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(siteUrl);
-const canonicalUrl = indexable && siteUrl ? new URL("/", siteUrl) : undefined;
+const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(siteUrlFor());
+const canonicalUrl = indexable ? new URL(siteUrlFor()!) : undefined;
 
 export const metadata: Metadata = {
   metadataBase: canonicalUrl,
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "zh_CN",
+    title: "国际教育数据目录",
+    description: "浏览带来源链接的国际教育目录，查找院校、项目与留学服务机构地址，并直接读取 JSON。",
+    url: canonicalUrl,
+  },
+  twitter: {
+    card: "summary",
     title: "国际教育数据目录",
     description: "浏览带来源链接的国际教育目录，查找院校、项目与留学服务机构地址，并直接读取 JSON。",
   },

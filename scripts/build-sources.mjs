@@ -13,9 +13,9 @@ const openEducation = read("open-education.json");
 const commercialDiscovery = read("commercial-source-discovery.json");
 const collections = read("collections.json");
 const sources = getSourceIndex(catalog, policies, evidence, methods, openEducation, commercialDiscovery);
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-const canonical = process.env.SITE_INDEXABLE === "true" && siteUrl
-  ? `${siteUrl.replace(/\/+$/, "")}/sources.html`
+const canonicalBase = process.env.NEXT_PUBLIC_CANONICAL_URL || process.env.NEXT_PUBLIC_SITE_URL;
+const canonical = process.env.SITE_INDEXABLE === "true" && canonicalBase
+  ? `${canonicalBase.replace(/\/+$/, "")}/sources.html`
   : null;
 
 writeFileSync(new URL("data/source-index.json", out), JSON.stringify(sources, null, 2) + "\n");

@@ -16,7 +16,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(process.env.NEXT_PUBLIC_SITE_URL);
+    const indexable = process.env.SITE_INDEXABLE === "true" && Boolean(
+      process.env.NEXT_PUBLIC_CANONICAL_URL || process.env.NEXT_PUBLIC_SITE_URL,
+    );
     if (indexable) return [];
     return [
       {

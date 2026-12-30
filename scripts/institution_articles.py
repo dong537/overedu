@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import html
 import json
+import os
 import re
 import struct
 import unicodedata
@@ -654,7 +655,7 @@ def load_articles(root: Path, directory: Directory):
     return entries
 
 
-def render_page(article, institution, images):
+def render_page(article, institution, images, canonical=None):
     title, author, published = (html.escape(article[key]) for key in ("title", "author", "publishedAt"))
     identity = html.escape(institution.id)
     route = f"#kind={institution.kind}&amp;record={institution.route_id}&amp;view=schools"
@@ -662,6 +663,7 @@ def render_page(article, institution, images):
     category = ARTICLE_CATEGORY_LABELS.get(article.get("category"), "机构文章")
     category_label = html.escape(category)
     root_prefix = "../" * (4 if article.get("schemaVersion") == 2 else 3)
+    canonical_tag = f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">\n' if canonical else ""
     body = "".join(
         "<p>" + html.escape(paragraph).replace("\n", "<br>\n") + "</p>\n"
         for paragraph in re.split(r"\n[ \t]*\n+", article["body"])
@@ -676,6 +678,7 @@ def render_page(article, institution, images):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="overedu:institution-id" content="{identity}">
 <title>{title} | {organization}</title>
+{canonical_tag}<meta name="description" content="{title}｜{organization}的{category_label}文章。">
 <link rel="stylesheet" href="{root_prefix}style.css">
 </head>
 <body>
@@ -692,6 +695,10 @@ def render_page(article, institution, images):
 
 def export_articles(root: Path, targets):
     entries = load_articles(root, load_directory(root))
+    canonical_base = (os.environ.get("NEXT_PUBLIC_CANONICAL_URL")
+                      or os.environ.get("NEXT_PUBLIC_SITE_URL", "")).rstrip("/")
+    if os.environ.get("SITE_INDEXABLE") != "true":
+        canonical_base = ""
     for target in targets:
         output = target / "institution-articles"
         expected = {output / "index.json"}
@@ -708,7 +715,8 @@ def export_articles(root: Path, targets):
                       for item in article["images"]]
             expected.add(page)
             page.parent.mkdir(parents=True, exist_ok=True)
-            page.write_text(render_page(article, institution, images), encoding="utf-8")
+            canonical = f"{canonical_base}/institution-articles/{relative}" if canonical_base else None
+            page.write_text(render_page(article, institution, images, canonical), encoding="utf-8")
             index["institutions"].setdefault(institution.id, []).append({
                 "title": article["title"], "author": article["author"],
                 "publishedAt": article["publishedAt"], "path": relative, "images": images,
