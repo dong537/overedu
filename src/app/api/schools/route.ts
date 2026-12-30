@@ -4,7 +4,7 @@ import { catalog } from "@/lib/catalog";
 export function GET() {
   return Response.json(catalog, {
     headers: {
-      "Cache-Control": "no-cache",
+      "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
       "X-Robots-Tag": "noindex, nofollow",
     },
   });

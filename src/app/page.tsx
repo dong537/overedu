@@ -40,10 +40,18 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
     name: "国际教育数据目录",
     description: "按来源组织的院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构记录。",
     inLanguage: "zh-CN",
+    dateModified: pagePreparedOn,
     keywords: ["国际教育", "院校", "大学排名", "留学专业项目", "中外合作办学", "留学服务机构", "留学考试培训", "数据目录"],
     ...(indexable && baseUrl
       ? {
           url: baseUrl,
+          "@id": `${baseUrl}#dataset`,
+          publisher: {
+            "@type": "Organization",
+            "@id": `${baseUrl}#organization`,
+            name: "知渡国际教育信源",
+            url: baseUrl,
+          },
           distribution: [
             {
               "@type": "DataDownload",
@@ -70,6 +78,7 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
     ...(indexable && baseUrl
       ? {
           url: baseUrl,
+          "@id": `${baseUrl}#website`,
           potentialAction: {
             "@type": "SearchAction",
             target: `${baseUrl}/?q={search_term_string}`,

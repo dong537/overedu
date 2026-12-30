@@ -3,7 +3,7 @@ function asset(key) {
 }
 function portrait(r, cls = "avatar") {
   return r.photo
-    ? `<img class="${cls}" src="${asset(r.photo)}" alt="">`
+    ? `<img class="${cls}" src="${asset(r.photo)}" alt="" loading="lazy" decoding="async">`
     : `<span class="${cls}">${esc(r.name[0])}</span>`;
 }
 function isXT(r) {
@@ -11,7 +11,7 @@ function isXT(r) {
 }
 function mark(r) {
   return isXT(r)
-    ? `<img class="mark" alt="" src="${asset("xt")}">`
+    ? `<img class="mark" alt="" src="${asset("xt")}" loading="lazy" decoding="async">`
     : `<span class="mark">${esc(r.name.replace(r.city, "").slice(0, 2))}</span>`;
 }
 function panel(title, body, id = "") {
@@ -338,7 +338,7 @@ function guide(r) {
   return (
     `<div id="meter"></div>` +
     layout(
-      `<section class="panel block reading" id="story">${articleHead(r)}<div class="rowline"><small>知渡编辑部 · ${parts.length} 个步骤</small>${controls(r)}</div><p class="lead">${esc(r.desc)}</p><img class="banner" alt="" src="${asset(["教室", "新加坡", "设计", "美国", "英国", "香港"][idx])}">${parts.map(([title, text], i) => `<div id="part${i}" class="chapter"><h2><em>0${i + 1}</em>${title}</h2><p>${text}</p><p>${guideNotes[idx][i]}</p></div>`).join("")}<div class="rowline">${vote(r.id)}${button("open", next.id, "下一篇" + I.ChevronRight, "blue")}</div></section>` +
+      `<section class="panel block reading" id="story">${articleHead(r)}<div class="rowline"><small>知渡编辑部 · ${parts.length} 个步骤</small>${controls(r)}</div><p class="lead">${esc(r.desc)}</p><img class="banner" alt="" src="${asset(["教室", "新加坡", "设计", "美国", "英国", "香港"][idx])}" loading="lazy" decoding="async">${parts.map(([title, text], i) => `<div id="part${i}" class="chapter"><h2><em>0${i + 1}</em>${title}</h2><p>${text}</p><p>${guideNotes[idx][i]}</p></div>`).join("")}<div class="rowline">${vote(r.id)}${button("open", next.id, "下一篇" + I.ChevronRight, "blue")}</div></section>` +
         panel(
           "我的行动清单",
           parts

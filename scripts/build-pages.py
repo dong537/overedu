@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from shutil import copyfile, copytree
 from subprocess import run
+from urllib.parse import quote
 
 root = Path(__file__).resolve().parents[1]
 frontend = root / "public" / "zhidu"
@@ -41,7 +42,6 @@ run(["node", str(root / "scripts" / "build-commercial-directory.mjs"),
      "--output-dir", str(commercial_directory)], check=True)
 commercial_index = json.loads((commercial_directory / "index.json").read_text(encoding="utf-8"))
 index = (frontend / "index.html").read_text(encoding="utf-8")
-catalog_api = "https://124.223.86.157/overedu/api/catalog"
 api_meta = '<meta name="overedu-source" content="/api/catalog">'
 provider_count = json.loads((data / "service-providers.json").read_text(encoding="utf-8"))["sourceRecordCounts"]["total"]
 providers_meta = '<meta name="overedu-service-providers" content="../data/service-providers.json">'
@@ -50,6 +50,7 @@ assert all(meta in index for meta in (api_meta, providers_meta, commercial_meta)
 site_url = os.environ.get("NEXT_PUBLIC_SITE_URL", "").rstrip("/")
 canonical_base = (os.environ.get("NEXT_PUBLIC_CANONICAL_URL", "").rstrip("/") or site_url)
 indexable = os.environ.get("SITE_INDEXABLE") == "true" and bool(canonical_base)
+catalog_api = f"{canonical_base}/api/catalog" if indexable else "/api/catalog"
 robots = '<meta name="robots" content="index,follow" />' if indexable else '<meta name="robots" content="noindex,follow" />'
 canonical_url = canonical_base if indexable else ""
 canonical = f'<link rel="canonical" href="{escape(canonical_url, quote=True)}" />' if canonical_url else ""
@@ -83,7 +84,9 @@ def homepage_metadata():
         social_image = f"{canonical_base}/zhidu/world.webp"
         lines.extend([
             f'<meta property="og:image" content="{escape(social_image, quote=True)}" />',
+            '<meta property="og:image:alt" content="国际教育数据目录" />',
             f'<meta name="twitter:image" content="{escape(social_image, quote=True)}" />',
+            '<meta name="twitter:image:alt" content="国际教育数据目录" />',
         ])
     website_schema = {
         "@context": "https://schema.org",
@@ -94,6 +97,7 @@ def homepage_metadata():
     }
     if canonical_url:
         website_schema["url"] = canonical_url
+        website_schema["@id"] = f"{canonical_url}#website"
         website_schema["potentialAction"] = {
             "@type": "SearchAction",
             "target": f"{canonical_base}/?q={{search_term_string}}",
@@ -128,6 +132,13 @@ def homepage_metadata():
     }
     if canonical_url:
         dataset_schema["url"] = canonical_url
+        dataset_schema["@id"] = f"{canonical_url}#dataset"
+        dataset_schema["publisher"] = {
+            "@type": "Organization",
+            "@id": f"{canonical_base}#organization",
+            "name": "知渡国际教育信源",
+            "url": canonical_base,
+        }
     dataset = json.dumps(dataset_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     lines.append(f'<script type="application/ld+json">{dataset}</script>')
     return "\n".join(lines)
@@ -137,8 +148,10 @@ def static_record_index():
     """Render the public catalog index for fetchers that do not run JavaScript."""
     rows = []
     for record in catalog["records"]:
-        name = escape(str(record.get("name") or record.get("institutionName") or record["id"]))
+        record_id = str(record["id"])
+        name = escape(str(record.get("name") or record.get("institutionName") or record_id))
         kind = escape(RECORD_TYPE_LABELS.get(record.get("recordType"), str(record.get("recordType") or "数据记录")))
+        record_href = f'records/{quote(record_id, safe="")}.html'
         location = " / ".join(
             escape(str(record[field]))
             for field in ("country", "region", "city")
@@ -150,10 +163,126 @@ def static_record_index():
         if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
             source_link = f' <a href="{escape(source_url, quote=True)}" rel="noreferrer">查看来源</a>'
         rows.append(
-            f'<li><span class="seo-record-name">{name}</span>'
+            f'<li><a class="seo-record-name" href="{escape(record_href, quote=True)}">{name}</a>'
             f'<span class="seo-record-meta">{kind} · {location} · {source}{source_link}</span></li>'
         )
     return "\n".join(rows)
+
+
+def _record_value(value):
+    """Render a catalog value as escaped, readable HTML without trusting input."""
+    if value is None or value == "":
+        return "<span class=\"missing-value\">当前记录未收录</span>"
+    if isinstance(value, (dict, list)):
+        serialized = json.dumps(value, ensure_ascii=False, indent=2)
+        return f"<pre>{escape(serialized)}</pre>"
+    text = str(value)
+    if text.startswith(("https://", "http://")):
+        href = escape(text, quote=True)
+        return f'<a href="{href}" rel="noreferrer">{escape(text)}</a>'
+    return escape(text)
+
+
+def _record_page(record, relative_root="../"):
+    """Build a crawlable, text-first page for one curated catalog record."""
+    record_id = str(record["id"])
+    kind = RECORD_TYPE_LABELS.get(record.get("recordType"), "数据记录")
+    name = str(record.get("name") or record.get("institutionName") or record_id)
+    location = " / ".join(str(record[field]) for field in ("country", "region", "city") if record.get(field))
+    description_parts = [name, kind]
+    if location:
+        description_parts.append(location)
+    if record.get("source"):
+        description_parts.append(f'来源：{record["source"]}')
+    description = "，".join(description_parts) + "。查看该记录的字段原文、来源链接和机器可读目录。"
+    page_url = f"{canonical_base}/records/{quote(record_id, safe='')}" if canonical_base else None
+    rows = []
+    for key, value in record.items():
+        label = {
+            "recordType": "记录类型",
+            "id": "稳定记录 ID",
+            "name": "名称",
+            "institutionName": "院校名称",
+            "country": "国家或地区",
+            "region": "省 / 州 / 地区",
+            "city": "城市",
+            "source": "来源名称",
+            "sourceUrl": "来源页面",
+            "website": "机构网站",
+        }.get(key, key)
+        rows.append(f"<div><dt>{escape(label)}</dt><dd>{_record_value(value)}</dd></div>")
+    canonical_tag = f'<link rel="canonical" href="{escape(page_url, quote=True)}">' if page_url else ""
+    robots_tag = "index,follow" if indexable else "noindex,follow"
+    social_image = f"{canonical_base}/zhidu/world.webp" if canonical_base else None
+    meta_lines = [
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        f"<title>{escape(name)}｜{escape(kind)}｜知渡国际教育信源</title>",
+        f'<meta name="description" content="{escape(description, quote=True)}">',
+        f'<meta name="robots" content="{robots_tag}">',
+        canonical_tag,
+        '<meta property="og:type" content="article">',
+        f'<meta property="og:title" content="{escape(name, quote=True)}｜{escape(kind, quote=True)}">',
+        f'<meta property="og:description" content="{escape(description, quote=True)}">',
+        '<meta property="og:locale" content="zh_CN">',
+        '<meta name="twitter:card" content="summary">',
+    ]
+    if page_url:
+        meta_lines.append(f'<meta property="og:url" content="{escape(page_url, quote=True)}">')
+    if social_image:
+        meta_lines.extend([
+            f'<meta property="og:image" content="{escape(social_image, quote=True)}">',
+            '<meta property="og:image:alt" content="国际教育数据目录">',
+            f'<meta name="twitter:image" content="{escape(social_image, quote=True)}">',
+            '<meta name="twitter:image:alt" content="国际教育数据目录">',
+        ])
+    schema_id = f"{page_url}#webpage" if page_url else None
+    dataset_id = f"{page_url}#record" if page_url else None
+    webpage = {
+        "@type": "WebPage",
+        "name": f"{name}｜{kind}",
+        "description": description,
+        "inLanguage": "zh-CN",
+        "dateModified": catalog.get("preparedOn"),
+        "isPartOf": {"@type": "WebSite", "name": "知渡国际教育信源", **({"url": canonical_base, "@id": f"{canonical_base}#website"} if canonical_base else {})},
+    }
+    record_dataset = {
+        "@type": "Dataset",
+        "name": name,
+        "description": description,
+        "identifier": record_id,
+        "inLanguage": "zh-CN",
+        "dateModified": catalog.get("preparedOn"),
+        "isAccessibleForFree": True,
+        "keywords": [kind, *(str(record[field]) for field in ("country", "region", "city") if record.get(field))],
+    }
+    if page_url:
+        webpage["@id"] = schema_id
+        webpage["url"] = page_url
+        webpage["mainEntity"] = {"@id": dataset_id}
+        record_dataset["@id"] = dataset_id
+        record_dataset["url"] = page_url
+    if isinstance(record.get("sourceUrl"), str) and record["sourceUrl"].startswith(("https://", "http://")):
+        record_dataset["isBasedOn"] = record["sourceUrl"]
+    schema = json.dumps({"@context": "https://schema.org", "@graph": [webpage, record_dataset]}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    source_link = ""
+    source_url = record.get("sourceUrl")
+    if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
+        source_link = f'<p><a class="source-link" href="{escape(source_url, quote=True)}" rel="noreferrer">打开官方或原始来源页面 ↗</a></p>'
+    return f'''<!doctype html>
+<html lang="zh-CN"><head>{"".join(meta_lines)}
+<script type="application/ld+json">{schema}</script>
+<style>body{{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:0 auto;padding:32px;color:#172033;line-height:1.65}}a{{color:#075985}}h1{{line-height:1.25}}.meta{{color:#526173}}dl{{border-top:1px solid #dbe2ea}}dl div{{display:grid;grid-template-columns:minmax(9rem,18rem) 1fr;gap:20px;padding:12px 0;border-bottom:1px solid #dbe2ea}}dt{{font-weight:650}}dd{{margin:0;overflow-wrap:anywhere}}pre{{white-space:pre-wrap;margin:0}}.missing-value{{color:#788597}}.source-link{{font-weight:650}}</style></head>
+<body><nav aria-label="面包屑"><a href="{escape(relative_root)}index.html">国际教育信源</a> / <span aria-current="page">{escape(name)}</span></nav>
+<main><p class="meta">{escape(kind)}{f" · {escape(location)}" if location else ""}</p><h1>{escape(name)}</h1><p>{escape(description)}</p>{source_link}<p><a href="{escape(relative_root)}data/catalog-preview.json">下载完整目录 JSON</a> · 稳定记录 ID：<code>{escape(record_id)}</code></p><h2>全部字段</h2><dl>{"".join(rows)}</dl></main></body></html>'''
+
+
+def write_record_pages(target, relative_root="../"):
+    records_dir = target / "records"
+    records_dir.mkdir(parents=True, exist_ok=True)
+    for record in catalog["records"]:
+        record_id = str(record["id"])
+        (records_dir / f"{record_id}.html").write_text(_record_page(record, relative_root), encoding="utf-8")
 
 
 def static_index(sources_path, data_path):
@@ -209,6 +338,11 @@ def homepage_markdown():
 
 (out / "index.html").write_text(static_index("sources.html", "data/"), encoding="utf-8")
 (zhidu_out / "index.html").write_text(static_index("../sources.html", "../data/"), encoding="utf-8")
+write_record_pages(out, "../")
+# The compatibility copy lives one directory deeper than the root export.
+# Keep its record-page links rooted at the published `/data` and `/index.html`
+# files instead of creating broken `/zhidu/data` URLs.
+write_record_pages(zhidu_out, "../../")
 (out / "index.md").write_text(homepage_markdown(), encoding="utf-8")
 (zhidu_out / "index.md").write_text(homepage_markdown().replace("(data/", "(../data/").replace("(sources.html)", "(../sources.html)"), encoding="utf-8")
 run(["node", str(root / "scripts" / "build-sources.mjs")], check=True)
@@ -255,6 +389,11 @@ def write_discovery_files():
     (out / "robots.txt").write_text(robots_text, encoding="utf-8")
 
     urls = [canonical_base, canonical_base + "/sources.html"] if indexable else []
+    if indexable:
+        urls.extend(
+            canonical_base + "/records/" + quote(str(record["id"]), safe="") + ".html"
+            for record in catalog["records"]
+        )
     article_index = out / "institution-articles" / "index.json"
     if indexable and article_index.is_file():
         document = json.loads(article_index.read_text(encoding="utf-8"))

@@ -140,14 +140,37 @@ function collectionCard(dataset) {
   </article>`;
 }
 
+function latestSourceDate(value) {
+  const dates = [];
+  const keyPattern = /(date|verified|observed|snapshot|published|effective|modified|updated|retrieved)/i;
+  const datePattern = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+  function visit(node, key = "") {
+    if (Array.isArray(node)) {
+      node.forEach((item) => visit(item, key));
+      return;
+    }
+    if (!node || typeof node !== "object") {
+      if (keyPattern.test(key) && typeof node === "string") {
+        const match = node.match(datePattern);
+        if (match) dates.push(match[1]);
+      }
+      return;
+    }
+    Object.entries(node).forEach(([childKey, child]) => visit(child, childKey));
+  }
+  visit(value);
+  return dates.length ? dates.sort().at(-1) : null;
+}
+
 export function renderSourcesPage({ policies, evidence, methods, sources, catalog, openEducation, collections }, { catalogHref, dataBase, assetBase, canonical }) {
   const rankingSamples = Map.groupBy(catalog.records.filter((record) => record.recordType === "ranking"), (record) => rankingMethodFor(record, methods)?.id);
   const openDatasets = openEducation?.datasets ?? [];
   const sourceCollections = collections?.collections ?? [];
   const pageTitle = "政策与来源｜知渡国际教育信源";
   const pageDescription = "查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。";
+  const latestDate = latestSourceDate({ policies, evidence, methods, sources, openEducation, collections });
+  const siteRoot = canonical ? canonical.replace(/\/sources\.html$/, "") : null;
   const pageSchema = {
-    "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: pageTitle,
     description: pageDescription,
@@ -155,14 +178,38 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
     isPartOf: {
       "@type": "WebSite",
       name: "知渡国际教育信源",
-      ...(canonical ? { url: canonical.replace(/\/sources\.html$/, "") } : {}),
+      ...(siteRoot ? { url: siteRoot, "@id": siteRoot } : {}),
     },
-    ...(canonical ? { url: canonical, mainEntityOfPage: canonical } : {}),
+    ...(canonical ? { url: canonical, "@id": canonical, mainEntityOfPage: canonical } : {}),
+    publisher: {
+      "@type": "Organization",
+      ...(siteRoot ? { "@id": `${siteRoot}#organization` } : {}),
+      name: "知渡国际教育信源",
+      ...(siteRoot ? { url: siteRoot } : {}),
+    },
+    ...(latestDate ? { dateModified: latestDate } : {}),
   };
-  const siteRoot = canonical ? canonical.replace(/\/sources\.html$/, "") : null;
+  const breadcrumbSchema = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "国际教育信源",
+        ...(siteRoot ? { item: siteRoot } : {}),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "政策与来源",
+        ...(canonical ? { item: canonical } : {}),
+      },
+    ],
+  };
+  if (canonical) breadcrumbSchema["@id"] = `${canonical}#breadcrumb`;
   const socialImage = siteRoot ? `${siteRoot}/zhidu/world.webp` : `${assetBase}world.webp`;
   if (canonical) pageSchema.image = socialImage;
-  const pageSchemaJson = JSON.stringify(pageSchema).replaceAll("<", "\\u003c");
+  const pageSchemaJson = JSON.stringify({ "@context": "https://schema.org", "@graph": [pageSchema, breadcrumbSchema] }).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -170,12 +217,16 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${pageTitle}</title>
   <meta name="description" content="${pageDescription}">
+  <meta name="author" content="知渡国际教育信源">
   <meta name="robots" content="${canonical ? "index,follow" : "noindex,follow"}">
   ${canonical ? `<link rel="canonical" href="${escape(canonical)}">\n` : ""}  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="知渡国际教育信源">
   <meta property="og:title" content="${pageTitle}">
   <meta property="og:description" content="${pageDescription}">
   ${canonical ? `<meta property="og:url" content="${escape(canonical)}">\n` : ""}  <meta property="og:image" content="${escape(socialImage)}">
+  <meta property="og:image:alt" content="国际教育数据目录与来源索引">
+  ${latestDate ? `<meta property="og:updated_time" content="${escape(latestDate)}">\n` : ""}  <meta name="twitter:image:alt" content="国际教育数据目录与来源索引">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${pageDescription}">
