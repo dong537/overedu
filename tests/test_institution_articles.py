@@ -226,7 +226,13 @@ class InstitutionArticleTests(unittest.TestCase):
             self.assertIn(f'<meta name="robots" content="{expected_robots}">', document)
             self.assertIn('"@type":"Article"', document)
             self.assertIn('"@type":"BreadcrumbList"', document)
+            self.assertIn('"@graph":[', document)
+            self.assertIn('"logo":{"@type":"ImageObject"', document)
+            self.assertIn('"articleBody":"', document)
+            self.assertRegex(document, r'"wordCount":\d+')
             self.assertIn('property="og:type" content="article"', document)
+            self.assertIn('property="article:modified_time"', document)
+            self.assertIn('name="author"', document)
 
     def test_classified_article_exports_under_its_category_with_category_label(self):
         with tempfile.TemporaryDirectory() as folder:

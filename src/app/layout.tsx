@@ -29,7 +29,9 @@ export const metadata: Metadata = {
     card: "summary",
     title: "国际教育数据目录",
     description: "浏览带来源链接的国际教育目录，查找院校、项目与留学服务机构地址，并直接读取 JSON。",
-    images: canonicalUrl ? [new URL("/zhidu/world.webp", canonicalUrl)] : undefined,
+    images: canonicalUrl
+      ? [{ url: new URL("/zhidu/world.webp", canonicalUrl), alt: "国际教育数据目录" }]
+      : undefined,
   },
 };
 

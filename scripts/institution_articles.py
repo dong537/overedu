@@ -670,7 +670,6 @@ def render_page(article, institution, images, canonical=None):
         site_root = canonical.split("/institution-articles/", 1)[0]
         image_urls = [f"{site_root}/{path.lstrip('/')}" for path in images]
     article_schema = {
-        "@context": "https://schema.org",
         "@type": "Article",
         "headline": article["title"],
         "description": description,
@@ -678,8 +677,14 @@ def render_page(article, institution, images, canonical=None):
         "articleSection": category,
         "datePublished": article["publishedAt"],
         "dateModified": article["publishedAt"],
+        "articleBody": article["body"],
+        "wordCount": len(re.findall(r"\S+", article["body"])),
         "author": {"@type": "Person", "name": article["author"]},
-        "publisher": {"@type": "Organization", "name": "知渡国际教育信源"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "知渡国际教育信源",
+            "logo": {"@type": "ImageObject", "url": f"{root_prefix}zhidu/world.webp"},
+        },
         "about": {"@type": "EducationalOrganization", "name": institution.names[0]},
     }
     breadcrumb_items = [
@@ -690,18 +695,30 @@ def render_page(article, institution, images, canonical=None):
     if canonical:
         site_root = canonical.split("/institution-articles/", 1)[0]
         article_schema["publisher"]["url"] = site_root
+        article_schema["publisher"]["@id"] = f"{site_root}#organization"
+        article_schema["publisher"]["logo"] = {
+            "@type": "ImageObject",
+            "url": f"{site_root}/zhidu/world.webp",
+        }
         article_schema["mainEntityOfPage"] = {"@type": "WebPage", "@id": canonical}
         article_schema["url"] = canonical
+        article_schema["@id"] = f"{canonical}#article"
         breadcrumb_items[0]["item"] = site_root
         breadcrumb_items[1]["item"] = canonical
         breadcrumb_items[2]["item"] = canonical
-    article_schema["breadcrumb"] = {
+    breadcrumb_schema = {
         "@type": "BreadcrumbList",
         "itemListElement": breadcrumb_items,
     }
+    if canonical:
+        breadcrumb_schema["@id"] = f"{canonical}#breadcrumb"
     if image_urls:
         article_schema["image"] = image_urls
-    schema = json.dumps(article_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    schema = json.dumps(
+        {"@context": "https://schema.org", "@graph": [article_schema, breadcrumb_schema]},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).replace("<", "\\u003c")
     social_lines = [
         '<meta property="og:type" content="article">',
         '<meta property="og:locale" content="zh_CN">',
@@ -709,8 +726,10 @@ def render_page(article, institution, images, canonical=None):
         f'<meta property="og:title" content="{html.escape(article["title"], quote=True)}">',
         f'<meta property="og:description" content="{html.escape(description, quote=True)}">',
         f'<meta property="article:published_time" content="{published}">',
+        f'<meta property="article:modified_time" content="{published}">',
         f'<meta property="article:author" content="{author}">',
         f'<meta property="article:section" content="{category_label}">',
+        f'<meta name="author" content="{author}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{html.escape(article["title"], quote=True)}">',
         f'<meta name="twitter:description" content="{html.escape(description, quote=True)}">',
@@ -722,6 +741,7 @@ def render_page(article, institution, images, canonical=None):
             f'<meta property="og:image" content="{html.escape(image_urls[0], quote=True)}">',
             f'<meta property="og:image:alt" content="{html.escape(article["title"], quote=True)}">',
             f'<meta name="twitter:image" content="{html.escape(image_urls[0], quote=True)}">',
+            f'<meta name="twitter:image:alt" content="{html.escape(article["title"], quote=True)}">',
         ])
     social_meta = "\n".join(social_lines)
     body = "".join(

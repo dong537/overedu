@@ -212,8 +212,13 @@ class SourceReferencesTests(unittest.TestCase):
     def test_sources_page_links_to_machine_readable_datasets(self):
         html = self.rendered["html"]
         self.assertIn('"@type":"CollectionPage"', html)
+        self.assertIn('"@type":"BreadcrumbList"', html)
+        self.assertIn('"@graph":[', html)
+        self.assertRegex(html, r'"dateModified":"\d{4}-\d{2}-\d{2}"')
+        self.assertIn('"@type":"Organization"', html)
         self.assertIn('property="og:title"', html)
         self.assertIn('property="og:image"', html)
+        self.assertIn('property="og:image:alt"', html)
         self.assertIn('name="twitter:card"', html)
         self.assertIn('rel="alternate" type="text/markdown" href="/zhidu/sources.md"', html)
         for anchor, data, heading in (

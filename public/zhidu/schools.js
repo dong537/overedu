@@ -577,7 +577,9 @@ const schoolModule = (() => {
   async function request(url) {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(5000),
-      cache: "no-cache",
+      // Use the server's short-lived cache headers for repeat visits while
+      // allowing a fresh release to replace the snapshot after its TTL.
+      cache: "default",
       credentials: "omit",
     });
     if (!response.ok) throw Error("目录不可用");
