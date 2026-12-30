@@ -213,7 +213,9 @@ class SourceReferencesTests(unittest.TestCase):
         html = self.rendered["html"]
         self.assertIn('"@type":"CollectionPage"', html)
         self.assertIn('property="og:title"', html)
+        self.assertIn('property="og:image"', html)
         self.assertIn('name="twitter:card"', html)
+        self.assertIn('rel="alternate" type="text/markdown" href="/zhidu/sources.md"', html)
         for anchor, data, heading in (
             ("policies", "policies", "政策原文与变更"),
             ("evidence", "catalog-evidence", "院校与项目字段核验"),

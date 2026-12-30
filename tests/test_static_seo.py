@@ -28,6 +28,7 @@ class StaticSeoTests(unittest.TestCase):
     def test_homepage_metadata_points_to_formal_domain(self):
         html = (self.output / "index.html").read_text(encoding="utf-8")
         self.assertIn('<link rel="canonical" href="https://guojijiaoyu.cn" />', html)
+        self.assertIn('<link rel="alternate" type="text/markdown" href="index.md" />', html)
         self.assertIn('<meta property="og:url" content="https://guojijiaoyu.cn" />', html)
         self.assertIn('<meta name="description"', html)
         self.assertIn('<meta property="og:image" content="https://guojijiaoyu.cn/zhidu/world.webp" />', html)
@@ -50,6 +51,12 @@ class StaticSeoTests(unittest.TestCase):
         llms = (self.output / "llms.txt").read_text(encoding="utf-8")
         self.assertNotIn("(/api/", llms)
         self.assertIn("data/source-index.json", llms)
+
+    def test_markdown_homepage_contains_machine_readable_links(self):
+        markdown = (self.output / "index.md").read_text(encoding="utf-8")
+        self.assertIn("# 知渡国际教育信源", markdown)
+        self.assertIn("data/catalog-preview.json", markdown)
+        self.assertIn("sources.html", markdown)
 
     def test_non_indexable_build_disallows_crawling(self):
         environment = os.environ.copy()

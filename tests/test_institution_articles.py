@@ -225,6 +225,7 @@ class InstitutionArticleTests(unittest.TestCase):
             expected_robots = "index,follow" if os.environ.get("SITE_INDEXABLE") == "true" else "noindex,follow"
             self.assertIn(f'<meta name="robots" content="{expected_robots}">', document)
             self.assertIn('"@type":"Article"', document)
+            self.assertIn('"@type":"BreadcrumbList"', document)
             self.assertIn('property="og:type" content="article"', document)
 
     def test_classified_article_exports_under_its_category_with_category_label(self):

@@ -68,6 +68,7 @@ def homepage_metadata():
     """Return metadata shared by both copies of the exported homepage."""
     lines = [
         f'<meta name="description" content="{escape(PAGE_DESCRIPTION, quote=True)}" />',
+        '<link rel="alternate" type="text/markdown" href="index.md" />',
         '<meta property="og:type" content="website" />',
         '<meta property="og:locale" content="zh_CN" />',
         '<meta property="og:site_name" content="知渡国际教育信源" />',
@@ -173,9 +174,69 @@ def static_index(sources_path, data_path):
     return html.replace("</head>", f"    {metadata}\n  </head>")
 
 
+def homepage_markdown():
+    """Provide a concise, content-equivalent representation for AI fetchers."""
+    counts = {}
+    for record in catalog["records"]:
+        label = RECORD_TYPE_LABELS.get(record.get("recordType"), "数据记录")
+        counts[label] = counts.get(label, 0) + 1
+    count_lines = "\n".join(f"- {label}：{count} 条" for label, count in counts.items())
+    return f"""# {PAGE_TITLE}
+
+{PAGE_DESCRIPTION}
+
+## 数据范围
+
+{count_lines}
+
+目录记录保留稳定 ID、机构名称、地区、记录类型、来源名称和来源链接。政策原文、字段核验、来源索引、排名方法及可下载快照见政策与来源页面。
+
+## 机器可读入口
+
+- [目录 JSON](data/catalog-preview.json)
+- [目录 Schema](data/catalog.schema.json)
+- [服务机构地址 JSON](data/service-providers.json)
+- [服务机构 Schema](data/service-providers.schema.json)
+- [政策与来源页面](sources.html)
+- [来源索引 JSON](data/source-index.json)
+- [数据集清单 JSON](data/collections.json)
+
+## 使用口径
+
+这是公开来源的整理快照。页面保留来源链接和核验状态，使用前请打开官方来源核对最新信息。未收录值使用 null 表示，样本数量和更新日期以对应 JSON 文件为准。
+"""
+
+
 (out / "index.html").write_text(static_index("sources.html", "data/"), encoding="utf-8")
 (zhidu_out / "index.html").write_text(static_index("../sources.html", "../data/"), encoding="utf-8")
+(out / "index.md").write_text(homepage_markdown(), encoding="utf-8")
+(zhidu_out / "index.md").write_text(homepage_markdown().replace("(data/", "(../data/").replace("(sources.html)", "(../sources.html)"), encoding="utf-8")
 run(["node", str(root / "scripts" / "build-sources.mjs")], check=True)
+source_markdown = """# 政策与来源｜知渡国际教育信源
+
+查阅国际教育政策原文、院校与项目字段核验记录、大学排名方法，以及可下载的官方开放数据快照。
+
+## 页面目录
+
+- [政策原文与变更](sources.html#policies)
+- [院校与项目字段核验](sources.html#evidence)
+- [来源索引与核验记录](sources.html#sources)
+- [排名来源与方法](sources.html#ranking-methods)
+- [开放教育数据](sources.html#open-education)
+- [可下载数据集](sources.html#source-collections)
+
+## 机器可读文件
+
+- [政策原文 JSON](data/policies.json)
+- [字段证据 JSON](data/catalog-evidence.json)
+- [来源索引 JSON](data/source-index.json)
+- [排名方法 JSON](data/ranking-methods.json)
+- [开放教育数据 JSON](data/open-education.json)
+- [数据集清单 JSON](data/collections.json)
+
+每条记录保留来源链接、核验状态和适用范围。快照可能晚于官方页面，使用前请核对官方来源。
+"""
+(out / "sources.md").write_text(source_markdown, encoding="utf-8")
 llms = (root / "public" / "llms.txt").read_text(encoding="utf-8")
 llms = llms.replace("/api/sources", "data/source-index.json").replace("/sources#", "sources.html#").replace("(/sources)", "(sources.html)").replace("(/data/", "(data/").replace("(/)", "(index.html)")
 llms = "\n".join(line for line in llms.splitlines() if "(/api/" not in line)

@@ -159,6 +159,9 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
     },
     ...(canonical ? { url: canonical, mainEntityOfPage: canonical } : {}),
   };
+  const siteRoot = canonical ? canonical.replace(/\/sources\.html$/, "") : null;
+  const socialImage = siteRoot ? `${siteRoot}/zhidu/world.webp` : `${assetBase}world.webp`;
+  if (canonical) pageSchema.image = socialImage;
   const pageSchemaJson = JSON.stringify(pageSchema).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="zh-CN">
@@ -172,9 +175,12 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   <meta property="og:site_name" content="知渡国际教育信源">
   <meta property="og:title" content="${pageTitle}">
   <meta property="og:description" content="${pageDescription}">
-  ${canonical ? `<meta property="og:url" content="${escape(canonical)}">\n` : ""}  <meta name="twitter:card" content="summary">
+  ${canonical ? `<meta property="og:url" content="${escape(canonical)}">\n` : ""}  <meta property="og:image" content="${escape(socialImage)}">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${pageDescription}">
+  <meta name="twitter:image" content="${escape(socialImage)}">
+  <link rel="alternate" type="text/markdown" href="${assetBase}sources.md">
   <script type="application/ld+json">${pageSchemaJson}</script>
   <link rel="icon" href="${assetBase}icon.svg">
   <link rel="stylesheet" href="${assetBase}sources.css">
@@ -183,6 +189,7 @@ export function renderSourcesPage({ policies, evidence, methods, sources, catalo
   <a class="source-skip" href="#source-content">跳到正文</a>
   <header class="source-header"><div class="source-wrap"><a class="source-brand" href="${catalogHref}">知渡 · 国际教育信源</a><nav aria-label="主导航"><a href="${catalogHref}">数据目录</a><a href="#source-content" aria-current="page">政策与来源</a></nav></div></header>
   <main class="source-wrap" id="source-content">
+    <nav class="source-breadcrumb" aria-label="面包屑"><a href="${catalogHref}">国际教育信源</a><span aria-hidden="true">/</span><span aria-current="page">政策与来源</span></nav>
     <div class="source-intro"><h1>政策与来源</h1><p>查政策原文和变更，核对院校与项目字段，了解不同榜单的版本、学科与分数口径。</p></div>
     <nav class="source-menu" aria-label="本页目录"><a href="#policies">政策原文</a><a href="#evidence">字段核验</a><a href="#sources">来源索引</a><a href="#ranking-methods">排名方法</a>${openDatasets.length ? '<a href="#open-education">开放教育数据</a>' : ""}${sourceCollections.length ? '<a href="#source-collections">可下载数据集</a>' : ""}</nav>
     <section id="policies" aria-labelledby="policy-title"><div class="source-section-head"><h2 id="policy-title">政策原文与变更</h2>${dataLinks(dataBase, "policies")}</div><div class="source-grid">${policies.records.map(policyCard).join("")}</div></section>

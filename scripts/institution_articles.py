@@ -682,20 +682,35 @@ def render_page(article, institution, images, canonical=None):
         "publisher": {"@type": "Organization", "name": "知渡国际教育信源"},
         "about": {"@type": "EducationalOrganization", "name": institution.names[0]},
     }
+    breadcrumb_items = [
+        {"@type": "ListItem", "position": 1, "name": "国际教育信源"},
+        {"@type": "ListItem", "position": 2, "name": institution.names[0]},
+        {"@type": "ListItem", "position": 3, "name": article["title"]},
+    ]
     if canonical:
-        article_schema["publisher"]["url"] = canonical.split("/institution-articles/", 1)[0]
+        site_root = canonical.split("/institution-articles/", 1)[0]
+        article_schema["publisher"]["url"] = site_root
         article_schema["mainEntityOfPage"] = {"@type": "WebPage", "@id": canonical}
         article_schema["url"] = canonical
+        breadcrumb_items[0]["item"] = site_root
+        breadcrumb_items[1]["item"] = canonical
+        breadcrumb_items[2]["item"] = canonical
+    article_schema["breadcrumb"] = {
+        "@type": "BreadcrumbList",
+        "itemListElement": breadcrumb_items,
+    }
     if image_urls:
         article_schema["image"] = image_urls
     schema = json.dumps(article_schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     social_lines = [
         '<meta property="og:type" content="article">',
+        '<meta property="og:locale" content="zh_CN">',
         '<meta property="og:site_name" content="知渡国际教育信源">',
         f'<meta property="og:title" content="{html.escape(article["title"], quote=True)}">',
         f'<meta property="og:description" content="{html.escape(description, quote=True)}">',
         f'<meta property="article:published_time" content="{published}">',
         f'<meta property="article:author" content="{author}">',
+        f'<meta property="article:section" content="{category_label}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{html.escape(article["title"], quote=True)}">',
         f'<meta name="twitter:description" content="{html.escape(description, quote=True)}">',
@@ -705,6 +720,7 @@ def render_page(article, institution, images, canonical=None):
     if image_urls:
         social_lines.extend([
             f'<meta property="og:image" content="{html.escape(image_urls[0], quote=True)}">',
+            f'<meta property="og:image:alt" content="{html.escape(article["title"], quote=True)}">',
             f'<meta name="twitter:image" content="{html.escape(image_urls[0], quote=True)}">',
         ])
     social_meta = "\n".join(social_lines)
@@ -729,7 +745,7 @@ def render_page(article, institution, images, canonical=None):
 </head>
 <body>
 <main class="institution-article-page">
-<nav><a href="{root_prefix}index.html{route}">返回 {organization}</a></nav>
+<nav aria-label="面包屑"><a href="{root_prefix}index.html">国际教育信源</a> / <a href="{root_prefix}index.html{route}">{organization}</a> / <span aria-current="page">{category_label}</span></nav>
 <article>
 <header><p>{category_label}</p><h1>{title}</h1><p>{author} · <time datetime="{published}">{published}</time></p></header>
 {body}</article>
