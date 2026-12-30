@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import struct
 import tempfile
@@ -221,7 +222,8 @@ class InstitutionArticleTests(unittest.TestCase):
             self.assertIn(f'<meta name="overedu:institution-id" content="{article["institutionId"]}">', document)
             self.assertIn("&lt;script&gt;", document)
             self.assertNotIn("<script>alert(1)", document)
-            self.assertIn('<meta name="robots" content="noindex,follow">', document)
+            expected_robots = "index,follow" if os.environ.get("SITE_INDEXABLE") == "true" else "noindex,follow"
+            self.assertIn(f'<meta name="robots" content="{expected_robots}">', document)
             self.assertIn('"@type":"Article"', document)
             self.assertIn('property="og:type" content="article"', document)
 
@@ -269,7 +271,8 @@ class InstitutionArticleTests(unittest.TestCase):
             page_text = page.read_text(encoding="utf-8")
             self.assertIn("科普文章", page_text)
             self.assertIn(f"../../../../{expected_image}", page_text)
-            self.assertIn('name="robots" content="noindex,follow"', page_text)
+            expected_robots = "index,follow" if os.environ.get("SITE_INDEXABLE") == "true" else "noindex,follow"
+            self.assertIn(f'name="robots" content="{expected_robots}"', page_text)
             self.assertIn('"@type":"Article"', page_text)
             self.assertIn('alt="Campus"', page_text)
 
