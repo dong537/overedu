@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "health_score": 54,
+    "score_type": "evidence-based manual heuristic using claude-seo category weights",
+    "business_type": "public international education source directory and data publisher",
+    "scope": "current site-demo source, existing out snapshot, and live Tencent Cloud /overedu origin",
+    "top_findings": [
+      "Official HTTPS domain resets connections and HTTP redirects visitors and crawlers to a Tencent Cloud ICP prompt.",
+      "The live /overedu origin returns 200 but its canonical points to the unavailable official domain.",
+      "Local HEAD, existing out release marker, and live release marker are three different commits.",
+      "Current response headers for static CSS, JavaScript, images, and the commercial index use no-cache.",
+      "Dataset scope and modification dates need clearer per-record semantics."
+    ],
+    "quick_wins": [
+      "Restore the official domain and verify canonical, robots, and sitemap through that domain.",
+      "Deploy one CI-built commit and match local artifact and live release markers.",
+      "Remove directory-wide dateModified from records without true record-specific dates.",
+      "Fix the article BreadcrumbList institution item and label the 88-item dataset as a sample.",
+      "Add an accessible name to the single unnamed interactive node."
+    ],
+    "limitations": [
+      "Official-domain fetch is blocked by connection reset or DNSPod ICP prompt.",
+      "PageSpeed Insights request timed out while connecting to www.googleapis.com.",
+      "No Google Search Console, CrUX, GA4, Matomo, or paid backlink credentials were configured.",
+      "Existing out snapshot release is 92d755, not current local HEAD 6797622."
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 25,
+      "weight": 0.22,
+      "what_works": ["The /overedu origin serves the page and sitemap, and returns a real 404 for unknown paths."],
+      "findings": [
+        {
+          "title": "Official domain is inaccessible",
+          "severity": "Critical",
+          "description": "HTTPS requests to guojijiaoyu.cn reset. HTTP redirects to the Tencent DNSPod ICP prompt.",
+          "recommendation": "Restore public HTTPS service before treating the site as indexable."
+        },
+        {
+          "title": "Release markers do not align",
+          "severity": "Critical",
+          "description": "Local HEAD is 6797622, out/release.json is 92d755, and the live marker is d074320.",
+          "recommendation": "Build and deploy one approved commit with the existing CI path, then verify marker equality."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 55,
+      "weight": 0.23,
+      "what_works": ["The 88-record preview scope and data limitations are disclosed. Source-oriented datasets and field evidence exist."],
+      "findings": [
+        {
+          "title": "Detail page content depth varies",
+          "severity": "Medium",
+          "description": "In the existing export, 25 of 88 record pages contain fewer than 500 visible characters and 64 fewer than 1000. These are triage signals only.",
+          "recommendation": "Review whether each indexed detail page has distinct facts and source evidence that support a user task."
+        },
+        {
+          "title": "Trust and correction routes are missing",
+          "severity": "High",
+          "description": "A visible maintainer, contact, correction path, privacy policy, and terms were not found in the reviewed pages.",
+          "recommendation": "Publish truthful ownership, review methodology, correction, and applicable legal information."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 62,
+      "weight": 0.20,
+      "what_works": ["The existing export has title, description, H1, canonical, and zh-CN language on all 179 HTML pages."],
+      "findings": [
+        {
+          "title": "Canonical resolves to unavailable destination",
+          "severity": "Critical",
+          "description": "The live /overedu origin returns a canonical for https://guojijiaoyu.cn, which is inaccessible from this audit environment.",
+          "recommendation": "Make the official canonical destination return the intended page and validate redirects from an external network."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 75,
+      "weight": 0.10,
+      "what_works": ["JSON-LD parsed in all 179 exported HTML pages with zero parse errors."],
+      "findings": [
+        {
+          "title": "Dataset count and distribution scope are ambiguous",
+          "severity": "High",
+          "description": "Homepage numberOfItems is 88 while the description covers several categories and distribution includes another directory.",
+          "recommendation": "Declare the 88 as sample scope or model independently countable datasets."
+        },
+        {
+          "title": "Record dateModified is not record-specific",
+          "severity": "Medium",
+          "description": "Record pages reuse catalog.preparedOn as dateModified.",
+          "recommendation": "Use only true item-specific update or verification dates and omit otherwise."
+        },
+        {
+          "title": "Article breadcrumb institution item points to the article",
+          "severity": "Medium",
+          "description": "Breadcrumb positions 2 and 3 both use the article canonical URL.",
+          "recommendation": "Point the institution breadcrumb at a real institution page or adjust hierarchy."
+        }
+      ]
+    },
+    {
+      "name": "Performance",
+      "score": 50,
+      "weight": 0.10,
+      "what_works": ["Existing export defers scripts, prioritizes the hero image, and serves a compressed commercial directory index."],
+      "findings": [
+        {
+          "title": "Static origin responses are not effectively cached",
+          "severity": "Medium",
+          "description": "CSS, JavaScript, images, and commercial index responses use Cache-Control no-cache. CSS and JavaScript were not observed with gzip encoding.",
+          "recommendation": "Configure cache and compression for the real /overedu/ path and validate response headers."
+        },
+        {
+          "title": "Field and PageSpeed data unavailable",
+          "severity": "Info",
+          "description": "PSI timed out connecting to the Google API and no CrUX or RUM data was configured.",
+          "recommendation": "Do not infer CWV or traffic results. Capture a baseline after official domain recovery."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 72,
+      "weight": 0.10,
+      "what_works": ["The origin exposes no-JS content, robots.txt, llms.txt, index.md, sitemap, and real 404 behavior."],
+      "findings": [
+        {
+          "title": "AI discovery works only through origin prefix during this check",
+          "severity": "Critical",
+          "description": "The official root domain does not deliver the project while the /overedu origin does.",
+          "recommendation": "Repeat agentic checks on the official hostname after it serves the intended release."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 75,
+      "weight": 0.05,
+      "what_works": ["The existing export contains 112 image assets totaling about 3.4 MB, with the largest around 192 KB."],
+      "findings": [
+        {
+          "title": "Alt coverage could not be verified from img markup",
+          "severity": "Low",
+          "description": "The reviewed exported HTML contains no img tags; assets are used through other markup or styling.",
+          "recommendation": "Verify accessible names for meaningful images in the rendered page and keep decorative imagery hidden from assistive technology."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Restore indexable production entry",
+        "timeframe": "Immediately",
+        "items": ["Restore formal HTTPS hostname", "Verify domain robots, sitemap, and canonical", "Align CI artifact and server release SHA"]
+      },
+      {
+        "name": "Phase 2: Correct data semantics and trust",
+        "timeframe": "After production entry is available",
+        "items": ["Clarify the 88-item sample Dataset", "Remove non-item-specific dateModified", "Fix Article BreadcrumbList", "Publish verified maintainer and correction information", "Review thin record pages for unique evidence"]
+      },
+      {
+        "name": "Phase 3: Improve delivery and UX",
+        "timeframe": "Next release",
+        "items": ["Configure cache and compression for /overedu/", "Name the one unnamed interaction", "Review mobile CTA and text readability"]
+      },
+      {
+        "name": "Phase 4: Measure search outcomes",
+        "timeframe": "After domain recovery",
+        "items": ["Verify sitemap in Search Console", "Capture lab and field performance separately", "Track indexation, queries, clicks, and corrections with dated sources"]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/",
+    "note": "No screenshots were saved because the request was for an audit and the desktop screenshot artifact was not needed for the evidence reported."
+  }
+}
