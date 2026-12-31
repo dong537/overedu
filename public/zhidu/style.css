@@ -2777,6 +2777,14 @@ nav {
   color: #15253d;
   font-weight: 700;
 }
+.seo-record-index-group + .seo-record-index-group {
+  margin-top: 20px;
+}
+.seo-record-index-group h3 {
+  margin: 18px 0 0;
+  color: #15253d;
+  font-size: 17px;
+}
 .seo-record-index ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

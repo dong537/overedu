@@ -56,7 +56,7 @@ robots = '<meta name="robots" content="index,follow" />' if indexable else '<met
 canonical_url = canonical_base if indexable else ""
 canonical = f'<link rel="canonical" href="{escape(canonical_url, quote=True)}" />' if canonical_url else ""
 
-PAGE_TITLE = "知渡国际教育信源｜院校、排名、项目与服务机构目录"
+PAGE_TITLE = "知渡国际教育信源：院校、排名、项目与服务机构目录"
 PAGE_DESCRIPTION = "按来源浏览国际院校与考点、大学排名、专业项目、中外合作办学及留学服务机构，并核对来源链接、字段原文和可下载数据。"
 RECORD_TYPE_LABELS = {
     "institution": "院校与考点",
@@ -147,11 +147,12 @@ def homepage_metadata():
 
 def static_record_index():
     """Render the public catalog index for fetchers that do not run JavaScript."""
-    rows = []
+    groups = {}
     for record in catalog["records"]:
         record_id = str(record["id"])
         name = escape(str(record.get("name") or record.get("institutionName") or record_id))
-        kind = escape(RECORD_TYPE_LABELS.get(record.get("recordType"), str(record.get("recordType") or "数据记录")))
+        raw_kind = str(record.get("recordType") or "数据记录")
+        kind = escape(RECORD_TYPE_LABELS.get(raw_kind, raw_kind))
         record_href = f'records/{quote(record_id, safe="")}.html'
         location = " / ".join(
             escape(str(record[field]))
@@ -163,11 +164,16 @@ def static_record_index():
         source_link = ""
         if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
             source_link = f' <a href="{escape(source_url, quote=True)}" rel="noreferrer">查看来源</a>'
-        rows.append(
+        row = (
             f'<li><a class="seo-record-name" href="{escape(record_href, quote=True)}">{name}</a>'
             f'<span class="seo-record-meta">{kind} · {location} · {source}{source_link}</span></li>'
         )
-    return "\n".join(rows)
+        groups.setdefault((raw_kind, kind), []).append(row)
+    return "\n".join(
+        f'<section class="seo-record-index-group"><h3>{kind}（{len(rows)} 条）</h3>'
+        f'<ul>{"".join(rows)}</ul></section>'
+        for (_, kind), rows in groups.items()
+    )
 
 
 def _record_value(value):

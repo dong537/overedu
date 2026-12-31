@@ -51,12 +51,25 @@ class StaticSeoTests(unittest.TestCase):
             self.assertEqual(html.count("<main"), 1)
             main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
             self.assertEqual(main.count("<h1>"), 1)
-            self.assertIn("<h1>知渡国际教育信源", main)
-            self.assertIn("<title>知渡国际教育信源", html)
+            heading = main.split("<h1>", 1)[1].split("</h1>", 1)[0]
+            title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+            self.assertEqual(heading, title)
             self.assertGreaterEqual(main.count("<h2"), 2)
             self.assertIn(f"共 {len(catalog['records'])} 条演示样本", main)
             self.assertIn('id="seo-record-index-list"', main)
             self.assertNotIn("<!-- RANKING_EXAMPLE -->", main)
+            counts = {}
+            for record in catalog["records"]:
+                counts[record["recordType"]] = counts.get(record["recordType"], 0) + 1
+            for kind, count in counts.items():
+                label = {
+                    "institution": "院校与考点",
+                    "ranking": "大学排名",
+                    "program": "专业项目",
+                    "jointEducation": "中外合作办学",
+                }[kind]
+                self.assertIn(f"<h3>{label}（{count} 条）</h3>", main)
+            self.assertEqual(sum(counts.values()), len(catalog["records"]))
             for record in catalog["records"]:
                 self.assertIn(f'href="records/{record["id"]}.html"', main)
 
