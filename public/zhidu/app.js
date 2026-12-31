@@ -169,6 +169,7 @@ function parse() {
   s.page = Math.max(1, parseInt(s.page) || 1);
   return s;
 }
+const homepageTitle = document.title;
 let state = parse();
 function update(patch, reset = false) {
   const old = state;
@@ -446,9 +447,9 @@ function render() {
   );
   modal.close();
   $("#profile").hidden = !r;
-  $("body > .hero").hidden = !!r;
+  $("#main-content > .hero").hidden = !!r;
   $("#directory").hidden = !!r;
-  document.title = (r ? r.title || r.name : tabs[t]) + " · 知渡留学";
+  document.title = !r && t === 0 ? homepageTitle : (r ? r.title || r.name : tabs[t]) + " · 知渡留学";
   if (r) {
     seen = unique([r.id, ...seen]).slice(0, 100);
     save("seen", seen);
@@ -478,7 +479,7 @@ function render() {
   if (portalRender()) return;
   if (schools) {
     $("#directory").hidden =
-      $("body > .hero").hidden =
+      $("#main-content > .hero").hidden =
       $("#tray").hidden =
         true;
     $("#profile").innerHTML = "";
@@ -500,7 +501,7 @@ function render() {
       "搜索留学问题",
       "搜索申请攻略",
     ][t] || "搜索当前列表";
-  $("body > .hero .hot").innerHTML =
+  $("#main-content > .hero .hot").innerHTML =
     "热门搜索" +
     ["英国留学", "美国本科", "日本留学", "艺术留学"]
       .map((v) => button("hot", v, v))

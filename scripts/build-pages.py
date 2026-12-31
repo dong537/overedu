@@ -43,7 +43,8 @@ run(["node", str(root / "scripts" / "build-commercial-directory.mjs"),
 commercial_index = json.loads((commercial_directory / "index.json").read_text(encoding="utf-8"))
 index = (frontend / "index.html").read_text(encoding="utf-8")
 api_meta = '<meta name="overedu-source" content="/api/catalog">'
-provider_count = json.loads((data / "service-providers.json").read_text(encoding="utf-8"))["sourceRecordCounts"]["total"]
+provider_counts = json.loads((data / "service-providers.json").read_text(encoding="utf-8"))["sourceRecordCounts"]
+provider_count = provider_counts["total"]
 providers_meta = '<meta name="overedu-service-providers" content="../data/service-providers.json">'
 commercial_meta = '<meta name="overedu-commercial-directory" content="../data/commercial-directory/index.json">'
 assert all(meta in index for meta in (api_meta, providers_meta, commercial_meta))
@@ -285,10 +286,46 @@ def write_record_pages(target, relative_root="../"):
         (records_dir / f"{record_id}.html").write_text(_record_page(record, relative_root), encoding="utf-8")
 
 
+def homepage_examples():
+    """Use the same snapshot as the linked record pages and address downloads."""
+    counts = catalog["demoSampleCounts"]
+    scope = "、".join(f"{label} {counts[kind]} 条" for kind, label in RECORD_TYPE_LABELS.items())
+    mit = next((
+        record for record in catalog["records"]
+        if record.get("recordType") == "ranking"
+        and record.get("name") == "Massachusetts Institute of Technology"
+        and record.get("source") == "THE"
+        and record.get("board") == "world-university-rankings"
+        and all(record.get(field) for field in ("year", "rankRaw", "scoreRaw", "sourceUrl"))
+    ), None)
+    ranking = ""
+    if mit and mit["sourceUrl"].startswith("https://"):
+        record_path = f'records/{quote(mit["id"], safe="")}.html'
+        source = escape(mit["sourceUrl"], quote=True)
+        ranking = (
+            f'例如，<a href="{record_path}">麻省理工学院（Massachusetts Institute of Technology）</a>'
+            f'在<a href="{source}" rel="noreferrer">泰晤士高等教育（THE）{escape(str(mit["year"]))} 年世界大学排名</a>'
+            f'中位列第 {escape(str(mit["rankRaw"]))} 名，总分为 {escape(str(mit["scoreRaw"]))} 分。'
+        )
+    return {
+        "SAMPLE_SCOPE": f"共 {len(catalog['records'])} 条演示样本，包括{scope}。",
+        "RANKING_EXAMPLE": ranking,
+        "ADDRESS_SCOPE": f"其中出国留学机构地址 {provider_counts['studyAbroad']} 条，留学考试培训地址 {provider_counts['examTraining']} 条。",
+    }
+
+
 def static_index(sources_path, data_path):
     html = index.replace(api_meta, f'<meta name="overedu-source" content="{catalog_api}">')
     html = html.replace('href="/sources"', f'href="{sources_path}"')
+    about_href = sources_path.replace("sources.html", "about.html")
+    links = (
+        f'<a href="{about_href}">关于本站</a>　'
+        f'<a href="{about_href}#corrections-title">联系与纠错</a>'
+    )
+    html = html.replace("<!-- ABOUT_LINKS -->", links)
     html = html.replace("<!-- SEO_RECORD_INDEX -->", static_record_index())
+    for key, value in homepage_examples().items():
+        html = html.replace(f"<!-- {key} -->", value)
     # Cache-bust changed scripts so a cached directory shell cannot mix with the portal.
     for asset in [*frontend.glob("*.js"), frontend / "style.css"]:
         version = sha256(asset.read_bytes()).hexdigest()[:12]
@@ -327,6 +364,7 @@ def homepage_markdown():
 - [服务机构地址 JSON](data/service-providers.json)
 - [服务机构 Schema](data/service-providers.schema.json)
 - [政策与来源页面](sources.html)
+- [关于目录与纠错联系](about.html)
 - [来源索引 JSON](data/source-index.json)
 - [数据集清单 JSON](data/collections.json)
 
@@ -338,13 +376,18 @@ def homepage_markdown():
 
 (out / "index.html").write_text(static_index("sources.html", "data/"), encoding="utf-8")
 (zhidu_out / "index.html").write_text(static_index("../sources.html", "../data/"), encoding="utf-8")
+
+
 write_record_pages(out, "../")
 # The compatibility copy lives one directory deeper than the root export.
 # Keep its record-page links rooted at the published `/data` and `/index.html`
 # files instead of creating broken `/zhidu/data` URLs.
 write_record_pages(zhidu_out, "../../")
 (out / "index.md").write_text(homepage_markdown(), encoding="utf-8")
-(zhidu_out / "index.md").write_text(homepage_markdown().replace("(data/", "(../data/").replace("(sources.html)", "(../sources.html)"), encoding="utf-8")
+(zhidu_out / "index.md").write_text(
+    homepage_markdown().replace("(data/", "(../data/").replace("(sources.html)", "(../sources.html)")
+    .replace("(about.html)", "(../about.html)"), encoding="utf-8"
+)
 run(["node", str(root / "scripts" / "build-sources.mjs")], check=True)
 source_markdown = """# 政策与来源｜知渡国际教育信源
 
@@ -380,6 +423,64 @@ run([sys.executable, str(root / "scripts" / "institution_articles.py"),
      "--output", str(out), "--output", str(zhidu_out)], check=True)
 
 
+def write_about_page():
+    """Publish truthful site scope and a working public correction channel."""
+    canonical = f'<link rel="canonical" href="{escape(canonical_base + "/about.html", quote=True)}">' if indexable else ""
+    robots_tag = "index,follow" if indexable else "noindex,follow"
+    issue_url = "https://github.com/dong537/overedu/issues/new"
+    html = f'''<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>关于与联系｜知渡国际教育信源</title>
+  <meta name="description" content="了解知渡国际教育信源的目录范围、数据来源口径和公开纠错方式。">
+  <meta name="robots" content="{robots_tag}">
+  {canonical}
+  <style>
+    :root {{ color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172b3e; background: #f5f7f8; }}
+    * {{ box-sizing: border-box; }}
+    body {{ margin: 0; line-height: 1.7; }}
+    header, main {{ width: min(100% - 40px, 860px); margin-inline: auto; }}
+    header {{ padding: 24px 0; border-bottom: 1px solid #dce3e8; }}
+    header nav {{ display: flex; flex-wrap: wrap; gap: 20px; }}
+    a {{ color: #075985; text-underline-offset: 3px; }}
+    main {{ padding: 48px 0 72px; }}
+    h1 {{ max-width: 700px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.16; letter-spacing: -.035em; }}
+    h2 {{ margin-top: 42px; font-size: 1.25rem; }}
+    p {{ max-width: 72ch; color: #43586b; }}
+    .contact {{ margin-top: 20px; padding: 20px 24px; border: 1px solid #cbd8e1; border-radius: 14px; background: white; }}
+    .contact a {{ display: inline-block; margin-top: 8px; font-weight: 650; }}
+    footer {{ padding: 20px 0; border-top: 1px solid #dce3e8; color: #5b6c7b; font-size: .9rem; }}
+  </style>
+</head>
+<body>
+  <header><nav aria-label="页面导航"><a href="index.html">国际教育信源首页</a><a href="sources.html">政策与来源</a></nav></header>
+  <main>
+    <p>知渡国际教育信源</p>
+    <h1>关于本目录与数据联系</h1>
+    <p>本网站按公开来源整理国际院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构信息，提供可检索页面、来源索引和机器可读文件。</p>
+    <section aria-labelledby="scope-title">
+      <h2 id="scope-title">数据范围与使用口径</h2>
+      <p>目录中的不同类别来自各自的来源和快照。当前院校、排名、专业项目与中外合作办学页面包含演示样本；服务机构地址清单覆盖所提供的出国留学机构与留学考试培训资料。数据数量和字段范围见首页与对应 JSON 清单。</p>
+      <p>页面保留来源名称、链接和可用的原始字段。来源页面可能更新，空值表示当前记录未收录。请在作出申请、选校或服务决定前核对原始发布方的信息。更多来源、核验状态与方法见<a href="sources.html">政策与来源目录</a>。</p>
+    </section>
+    <section aria-labelledby="corrections-title">
+      <h2 id="corrections-title">纠错与联系</h2>
+      <p>如发现记录错误、来源链接失效或页面功能问题，可在项目公开仓库提交反馈。请提供页面链接、记录名称和可核对的来源依据，方便维护者复查。</p>
+      <div class="contact"><strong>公开问题反馈</strong><br><a href="{issue_url}" target="_blank" rel="noopener noreferrer">在 GitHub 提交纠错或网站问题 ↗</a><p>反馈内容会在 GitHub 公开显示，请勿提交个人敏感信息、登录凭证或未经授权的材料。</p></div>
+    </section>
+  </main>
+  <footer><div>国际教育信源目录 · 数据快照请以原始来源为准</div></footer>
+</body>
+</html>
+'''
+    (out / "about.html").write_text(html, encoding="utf-8")
+
+
+write_about_page()
+
+
 def write_discovery_files():
     """Write the crawl entry points for the exported static site."""
     if indexable:
@@ -388,7 +489,7 @@ def write_discovery_files():
         robots_text = "User-agent: *\nDisallow: /\n"
     (out / "robots.txt").write_text(robots_text, encoding="utf-8")
 
-    urls = [canonical_base, canonical_base + "/sources.html"] if indexable else []
+    urls = [canonical_base, canonical_base + "/sources.html", canonical_base + "/about.html"] if indexable else []
     if indexable:
         urls.extend(
             canonical_base + "/records/" + quote(str(record["id"]), safe="") + ".html"

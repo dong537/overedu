@@ -72,7 +72,7 @@ npm.cmd run dev
 
 ## GitHub Pages
 
-GitHub Pages 发布通过 `py scripts/build-pages.py` 生成到 `out/`，包含目录、`sources.html`、公开样本和信源 JSON、清单和 Schema。机构分类按需读取同站的地址清单，院校等目录分类使用发布配置中的查询 API。完整采集 CSV、私有 SQLite 和内部材料保存在导出目录之外。
+GitHub Pages 发布通过 `py scripts/build-pages.py` 生成到 `out/`，包含目录、`sources.html`、`about.html`、公开样本和信源 JSON、清单和 Schema。`about.html` 说明目录范围与数据口径，并链接到项目 GitHub Issues 作为公开纠错渠道。机构分类按需读取同站的地址清单，院校等目录分类使用发布配置中的查询 API。完整采集 CSV、私有 SQLite 和内部材料保存在导出目录之外。
 
 ## 数据口径和机器读取
 

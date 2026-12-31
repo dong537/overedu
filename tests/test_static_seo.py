@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import unittest
@@ -43,6 +44,22 @@ class StaticSeoTests(unittest.TestCase):
         self.assertNotIn('canonical" href="https://124.223.86.157', html)
         self.assertNotIn('overedu-source" content="https://124.223.86.157', html)
 
+    def test_homepage_places_catalog_and_headings_in_one_main_landmark(self):
+        catalog = json.loads((self.output / "data" / "catalog-preview.json").read_text(encoding="utf-8"))
+        for folder in (self.output, self.output / "zhidu"):
+            html = (folder / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count("<main"), 1)
+            main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
+            self.assertEqual(main.count("<h1>"), 1)
+            self.assertIn("<h1>知渡国际教育信源", main)
+            self.assertIn("<title>知渡国际教育信源", html)
+            self.assertGreaterEqual(main.count("<h2"), 2)
+            self.assertIn(f"共 {len(catalog['records'])} 条演示样本", main)
+            self.assertIn('id="seo-record-index-list"', main)
+            self.assertNotIn("<!-- RANKING_EXAMPLE -->", main)
+            for record in catalog["records"]:
+                self.assertIn(f'href="records/{record["id"]}.html"', main)
+
     def test_discovery_files_use_formal_domain(self):
         robots = (self.output / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
@@ -50,8 +67,22 @@ class StaticSeoTests(unittest.TestCase):
         sitemap = (self.output / "sitemap.xml").read_text(encoding="utf-8")
         self.assertIn("<loc>https://guojijiaoyu.cn</loc>", sitemap)
         self.assertIn("<loc>https://guojijiaoyu.cn/sources.html</loc>", sitemap)
+        self.assertIn("<loc>https://guojijiaoyu.cn/about.html</loc>", sitemap)
         self.assertIn("<loc>https://guojijiaoyu.cn/records/institution-", sitemap)
         self.assertNotIn("124.223.86.157", sitemap)
+
+    def test_about_page_discloses_scope_and_has_public_contact_route(self):
+        homepage = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="about.html">关于本站</a>', homepage)
+        self.assertIn('href="about.html#corrections-title">联系与纠错</a>', homepage)
+        page = (self.output / "about.html").read_text(encoding="utf-8")
+        self.assertIn('<link rel="canonical" href="https://guojijiaoyu.cn/about.html">', page)
+        self.assertIn("数据范围与使用口径", page)
+        self.assertIn("纠错与联系", page)
+        self.assertIn('href="https://github.com/dong537/overedu/issues/new"', page)
+        compatibility_homepage = (self.output / "zhidu" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="../about.html">关于本站</a>', compatibility_homepage)
+        self.assertIn('href="../about.html#corrections-title">联系与纠错</a>', compatibility_homepage)
 
     def test_sources_and_llms_keep_static_paths(self):
         sources = (self.output / "sources.html").read_text(encoding="utf-8")

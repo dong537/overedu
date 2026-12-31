@@ -20,56 +20,68 @@
         <div class="tools"></div>
       </div>
     </header>
-    <main id="sch" hidden></main>
-    <main id="desk" class="wrap" hidden></main>
-    <main id="profile" class="wrap" hidden></main>
-    <section class="hero">
-      <div class="wrap">
-        <h1>国际教育信源，<em>按来源检索</em></h1>
-        <form id="search" toolname="search_education_directory" tooldescription="Search the international education source directory by institution, ranking, project, or service provider.">
-          <input
-            aria-label="搜索"
-            placeholder="搜索留学服务、机构、顾问或问题"
-            type="search"
-            maxlength="80"
-          /><button class="primary">搜索</button>
-        </form>
-        <div class="hot"></div>
-      </div>
-    </section>
-    <main class="wrap" id="directory">
-      <section class="panel filters"></section>
-      <div class="columns">
-        <section id="results" class="panel results"></section>
-        <aside></aside>
-      </div>
-      <footer>
-        <a href="/sources">政策与来源</a>　知渡留学 · 交互原型　服务、机构与顾问资料来自<a
-          href="https://www.jiaoyubao.cn/class/liuxue/"
-          target="_blank"
-          rel="noreferrer"
-          >教育宝留学频道</a
-        >的部分公开条目，图片为示意。以原页面最新信息为准。
-      </footer>
+    <main id="main-content">
+      <section id="sch" hidden></section>
+      <section id="desk" class="wrap" hidden></section>
+      <section id="profile" class="wrap" hidden></section>
+      <section class="hero">
+        <div class="wrap">
+          <h1>知渡国际教育信源，<em>按来源检索</em></h1>
+          <form id="search" toolname="search_education_directory" tooldescription="Search the international education source directory by institution, ranking, project, or service provider.">
+            <input
+              aria-label="搜索"
+              placeholder="搜索留学服务、机构、顾问或问题"
+              type="search"
+              maxlength="80"
+            /><button class="primary">搜索</button>
+          </form>
+          <div class="hot"></div>
+        </div>
+      </section>
+      <section class="wrap" id="directory">
+        <section class="panel filters"></section>
+        <div class="columns">
+          <section id="results" class="panel results"></section>
+          <aside></aside>
+        </div>
+        <footer>
+          <a href="/sources">政策与来源</a>　知渡留学 · 交互原型　服务、机构与顾问资料来自<a
+            href="https://www.jiaoyubao.cn/class/liuxue/"
+            target="_blank"
+            rel="noreferrer"
+            >教育宝留学频道</a
+          >的部分公开条目，图片为示意。以原页面最新信息为准。
+          <!-- ABOUT_LINKS -->
+        </footer>
+        <section class="seo-overview" aria-labelledby="seo-overview-title">
+          <h2 id="seo-overview-title">国际教育目录收录了什么</h2>
+          <p>在“学校查询”中可以按名称、地区和来源查找院校、考点、排名、专业项目与中外合作办学记录。下方索引<!-- SAMPLE_SCOPE -->打开记录即可查看原始字段和来源链接。</p>
+          <p>搜索海外院校时，可以先用中文名查找，再用英文原名核对学校官网。如果中文名称标为“参考译名”，请在申请材料中使用学校公布的名称。遇到同名学校时，可结合所在国家、城市和官网域名确认具体院校。</p>
+          <h2>如何核对大学排名与申请要求</h2>
+          <p><!-- RANKING_EXAMPLE -->比较两所学校时，先核对榜单、年份和学科范围。综合排名与学科排名采用的指标可能不同，具体权重可查阅<a href="/sources.html#ranking-methods">排名方法</a>。</p>
+          <p>同一专业可能有多个入学批次。核对申请截止日期时，先确认学位、校区和入学月份，再到院校官网核实对应批次的要求。记录中的空值表示当前资料未收录该字段。</p>
+          <h2>如何核实留学机构地址</h2>
+          <p>教育宝地址清单只收录有地址的记录，<!-- ADDRESS_SCOPE -->同名机构可能有多个校区，请结合城市、校区名称和地址原文核对详情页。地址记录的数量可能多于独立机构数。</p>
+          <h2>如何引用原始来源</h2>
+          <p>引用政策时，请记录发布机关、文号与生效状态，并核对后续变更。下载目录 JSON 时，保留记录 ID、来源链接和快照日期，便于读者复核。单项字段的核验情况可在<a href="/sources.html#evidence">字段核验记录</a>中查阅。</p>
+          <p>例如，引用一项中外合作办学项目的招生信息时，可以同时列出中外双方院校、办学层次和批准书编号。若原文只给出批准书有效期，还需查阅当年的招生简章，确认该项目是否开放申请。</p>
+          <nav class="seo-overview-links" aria-label="机器可读数据入口">
+            <a href="/data/catalog-preview.json">院校、排名、项目与合作办学数据</a>
+            <a href="/data/service-providers.json">留学服务机构地址数据</a>
+            <a href="/sources.html">政策、字段核验与来源索引</a>
+            <a href="/llms.txt">机器读取说明</a>
+          </nav>
+          <details class="seo-record-index">
+            <summary>查看演示目录记录索引</summary>
+            <p>以下名称、类别、地区和来源来自当前公开快照。页面交互加载后可继续搜索、筛选和查看完整字段。</p>
+            <ul id="seo-record-index-list"><!-- SEO_RECORD_INDEX --></ul>
+          </details>
+        </section>
+      </section>
     </main>
     <div id="tray"></div>
     <dialog></dialog>
     <div role="status" id="notice"></div>
-    <section class="seo-overview wrap" aria-labelledby="seo-overview-title">
-      <h2 id="seo-overview-title">国际教育数据目录</h2>
-      <p>知渡按公开来源整理院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构。目录记录保留来源名称、地区、原始链接和字段原文，适合核对信息与下载结构化数据。</p>
-      <nav class="seo-overview-links" aria-label="机器可读数据入口">
-        <a href="/data/catalog-preview.json">院校、排名、项目与合作办学数据</a>
-        <a href="/data/service-providers.json">留学服务机构地址数据</a>
-        <a href="/sources.html">政策、字段核验与来源索引</a>
-        <a href="/llms.txt">机器读取说明</a>
-      </nav>
-      <details class="seo-record-index">
-        <summary>查看演示目录记录索引</summary>
-        <p>以下名称、类别、地区和来源来自当前公开快照。页面交互加载后可继续搜索、筛选和查看完整字段。</p>
-        <ul id="seo-record-index-list"><!-- SEO_RECORD_INDEX --></ul>
-      </details>
-    </section>
     <script src="icons.js" defer></script>
     <script src="data.js" defer></script>
     <script src="editorial.js" defer></script>

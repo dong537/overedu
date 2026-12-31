@@ -37,7 +37,7 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
   const datasetSchema = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "国际教育数据目录",
+    name: "知渡国际教育信源",
     description: "按来源组织的院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构记录。",
     inLanguage: "zh-CN",
     dateModified: pagePreparedOn,
@@ -72,7 +72,7 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "国际教育数据目录",
+    name: "知渡国际教育信源",
     description: "按来源浏览国际院校、排名、项目与服务机构，并核对原始来源。",
     inLanguage: "zh-CN",
     ...(indexable && baseUrl
@@ -100,7 +100,7 @@ export default function Home({ searchParams }: { searchParams: PageSearchParams 
         <section className="intro content-width" aria-labelledby="page-title">
           <div className="intro-copy">
             <p className="eyebrow">按来源整理的国际教育信息</p>
-            <h1 id="page-title">国际教育数据目录</h1>
+            <h1 id="page-title">知渡国际教育信源，按来源检索院校、排名与项目</h1>
             <p className="intro-description">
               按类别检索院校与考点、大学排名、专业项目、中外合作办学和国际教育服务机构。打开记录后，可核对来源页面与字段原文。
             </p>

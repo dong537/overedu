@@ -205,7 +205,7 @@ function portalRender() {
   }
   $("#profile").hidden =
     $("#directory").hidden =
-    $("body > .hero").hidden =
+    $("#main-content > .hero").hidden =
       true;
   $("#profile").innerHTML = "";
   const admin = adminView();
